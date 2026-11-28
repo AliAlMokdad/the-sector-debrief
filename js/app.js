@@ -691,7 +691,7 @@ function bindQuoteShare(scope) {
           // fall through to web intent
         }
       }
-      window.open(target, '_blank', 'width=600,height=500');
+      window.open(target, '_blank', 'noopener,noreferrer,width=600,height=500');
     });
   });
 }
@@ -940,8 +940,8 @@ function bindPause(scope, post) {
         const t   = encodeURIComponent(`"${text}"\n\n· The Sector Debrief`);
         const r   = btn.getBoundingClientRect();
         if (window.sparkBurst) window.sparkBurst(r.left + r.width/2, r.top + r.height/2);
-        if (action === 'share-x')  window.open(`https://twitter.com/intent/tweet?text=${t}&url=${url}`, '_blank', 'width=600,height=500');
-        if (action === 'share-li') window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${url}`, '_blank', 'width=600,height=500');
+        if (action === 'share-x')  window.open(`https://twitter.com/intent/tweet?text=${t}&url=${url}`, '_blank', 'noopener,noreferrer,width=600,height=500');
+        if (action === 'share-li') window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${url}`, '_blank', 'noopener,noreferrer,width=600,height=500');
         if (action === 'copy') {
           const original = btn.dataset.orig || (btn.dataset.orig = btn.innerHTML);
           safeCopy(`"${text}" · The Sector Debrief`).then(ok => {

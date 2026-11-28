@@ -1073,7 +1073,14 @@ function writeFile(rel, content) {
     if (seen.has(key)) throw new Error(`Duplicate output path: ${key}`);
     seen.add(key);
   };
-  EPISODES.forEach(ep => check('episode', ep.slug, 'episodes'));
+  EPISODES.forEach(ep => {
+    check('episode', ep.slug, 'episodes');
+    // The id is written into links and player addresses as it is, so it must be a YouTube id and nothing else.
+    if (!/^[\w-]{11}$/.test(ep.id || '')) throw new Error(`Invalid YouTube id on episode ${ep.slug}: ${JSON.stringify(ep.id)}`);
+  });
+  [...HOSTS, ...GUESTS].forEach(p => ['linkedin', 'website'].forEach(k => {
+    if (p[k] && !/^https:\/\//.test(p[k])) throw new Error(`Link must start with https:// (${k} of ${p.name}): ${JSON.stringify(p[k])}`);
+  }));
   BLOG_POSTS.forEach(p => {
     check('blog', p.slug, 'blog');
     if (/<script/i.test(p.body || '')) throw new Error(`Unsafe <script> in blog body: ${p.slug}`);
