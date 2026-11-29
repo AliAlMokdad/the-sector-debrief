@@ -77,11 +77,25 @@
     });
     return out;
   }
+  // Episodes a reply names: only a number, a title and a well-formed slug are kept; the link is built here.
+  function cleanEpisodes(list) {
+    if (!Array.isArray(list)) return [];
+    var out = [];
+    list.slice(0, 4).forEach(function (e) {
+      if (!e || typeof e !== "object") return;
+      var slug = typeof e.slug === "string" && /^[a-z0-9-]{1,80}$/.test(e.slug) ? e.slug : "";
+      var n = typeof e.n === "number" && isFinite(e.n) && e.n > 0 && e.n < 1000 ? Math.floor(e.n) : 0;
+      var title = typeof e.title === "string" ? e.title.slice(0, 120) : "";
+      if (slug && n) out.push({ n: n, title: title, slug: slug });
+    });
+    return out;
+  }
   function cleanTurn(m) {
     var t = { role: m.role, content: m.content };
     if (m.role === "assistant") {
       t.sig = typeof m.sig === "string" ? m.sig.slice(0, 120) : "";
       t.sources = cleanSources(m.sources);
+      t.episodes = cleanEpisodes(m.episodes);
     }
     return t;
   }
@@ -106,7 +120,7 @@
   }
 
   // ---------- rendering ----------
-  function addMsg(role, text, sources) {
+  function addMsg(role, text, sources, episodes) {
     var wrap = document.createElement("div");
     wrap.className = "fc-msg " + (role === "user" ? "fc-user" : "fc-bot");
     var b = document.createElement("div");
@@ -114,6 +128,10 @@
     b.textContent = text;
     wrap.appendChild(b);
     if (role === "assistant" && Array.isArray(sources) && sources.length) wrap.appendChild(renderSources(sources));
+    if (role === "assistant") {
+      var eps = renderEpisodes(episodes);
+      if (eps) wrap.appendChild(eps);
+    }
     els.log.appendChild(wrap);
     scrollLog();
     return wrap;
@@ -147,6 +165,30 @@
     });
     return box;
   }
+  // The episodes a reply names, as links to their own pages on this site (the one you are on is left out).
+  function renderEpisodes(episodes) {
+    var here = location.pathname.replace(/\/+$/, "") + "/";
+    var list = cleanEpisodes(episodes).filter(function (e) { return "/episodes/" + e.slug + "/" !== here; });
+    if (!list.length) return null;
+    var box = document.createElement("div");
+    box.className = "fc-sources";
+    var lbl = document.createElement("span");
+    lbl.className = "fc-sources-lbl";
+    lbl.textContent = list.length > 1 ? "Open the episodes" : "Open the episode";
+    box.appendChild(lbl);
+    list.forEach(function (e) {
+      var a = document.createElement("a");
+      a.href = "/episodes/" + e.slug + "/";
+      a.target = "_blank";
+      a.rel = "noopener";
+      var title = e.title.length > 44 ? e.title.slice(0, 43).replace(/[\s,:;.]+$/, "") + "…" : e.title;
+      a.className = "fc-src";
+      a.textContent = "Ep " + e.n + (title ? " · " + title : "");
+      a.title = "Open Episode " + e.n + (e.title ? ", " + e.title : "");
+      box.appendChild(a);
+    });
+    return box;
+  }
   function showSitting() {
     var s = document.createElement("div");
     s.className = "fc-sitting";
@@ -172,7 +214,7 @@
       addMsg("assistant", opener());
       renderChips();
     } else {
-      history.forEach(function (m) { addMsg(m.role, m.content, m.sources); });
+      history.forEach(function (m) { addMsg(m.role, m.content, m.sources, m.episodes); });
     }
   }
   function renderChips() {
@@ -261,8 +303,10 @@
     var sources = data ? cleanSources(data.sources) : [];
     var sig = data && typeof data.sig === "string" ? data.sig.slice(0, 120) : "";
 
-    addMsg("assistant", reply, sources);
-    history.push({ role: "assistant", content: reply, sig: sig, sources: sources });
+    var episodes = data ? cleanEpisodes(data.episodes) : [];
+
+    addMsg("assistant", reply, sources, episodes);
+    history.push({ role: "assistant", content: reply, sig: sig, sources: sources, episodes: episodes });
     history = history.slice(-MAX_TURNS);
     save();
 
