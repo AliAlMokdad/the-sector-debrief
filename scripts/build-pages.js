@@ -360,6 +360,7 @@ function footerHtml() {
       <div>
         <div class="doc-foot-brand"><span class="doc-brand-mark" aria-hidden="true">${MIC}</span><span>The Sector Debrief<sup>&trade;</sup></span></div>
         <p class="doc-foot-tag">&ldquo;The conversations that happen when the microphones are off.&rdquo;</p>
+        <p class="doc-foot-mail"><a href="mailto:hello@thesectordebrief.com">hello@thesectordebrief.com</a></p>
       </div>
       <div>
         <h2>Navigate</h2>
@@ -678,6 +679,7 @@ html.fc-ready .fc-episode-cta:hover{background:var(--crimson);border-color:var(-
 .doc-foot-brand{display:flex;align-items:center;gap:9px;font-family:var(--fd);font-weight:700;font-size:19px}
 .doc-foot-brand sup{font-size:.5em;opacity:.6}
 .doc-foot-tag{font-family:var(--fd);font-style:italic;font-size:15px;color:rgba(245,240,226,.72);margin:14px 0 0;max-width:34ch}
+.doc-foot-mail{margin:12px 0 0;font-size:14.5px}.doc-foot-mail a{color:var(--cream-soft);text-decoration:underline;text-decoration-color:rgba(245,240,226,.4);text-underline-offset:3px}.doc-foot-mail a:hover{color:var(--mustard)}
 .doc-foot h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:rgba(245,240,226,.55);margin:0 0 14px;font-weight:600}
 .doc-foot ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
 .doc-foot ul a{color:var(--cream-soft);text-decoration:none;font-size:14.5px}
