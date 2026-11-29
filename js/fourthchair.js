@@ -37,7 +37,6 @@
   var history = [];       // [{role, content, sig?, sources?}]
   var focus = null;       // {slug, label, guest}
   var processing = false;
-  var noteShown = false;
   var lastFocus = null;
   var gen = 0;            // bumped on forget or a new episode: replies from an older conversation are dropped
   var active = null;      // the AbortController of the reply on its way, if any
@@ -147,13 +146,6 @@
       box.appendChild(el);
     });
     return box;
-  }
-  function addNote(text) {
-    var n = document.createElement("div");
-    n.className = "fc-note";
-    n.textContent = text;
-    els.log.appendChild(n);
-    scrollLog();
   }
   function showSitting() {
     var s = document.createElement("div");
@@ -274,10 +266,6 @@
     history = history.slice(-MAX_TURNS);
     save();
 
-    if (!noteShown) {
-      noteShown = true;
-      addNote("No rush. You do not have to answer right away.");
-    }
     if (els.panel.classList.contains("fc-open")) els.input.focus();
   }
 
@@ -312,7 +300,6 @@
     history = [];
     focus = null;
     save();
-    noteShown = false;
     renderHistory();
   }
   // A new episode starts a new conversation: replies are signed for the episode they were written in.
@@ -321,7 +308,6 @@
     if (!focus || focus.slug !== slug) {
       reset();
       history = [];
-      noteShown = false;
       focus = { slug: slug, label: String(label || "this episode").slice(0, 120), guest: String(guest || "").slice(0, 80) };
       save();
       renderHistory();
