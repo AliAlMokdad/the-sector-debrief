@@ -385,6 +385,9 @@
     let rafId = null;
     new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
+      // Sized while the home page was hidden (a visit that starts on #episodes), the canvas
+      // has a 0x0 buffer and stays blank. Size it the first time it is actually seen.
+      if (visible && !c.width) resize();
       if (visible && !rafId) rafId = requestAnimationFrame(draw);
     }).observe(c);
     function draw() {

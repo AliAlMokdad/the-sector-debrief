@@ -33,7 +33,7 @@
   border-radius: 999px;
   cursor: pointer;
   box-shadow: var(--fc-shadow);
-  transition: transform .35s cubic-bezier(.22,.61,.36,1), box-shadow .35s;
+  transition: transform .35s cubic-bezier(.22,.61,.36,1), box-shadow .35s, bottom .3s;
   animation: fc-rise .6s cubic-bezier(.22,.61,.36,1) both;
 }
 .fc-fab:hover { transform: translateY(-3px); }
@@ -162,6 +162,17 @@
 .fc-src { font-family: var(--fc-sans); font-size: 11.5px; line-height: 1.3; color: var(--fc-ink); background: var(--fc-paper); border: 1px solid var(--fc-line); border-radius: 999px; padding: 4px 10px; text-decoration: none; }
 a.fc-src:hover { border-color: var(--fc-ink); }
 a.fc-src:focus-visible { outline: 2px solid var(--fc-cobalt); outline-offset: 2px; }
+
+/* The homepage mini-player is an 80px bar fixed to the bottom of the window. While it is open the
+   button and the panel sit above it; otherwise they covered its Previous, Next and Close controls. */
+body:has(.mini-player.active) .fc-fab,
+body:has(.mini-player.active) .fc-panel { bottom: calc(102px + env(safe-area-inset-bottom)); }
+body:has(.mini-player.active) .fc-panel { max-height: calc(100vh - 124px - env(safe-area-inset-bottom)); }
+
+/* At the very end of a page the button sat on the footer's last line, which can never scroll out from
+   under it. On laptops where the button shows, the footer gets room below that line. */
+html.fc-ready .footer-copy,
+html.fc-ready .doc-foot-copy { padding-bottom: 72px; }
 
 /* ---- Mobile: full sheet ---- */
 @media (max-width: 640px) {

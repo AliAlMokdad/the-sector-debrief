@@ -242,6 +242,7 @@
 .doc-orb{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(245,240,226,.1);color:var(--cream-soft);transition:background .15s,transform .12s}
 .doc-orb:hover{transform:translateY(-2px)}
 .doc-orb svg{width:18px;height:18px}
+.doc-body a.doc-orb{color:var(--cream-soft)}
 .doc-orb.yt:hover{background:#FF0000;color:#fff}.doc-orb.sp:hover{background:#1DB954;color:#fff}.doc-orb.ap:hover{background:#A855C9;color:#fff}.doc-orb.ih:hover{background:#C6002B;color:#fff}
 .doc-foot-copy{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:40px;padding-top:22px;border-top:1px solid rgba(245,240,226,.14);font-size:12.5px;color:rgba(245,240,226,.55)}
 .doc-foot-copy sup{font-size:.6em}
@@ -293,7 +294,7 @@ main#doc-main{position:relative;z-index:1;overflow-x:clip}   /* the hero glow is
 .wall::before{left:0;background:linear-gradient(90deg,var(--plum-deep),rgba(24,13,28,0))}
 .wall::after{right:0;background:linear-gradient(270deg,var(--plum-deep),rgba(24,13,28,0))}
 .wall-grid{display:flex;width:max-content;padding:26px 40px;margin:0;animation:wall-drift 110s linear infinite;will-change:transform}
-.wall:hover .wall-grid{animation-play-state:paused}
+.wall:hover .wall-grid,.wall:focus-within .wall-grid{animation-play-state:paused}
 @keyframes wall-drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .wall-tile{position:relative;flex:0 0 auto;width:236px;height:295px;margin-right:16px;overflow:hidden;border-radius:10px;background:#1a1016;border:0;padding:0;cursor:pointer;text-align:left;font:inherit;color:var(--gold);
   box-shadow:0 0 0 1px rgba(240,195,60,.18),0 24px 50px -28px rgba(0,0,0,.9);transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s;transform-origin:center;-webkit-tap-highlight-color:transparent}
@@ -338,6 +339,13 @@ main#doc-main{position:relative;z-index:1;overflow-x:clip}   /* the hero glow is
   .ft-actions{padding:0 16px 56px;margin-top:28px;justify-content:flex-start}
 }
 @media (prefers-reduced-motion:reduce){.wall-grid{animation:none}.wall-tile,.wall-face,.wall-word,.wall-cap,.wall-video{transition:none}}
+/* reduced motion on a laptop: the wall cannot drift, so it stands still as a grid; otherwise six of the eleven faces sat clipped out of reach */
+@media (prefers-reduced-motion:reduce) and (min-width:981px){
+  .wall{padding:0}.wall::before,.wall::after{display:none}
+  .wall-grid{flex-wrap:wrap;justify-content:center;gap:16px;width:min(1180px,calc(100% - 48px));margin:0 auto;padding:0}
+  .wall-tile{width:calc((100% - 48px) / 4);height:auto;aspect-ratio:4/5;margin:0;transform:none!important}
+  .wall-tile.is-dup{display:none}
+}
 </style>
 
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[

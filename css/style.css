@@ -594,12 +594,15 @@ section { padding: 100px 32px; max-width: var(--max-w); margin: 0 auto; }
 .ep-desc {
   font-size: 14.5px; line-height: 1.7;
   color: #2E2823;  /* slightly darker than --ink-soft for clearer reading */
-  margin-bottom: 18px; flex: 1;
+  margin-bottom: 18px;
   display: -webkit-box; -webkit-line-clamp: 3;
   -webkit-box-orient: vertical; overflow: hidden;
   font-weight: 400;
 }
 .ep-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+/* The summary is clamped to three lines and must not stretch: a stretched clamp box showed lines
+   four and five and half of a sixth under the ellipsis. The buttons take the spare height instead. */
+.ep-body > .ep-actions { margin-top: auto; }
 /* All .ep-link buttons read as filled affordances. Non-primary used to be
    border-only on a cream card, which made Spotify and Apple look like outlined
    text rather than buttons. Now they sit on --cream-deep so the visual cue
@@ -807,12 +810,12 @@ section { padding: 100px 32px; max-width: var(--max-w); margin: 0 auto; }
 }
 .blog-card-excerpt {
   font-size: 15px; line-height: 1.6;
-  color: var(--ink-soft); flex: 1;
+  color: var(--ink-soft);
   display: -webkit-box; -webkit-line-clamp: 3;
   -webkit-box-orient: vertical; overflow: hidden;
 }
 .blog-card-foot {
-  margin-top: 20px; display: flex; justify-content: space-between; align-items: center;
+  margin-top: auto; padding-top: 20px; display: flex; justify-content: space-between; align-items: center;
 }
 .blog-read {
   font-size: 12px; font-weight: 700;
@@ -2588,6 +2591,29 @@ body.nav-open { overflow: hidden; }
   .quotes-track::-webkit-scrollbar { display: block; height: 6px; }
   .quotes-track::-webkit-scrollbar-thumb { background: rgba(243, 239, 230, 0.35); border-radius: 99px; }
   .quotes-track::-webkit-scrollbar-track { background: transparent; }
+}
+
+/* Reduced motion on a laptop: the marquee cannot move, so the strip froze on its first four
+   cards with the rest clipped out of reach. It becomes the same native carousel phones get,
+   with a slim scrollbar because a mouse cannot swipe. (Touch screens are covered above.) */
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) and (min-width: 641px) {
+  .quotes-track {
+    animation: none !important;
+    width: auto;
+    overflow-x: auto;
+    padding: 6px 32px 20px;
+    scroll-padding-inline: 32px;
+    scroll-snap-type: x proximity;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(243, 239, 230, 0.35) transparent;
+  }
+  .quotes-track::-webkit-scrollbar { height: 6px; }
+  .quotes-track::-webkit-scrollbar-thumb { background: rgba(243, 239, 230, 0.35); border-radius: 99px; }
+  .quotes-track::-webkit-scrollbar-track { background: transparent; }
+  .quotes-track > .quote-card[aria-hidden="true"] { display: none; }
+  .quotes-track > .quote-card { scroll-snap-align: start; }
+  .quotes-marquee::before, .quotes-marquee::after { width: 28px; }
 }
 
 /* ═══════════════════════════════════════════

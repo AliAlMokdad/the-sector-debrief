@@ -119,6 +119,9 @@ function _doNavigate(page, opts) {
     // even if CSS or JS accidentally exposes the inactive page, inert prevents
     // its focusable elements from being reached.
     p.toggleAttribute('inert', !isActive);
+    // One main landmark at a time. Home is the <main>; every other page takes the role while it
+    // is shown, so screen readers find the content on #episodes, #blog and the rest too.
+    if (p.tagName !== 'MAIN') { if (isActive) p.setAttribute('role', 'main'); else p.removeAttribute('role'); }
   });
   $$('.nav-links a').forEach(a => { const on = a.dataset.nav === page; a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (!opts.preserveScroll) {
@@ -1355,7 +1358,10 @@ function initEssayRotor() {
   // of Fraunces so the last glyph never clips against the following period.
   const fit = txt => {
     measure.textContent = txt;
-    rotor.style.width = (Math.ceil(measure.getBoundingClientRect().width) + 1) + 'px';
+    const w = measure.getBoundingClientRect().width;
+    // While the blog page is hidden there is nothing to measure; a 0 here used to pin the rotor
+    // at 1px for its first seconds on screen. Fall back to the word's own width instead.
+    rotor.style.width = w ? (Math.ceil(w) + 1) + 'px' : '';
   };
   const sizeNow = () => fit(WORDS[i]);
   sizeNow();
