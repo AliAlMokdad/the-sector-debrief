@@ -31,8 +31,8 @@ const { EPISODES, BLOG_POSTS, HOSTS, GUESTS, PLATFORMS, STATS } = require(path.j
 const SITE = 'https://thesectordebrief.com';
 const ASSET_V = '2026-09-21d';
 const CHAIR_V = '2026-11-29c';                // cache-bust for the Fourth Chair widget on episode pages                 // cache-bust for /css and shared assets
-const TODAY = '2026-11-26';
-const TRANSCRIPT_DATE = '2026-11-26';          // when the newest transcript was published
+const TODAY = '2026-12-16';
+const TRANSCRIPT_DATE = '2026-12-16';          // when the newest transcript was published
 const FILM_PAGE_DATE = '2026-09-13';           // last change to the hand-built film page
                      // build date (Date.now is avoided for reproducibility)
 const OG_DEFAULT = SITE + '/assets/cover.jpg';
@@ -287,6 +287,7 @@ const HOST_PROFILES = {
 const BLOG_COVER_THEMES = {
   0:  { bg: '#FAF6EA', fg: '#1A1614', accent: '#EA4335', word: 'NOTES',    shape: 'editorial' },
   90: { bg: '#FAF6EA', fg: '#1A1614', accent: '#2C5BAA', word: 'PAUSE',    shape: 'editorial' },
+  15: { bg: '#5C3468', fg: '#FAF6EA', accent: '#E8B82C', word: 'REFLECT',   shape: 'sun'    },
   14: { bg: '#8E2A2A', fg: '#FAF6EA', accent: '#E8B82C', word: 'MORAL',     shape: 'arc'    },
   13: { bg: '#C9963F', fg: '#1A1614', accent: '#1E3D7A', word: 'FATIGUE',   shape: 'lines'  },
   12: { bg: '#E8B82C', fg: '#1A1614', accent: '#B83A2A', word: 'ACTING',    shape: 'circle' },

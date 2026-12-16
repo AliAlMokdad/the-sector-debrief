@@ -15,6 +15,17 @@ const PLATFORMS = {
 // All episodes from the playlist (newest first)
 const EPISODES = [
   {
+    n: 15,
+    id: '19RviZF5_pU',
+    slug: 'a-year-of-the-sector-debrief',
+    transcript: true,
+    title: 'A Year of The Sector Debrief',
+    date: '2026-12-16',
+    duration: '52 min',
+    description: 'In this episode, the last of 2026, Kim Kucinskas, Thomas Jepson-Lay and Ali Al Mokdad look back on a year of The Sector Debrief, with no guest and no plan. Thomas on feeling calmer than a year ago, on why the questions need to get bigger, on what value a big Global North INGO or the United Nations still has in selling its model when AI is going to let every local organisation access the same level of technical expertise, and on the role humanitarian organisations could play in helping communities through the transition ahead. Kim on discernment, the value of pausing, civil society, and values as the spine. Ali on the show as an experiment rather than just a podcast, and on the difference between the time teller and the clock builder.',
+    themes: ['Reflection', 'Leadership', 'Values']
+  },
+  {
     n: 14,
     id: 'UUnDc94T1bk',
     slug: 'a-moral-story',
@@ -240,7 +251,10 @@ const QUOTES = [
   { text: "Many, many, many leaders know the language of change. They know the language that they're supposed to say.", source: "Thomas Jepson-Lay", color: "q-rust" },
   { text: "And she always gives me the same answer: if not us, then who?", source: "Yuriy Boyechko", color: "q-mustard" },
   { text: "This is how development should just be done.", source: "Kim Kucinskas", color: "q-cobalt" },
-  { text: "The story that I'm hearing, for me, it's not the classic story. It's a moral story.", source: "Ali Al Mokdad", color: "q-crimson" }
+  { text: "The story that I'm hearing, for me, it's not the classic story. It's a moral story.", source: "Ali Al Mokdad", color: "q-crimson" },
+  { text: "I very much trust people who say, I don't know, and I have good questions, or I'm willing to sit with this, more than people that say, here's my six-step plan.", source: "Kim Kucinskas", color: "q-forest" },
+  { text: "Because we can't just sit in a transactional, tactical type of world anymore.", source: "Thomas Jepson-Lay", color: "q-rust" },
+  { text: "I think we have to distinguish between the time teller and the clock builder.", source: "Ali Al Mokdad", color: "q-cream" }
 ];
 
 // AI-generated long-form blog posts · one per episode + two pinned editorials
@@ -600,6 +614,94 @@ const BLOG_POSTS = [
 <p>For now, I think that is enough.</p>
 
 <p>Ali Al Mokdad</p>`
+  },
+  {
+    epId: '19RviZF5_pU',
+    epN: 15,
+    slug: 'what-are-you-listening-for',
+    title: 'What Are You Listening For? A Year of The Sector Debrief',
+    excerpt: 'Notes from our end-of-year conversation, with no guest and no plan: discernment over six-step plans, the time teller and the clock builder, what big organisations are for as AI spreads expertise, and how each of us practises reflection.',
+    readTime: '9 min',
+    reflections: [
+      "Thomas went looking for his top three lessons of the year and found he did not have them. What do you know now that you did not know a year ago, and what can you still only ask?",
+      "Kim trusts people who say they do not know more than people with a six-step plan. Where in your work is a plan standing in for discernment?",
+      "Ali separates the time teller from the clock builder. Which parts of your work tell the time, and which build something others can rely on after you?",
+      "Thomas asks what a big organisation is for once AI gives every organisation access to the same technical expertise. If your organisation's model were free to all tomorrow, what would you still bring?",
+      "Kim moved from learning questions to listening questions. What are you listening for when you walk into a meeting, a field visit or a conference?"
+    ],
+    body: `<p>The last episode of 2026 had no guest and, as Thomas Jepson-Lay put it early on, no plan. Kim Kucinskas, Thomas and Ali Al Mokdad sat down to look back on twelve months of The Sector Debrief. Thomas opened with a number, 141,000 people. Ali pointed out that this was YouTube, and Thomas added: only YouTube. What followed was less a review of the year than a conversation about what the three of them had been learning to ask.</p>
+
+<h2>A Testimony, Not a Plan</h2>
+
+<p>Ali described the episodes as one topic, leadership, looked at from different sides, levels and perspectives, with different people. At some point this year, he said, it began to feel like a testimony of what is happening in the sector now, and perhaps something more, a book, though he did not know what to call it. Kim put the year in a wider frame.</p>
+
+<blockquote>But I do think 2025, 2026 is a unique window.</blockquote>
+
+<p>The three of them, she said, have been accompanying the sector through that window, informally documenting it and doing so without an agenda, and going back over the threads of the year might give them something to offer back.</p>
+
+<h2>Calmer, and Asking Bigger Questions</h2>
+
+<p>Thomas had gone back to some early episodes, including the one with Sofia, who rose from an entry-level job to Secretary General of CARE and kept notebooks of the journey. What stayed with him was her account of learning to break things down into one, two, threes so that she would be listened to. Hearing it again, he noticed the pressure he felt to arrive at this recording with his own top three lessons of the year. He did not have them, and he asked himself why he should.</p>
+
+<p>What he could name was how he felt: calmer, his nervous system settled, and more room for curiosity and creativity. Someone had recently given him a prompt, if in the future anyone can do almost anything, what really matters, and it had not left him.</p>
+
+<blockquote>If that adage is not about the answer, it's about the question, is true, then I think the questions need to start getting bigger.</blockquote>
+
+<p>He quoted a line from Arsène Wenger that he has used for years, that the pressures of today are tactical but solutions need to be strategic, and said the strategy needs to go back to core humanistic values.</p>
+
+<h2>Discernment over the Six-Step Plan</h2>
+
+<p>Kim picked up the one, two, threes. Algorithms and short attention spans, she said, push people to jump to the end of a conversation. If she had to name one theme of her year it would be discernment: the importance of pausing and doing the discerning work before the "OK, so what?". Much of her own work is bridging the strategic and the tactical, and she said she is 100% guilty of jumping ahead herself.</p>
+
+<blockquote>I very much trust people who say, I don't know, and I have good questions, or I'm willing to sit with this, more than people that say, here's my six-step plan.</blockquote>
+
+<p>She pointed out that the show had worked the other way round from most series: instead of choosing a theme and fitting chapters under it, the three of them showed up, held space for each other, and are only now trying to work out what the headline is.</p>
+
+<h2>The Time Teller and the Clock Builder</h2>
+
+<p>Ali talked about Episode 13, The Justification Fatigue, which Kim and Thomas recorded with Ahmed without him. As someone who listens to podcasts and audiobooks constantly, he is used to knowing what comes next. With that episode he could not anticipate where the conversation was going, and it changed how he saw what the three of them are making. He is still not sure whether to call it a podcast, a platform or an experiment.</p>
+
+<blockquote>I think we have to distinguish between the time teller and the clock builder.</blockquote>
+
+<p>The person who reads the time from the sky is impressive, he said, but the one who builds the clock is the one people rely on every day. That is the kind of work he has been focusing on for the past couple of years, and he believes someone listening in 2030 would not be able to tell which year an episode came from, because values and principles are not tied to a year.</p>
+
+<h2>What Is a Big Organisation For?</h2>
+
+<p>Thomas brought Ahmed's justification fatigue together with an account someone had given him of a conference, where organisations were pitching their AI models. If AI keeps getting better, cheaper and faster, he asked, what value does a big Global North INGO or the United Nations have in selling its perfected model, when local organisations can reach the same technical expertise themselves? In six months, twelve months or two years, he said, that will not set anyone apart. The larger question for him was the transition communities everywhere are going to live through, which he expects to be messy and full of tension. Governments have a responsibility to help their citizens through it, he said, but polarised politics will make that very difficult.</p>
+
+<blockquote>And I just hope that there's a role for organisations who have set themselves up to being humanitarian organisations, to help understand what the human experience will be next.</blockquote>
+
+<p>Kim added civil society, which has always filled the gaps others cannot, and named what worries her: a gap of trust in the institutions designed to help people through change. The common denominator, she said, is values. She had been thinking about a session at UNGA in New York in September on values as the spine, and about the assumption that values are widely shared, which she believes has led to some erosion. She also described the arc the episodes keep following without planning it: a story, then the big picture for the sector, and then, every time, back to people, behaviour and leadership.</p>
+
+<h2>Reflection Is a Skill</h2>
+
+<p>In almost every conversation Ali had with executives and leaders in 2025 and 2026, he said, reflection and values came up, and putting them into practice proved extremely hard. In conversations about transformation he often starts with what an organisation will not change, which usually means its values and principles. Reflection, for him, is a skill that needs practice and momentum, not something saved for the end of the year. Kim asked what actually works.</p>
+
+<p>Thomas started with the question itself: is this a simple technical problem, or a wicked, complex one? If it is wicked, he said, let go of resolving and fixing; the work is navigation and understanding, which means building in a pause before falling back on what is comfortable. Reflection does not have to mean candles and walks in the woods, though he does both, and it works even better as a team.</p>
+
+<p>Ali told a story against himself. When a friend described a workshop where participants were taken outside to look at a tree, his first reaction was to dismiss it. Then he came across the Christmas candle that burns down one number each night, and from 1 December to 25 December last year he lit it every evening, reflected and wrote a letter. None of the letters were sent. In 13 country operations, he said, he never paused or reflected, and never took more than two or three weeks' break between assignments. The skill came about three years ago, and he has seen the difference in himself as a person and as a leader since.</p>
+
+<blockquote>I also sometimes identify a question and I spend months thinking about it.</blockquote>
+
+<p>Kim described the hamster wheel of business as usual, where stopping to reflect feels like a luxury or a waste of time, and said the leaders of tomorrow will be the ones who can experiment and hold a vision. Her own way in has been forced reflection: the LinkedIn posts her work asks of her, and coming to this show every three weeks with something to say. Another thing she said she had learned this year was the move from learning questions, which went out of date as soon as she wrote them down, to listening questions.</p>
+
+<blockquote>What am I listening for when I go out into the world?</blockquote>
+
+<p>Asking colleagues what they listen for, she found that each of them listens for something different. Thomas said that listening sits at the heart of humble inquiry, which has occupied much of his year. He described a leadership team that had been through two years of restructuring and change, and a debrief at the end of the work where the people who had commissioned it asked the team what they needed to do differently.</p>
+
+<h2>How They Will End the Year</h2>
+
+<p>Kim asked how each of them would debrief their own year. Ali is travelling with a friend to an island to see in the new year, mostly walking, and has been turning one word over almost every day: abundance. Thomas will be out on moorland and hills in the English winter, working on an avowal, an old English declaration of an intention or a purpose, which he hopes by spring will give him a clearer sense of why he does the work he does with leaders. Kim will take part for the second year in the Thirteen Magical Nights: thirteen intentions written as "I am" statements, one burned unseen each night from the winter solstice, and the last one, opened on the thirteenth night, is the one she has to act on herself. She admitted she has not written them yet.</p>
+
+<p>Ali came back to the show itself. It started with no production team, no promotion plan and no guest list, and it is still an experiment.</p>
+
+<blockquote>I really think there is something here for those people who want to create something, who wants to start something, that you don't need to get stuck in the myth of a great idea, or the myth of solid plan, or the myth of investor, or any of that.</blockquote>
+
+<h2>One Word</h2>
+
+<p>Kim said that Thomas's mention of joy had sparked something, and that joy might be her word for 2027. Ali's is abundance. Thomas read from a page of candidates, soulful, principle, purpose, honest, courageous, collaboration, pragmatism, and said he does not know yet. He ended by thanking the other two for a year of friendship, support and challenge, built without the three of them ever meeting in person. Kim hopes that changes next year.</p>
+
+<p>A note on these notes, because this page promises honesty about how it is made. This essay is our reading of the conversation, drafted from the episode transcript. The quoted passages are as spoken on camera. Everything else is interpretation, and that interpretation is ours. The episode itself is the place to hear it in full.</p>`
   },
   {
     epId: 'UUnDc94T1bk',
