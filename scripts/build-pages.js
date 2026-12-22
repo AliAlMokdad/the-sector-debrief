@@ -1026,6 +1026,8 @@ function buildSitemap() {
   // The film page is hand-built (not generated here), so the sitemap has to name it explicitly:
   // the Episode 11 rebuild dropped it because nothing in this file knew it existed.
   add(SITE + '/100000-viewers-and-listeners/', FILM_PAGE_DATE, '0.7', 'monthly');
+  // hand-built too: the painting by Cian Butler, on its museum wall
+  add(SITE + '/painting/', '2026-12-22', '0.7', 'monthly');
   // an episode carrying a transcript was modified on the transcript date, not on the
   // day the episode aired, so lastmod must reflect that or crawlers see it as stale
   EPISODES.forEach(ep => add(episodeUrl(ep),
