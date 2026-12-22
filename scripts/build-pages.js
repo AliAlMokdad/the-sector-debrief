@@ -342,6 +342,7 @@ function navHtml(active) {
     <nav class="doc-links" aria-label="Primary">
       ${link('/', 'Home', 'home')}
       ${link('/episodes/', 'Episodes', 'episodes')}
+      ${link('/practicing-tomorrows-humanity/', 'Spotlight series', 'series')}
       ${link('/blog/', 'Blog', 'blog')}
       ${link('/about/', 'About', 'about')}
     </nav>
