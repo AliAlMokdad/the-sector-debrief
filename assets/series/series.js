@@ -77,6 +77,8 @@
     };
   }
 
+  html.classList.add('ran');      // from here on the title is set in moving words
+
   /* the opening */
   var intro = !reduce.matches && window.scrollY < 8;
   var h1 = document.querySelector('.hero h1'), H1 = null;
@@ -633,6 +635,8 @@
     if (gb !== g.gb) { g.gb = gb; h2.classList.toggle('gb', gb); }
     if (gc !== g.gc) { g.gc = gc; h2.classList.toggle('gc', gc); }
     put(note, '--end', smooth((p - 0.8) / 0.07).toFixed(3));
+    var live = p > 0.004;
+    if (live !== g.live) { g.live = live; stage.classList.toggle('live', live); }
     var ended = p >= 0.86;
     if (ended !== g.ended) {
       g.ended = ended; stage.classList.toggle('ended', ended);
@@ -672,7 +676,7 @@
     if (stage) {
       stage.style.height = ''; stage.style.top = '';
       ['--vis-top', '--vis-h', '--deco'].forEach(function (k) { stage.style.removeProperty(k); });
-      stage.classList.remove('ended', 'past', 'far');
+      stage.classList.remove('ended', 'past', 'far', 'live');
     }
     if (dive) dive.style.height = '';
     tiles.forEach(function (t) { t.style.opacity = ''; t.style.transform = ''; t.style.removeProperty('--ts'); });

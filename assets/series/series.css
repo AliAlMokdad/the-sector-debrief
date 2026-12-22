@@ -433,3 +433,9 @@ html:not(.js) .field .b2{left:28%}
 /* only when a film cannot load */
 .film-lost{position:relative;z-index:3;width:fit-content;max-width:min(92%,34em);margin:14px auto 0;padding:10px 18px;border-radius:14px;background:#1A1614;color:#FAF6EA;text-align:center;font-size:17px;line-height:1.45}
 .film-lost:empty{display:none}
+
+/* the page keeps still while it loads: the title takes its final height before the script has run,
+   and the waiting statement takes no part until you scroll (its text stays readable for screen readers and search engines) */
+.js:not(.ran) .hero h1{line-height:1.029}
+.dive-on .stage:not(.live) .feature,.dive-on .stage:not(.live) .feature *{visibility:hidden}
+.dive-on .stage:not(.live) .feature .vh,.dive-on .stage:not(.live) .feature .go{visibility:visible}
