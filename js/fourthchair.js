@@ -111,6 +111,12 @@
   }
   function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
   function scrollLog() { if (els.log) els.log.scrollTop = els.log.scrollHeight; }
+  // a long answer opens at its first line, not at its last
+  function showFrom(node) {
+    if (!els.log || !node) return;
+    var top = node.offsetTop - els.log.offsetTop - 14, end = els.log.scrollHeight - els.log.clientHeight;
+    els.log.scrollTop = Math.max(0, Math.min(top, end));
+  }
   function delay(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function safeYouTube(u) {
     try {
@@ -305,13 +311,15 @@
 
     var episodes = data ? cleanEpisodes(data.episodes) : [];
 
-    addMsg("assistant", reply, sources, episodes);
+    showFrom(addMsg("assistant", reply, sources, episodes));
     history.push({ role: "assistant", content: reply, sig: sig, sources: sources, episodes: episodes });
     history = history.slice(-MAX_TURNS);
     save();
 
-    if (els.panel.classList.contains("fc-open")) els.input.focus();
+    if (els.panel.classList.contains("fc-open") && !covered()) els.input.focus();
   }
+  // an episode or essay window is open over the page
+  function covered() { return document.body.classList.contains("scroll-lock"); }
 
   // ---------- panel ----------
   function openPanel() {
@@ -338,6 +346,13 @@
     if (active) { try { active.abort(); } catch (e) {} active = null; }
     processing = false;
     if (els.send) els.send.disabled = false;
+  }
+  function reread() {
+    reset();
+    history = [];
+    focus = null;
+    load();
+    if (els.log && els.log.childNodes.length) renderHistory();
   }
   function forget() {
     reset();
@@ -418,8 +433,11 @@
       if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(els.input.value); }
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && panel.classList.contains("fc-open")) closePanel();
-    });
+      if (e.key === "Escape" && panel.classList.contains("fc-open") && !covered()) closePanel();
+    }, true);
+    // the same conversation in another tab: what is forgotten there is forgotten here too
+    window.addEventListener("storage", function (e) { if (e.key !== STORE_KEY && e.key !== null) return; if (processing && /"history":\[\{/.test(e.newValue || "")) return; reread(); });
+    window.addEventListener("pageshow", function (e) { if (e.persisted) reread(); });
 
     load();
   }

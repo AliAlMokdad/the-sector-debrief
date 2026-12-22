@@ -26,14 +26,14 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const { EPISODES, BLOG_POSTS, HOSTS, GUESTS, PLATFORMS, STATS } = require(path.join(ROOT, 'js', 'data.js'));
+const { EPISODES, BLOG_POSTS, HOSTS, GUESTS, PLATFORMS, STATS, episodeOn } = require(path.join(ROOT, 'js', 'data.js'));
 
 const SITE = 'https://thesectordebrief.com';
-const ASSET_V = '2026-12-22a';
-const CHAIR_V = '2026-11-29c';                // cache-bust for the Fourth Chair widget on episode pages                 // cache-bust for /css and shared assets
-const TODAY = '2026-12-22';
-const TRANSCRIPT_DATE = '2026-12-16';          // when the newest transcript was published
-const FILM_PAGE_DATE = '2026-09-13';           // last change to the hand-built film page
+const ASSET_V = '2026-12-23a';
+const CHAIR_V = '2026-12-23a';                // cache-bust for the Fourth Chair widget on episode pages                 // cache-bust for /css and shared assets
+const TODAY = '2026-12-23';
+// the hand-built pages: the day their text last changed
+const HAND_BUILT = { '/100000-viewers-and-listeners/': '2026-09-13', '/practicing-tomorrows-humanity/': '2026-12-22', '/practicing-tomorrows-humanity/announcement/': '2026-12-22', '/painting/': '2026-12-22' };
                      // build date (Date.now is avoided for reproducibility)
 const OG_DEFAULT = SITE + '/assets/cover.jpg';
 
@@ -48,6 +48,11 @@ const stripTags = (html) => String(html || '')
   .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&rarr;/g, '')
   .replace(/&ldquo;|&rdquo;/g, '"').replace(/&nbsp;/g, ' ')
   .replace(/\s+/g, ' ').trim();
+
+// Google asks for the time zone too: noon in Copenhagen on the day it came out
+const atNoon = (d) => `${d}T12:00:00${/-(0[4-9]|10)-/.test(d.slice(4, 8)) ? '+02:00' : '+01:00'}`;
+// long titles are cut in the results, and Google shows the site's name on its own line: only short ones carry it here
+const pageTitle = (t) => { const full = `${t} | The Sector Debrief`; return full.length > 70 ? t : full; };
 
 // clamp to ~n chars at a word boundary, no dangling punctuation
 const clip = (s, n = 158) => {
@@ -414,6 +419,7 @@ function shell({ title, desc, canonical, ogType, ogImage, jsonld, body, active, 
   <link rel="canonical" href="${canonical}"/>
   <meta name="theme-color" content="#EFE8D6" media="(prefers-color-scheme: light)"/>
   <meta name="theme-color" content="#1A1614" media="(prefers-color-scheme: dark)"/>
+  <link rel="icon" href="/favicon.ico" sizes="32x32"/>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"/>
   <link rel="manifest" href="/site.webmanifest"/>
@@ -447,6 +453,13 @@ ${navHtml(active)}
 ${body}
 </main>
 ${footerHtml()}${chair ? `
+<script>
+/* one sound at a time: opening the episode somewhere else pauses it here */
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href*="youtube.com/watch"],a[href*="open.spotify.com"],a[href*="podcasts.apple.com"]'), f = document.querySelector('.doc-video iframe');
+  if (a && f && f.contentWindow) f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":[]}', 'https://www.youtube-nocookie.com');
+});
+</script>
 <script src="/js/fourthchair.js?v=${CHAIR_V}" defer></script>` : ''}
 </body>
 </html>`;
@@ -726,7 +739,7 @@ function buildEpisodePage(ep) {
   const idx = EPISODES.findIndex(e => e.n === ep.n);
   const newer = EPISODES[idx - 1];      // EPISODES is newest-first
   const older = EPISODES[idx + 1];
-  const title = `Episode ${ep.n}: ${ep.title} | The Sector Debrief`;
+  const title = pageTitle(`Episode ${ep.n}: ${ep.title}`);
   const desc = clip(ep.description, 158);
   const themes = (ep.themes || []).map(t => `<span class="doc-chip">${esc(t)}</span>`).join('');
   const guestLine = ep.guest ? `<span class="dot dot-guest">&middot;</span><span class="doc-guest">with ${esc(ep.guest)}</span>` : '';
@@ -744,12 +757,12 @@ function buildEpisodePage(ep) {
     url, name: ep.title, episodeNumber: ep.n, datePublished: ep.date,
     inLanguage: 'en-GB',
     // adding a transcript is a material content change, so the page reports when it changed
-    ...(tr ? { dateModified: TRANSCRIPT_DATE } : {}),
+    ...(tr ? { dateModified: known[url] || TODAY } : {}),
     duration: isoDuration(ep.duration), description: stripTags(ep.description),
     image: ytThumb(ep.id),
     partOfSeries: { '@type': 'PodcastSeries', name: 'The Sector Debrief', '@id': SITE + '/#series' },
     associatedMedia: { '@type': 'VideoObject', name: ep.title, thumbnailUrl: ytThumb(ep.id),
-      uploadDate: ep.date, duration: isoDuration(ep.duration), inLanguage: 'en-GB',
+      uploadDate: atNoon(ep.date), duration: isoDuration(ep.duration), inLanguage: 'en-GB',
       embedUrl: `https://www.youtube.com/embed/${ep.id}`, description: stripTags(ep.description),
       // schema.org allows transcript on a media object. Google's video docs do not
       // list it, so this is secondary: the transcript's real home is the visible
@@ -774,13 +787,13 @@ function buildEpisodePage(ep) {
   <div class="doc-eyebrow">Episode ${ep.n}${ep.guest ? ' &middot; Guest conversation' : ''}</div>
   <h1 class="doc-h1">${esc(ep.title)}</h1>
   <div class="doc-meta"><span>${fmtDate(ep.date)}</span><span class="dot">&middot;</span><span>${esc(ep.duration)}</span>${guestLine}</div>
-  <div class="doc-video"><iframe src="https://www.youtube-nocookie.com/embed/${ep.id}?rel=0" loading="lazy" title="Episode ${ep.n}: ${esc(ep.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+  <div class="doc-video"><iframe src="https://www.youtube-nocookie.com/embed/${ep.id}?rel=0&amp;enablejsapi=1" loading="lazy" title="Episode ${ep.n}: ${esc(ep.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
   <div class="doc-prose"><p class="doc-lede">${esc(ep.description)}</p></div>
   ${themes ? `<div class="doc-chips">${themes}</div>` : ''}
   <div class="doc-actions">
     <a class="doc-btn primary yt" href="https://www.youtube.com/watch?v=${ep.id}" target="_blank" rel="noopener noreferrer">&#9654; Watch on YouTube</a>
-    <a class="doc-btn" href="${PLATFORMS.spotify}" target="_blank" rel="noopener noreferrer">Listen on Spotify</a>
-    <a class="doc-btn" href="${PLATFORMS.apple}" target="_blank" rel="noopener noreferrer">Apple Podcasts</a>
+    <a class="doc-btn" href="${episodeOn(ep).spotify}" target="_blank" rel="noopener noreferrer">Listen on Spotify</a>
+    <a class="doc-btn" href="${episodeOn(ep).apple}" target="_blank" rel="noopener noreferrer">Apple Podcasts</a>
     <button type="button" class="doc-btn fc-episode-cta" data-fc-episode="${ep.slug}" data-fc-title="Episode ${ep.n}: ${esc(ep.title)}" data-fc-guest="${esc(ep.guest || '')}">Talk about this episode</button>
   </div>
   ${tr ? transcriptHtml(ep, tr) : ''}
@@ -796,6 +809,9 @@ function buildEpisodePage(ep) {
   });
 }
 
+const postDay = (post) => { const ep = post.epId && EPISODES.find(e => e.id === post.epId); const d = ep ? ep.date : (post.date || post.published); if (!d) throw new Error('Essay without a date: ' + post.slug); return d; };
+const postImage = (post) => post.cover ? `${SITE}/${esc(post.cover)}` : post.epId ? ytThumb(post.epId) : OG_DEFAULT;
+
 // ─── essay page ────────────────────────────────────────────────
 function buildBlogPage(post) {
   const url = blogUrl(post);
@@ -803,11 +819,11 @@ function buildBlogPage(post) {
   const isEditorial = post.pinned === true || post.epId === null;
   const isReflection = post.kind === 'reflection';
   const authorHref = /^https?:\/\//.test(post.authorUrl || '') ? post.authorUrl : '/about/#ali-al-mokdad';
-  const postDate = ep ? ep.date : (post.date || '2026-01-01');
-  const title = `${post.title} | The Sector Debrief`;
+  const postDate = postDay(post);
+  const title = pageTitle(post.title);
   const desc = clip(post.seoDescription || post.excerpt || stripTags(post.body), 158);
   const cover = blogCoverSVG(post);
-  const ogImage = post.cover ? `${SITE}/${esc(post.cover)}` : ep ? ytThumb(ep.id) : OG_DEFAULT;
+  const ogImage = postImage(post);
 
   const crumbs = [
     { name: 'Home', path: '/', url: SITE + '/' },
@@ -831,7 +847,7 @@ function buildBlogPage(post) {
     // a post first published elsewhere by its author declares the original, so the two are
     // not read as duplicates; this page stays self-canonical
     ...(post.source ? { isBasedOn: post.source } : {}),
-    ...(ep ? { about: { '@type': 'PodcastEpisode', name: ep.title, url: episodeUrl(ep) } } : {}),
+    ...(ep ? { about: { '@type': 'PodcastEpisode', name: ep.title, url: episodeUrl(ep), datePublished: ep.date } } : {}),
   };
 
   // related essays: three others, prefer same kind (episode essays)
@@ -929,7 +945,8 @@ function buildBlogHub() {
     '@context': 'https://schema.org', '@type': 'Blog', '@id': url + '#blog',
     name: 'The Sector Debrief Blog', url,
     description: 'Long-form essays from each conversation, plus the occasional editorial from the hosts or an AI interpretation of the episode transcript.',
-    blogPost: BLOG_POSTS.map(p => ({ '@type': 'BlogPosting', headline: p.title, url: blogUrl(p) })),
+    blogPost: BLOG_POSTS.map(p => ({ '@type': 'BlogPosting', headline: p.title, url: blogUrl(p), datePublished: postDay(p), image: postImage(p),
+      author: p.kind === 'reflection' && p.author ? { '@type': 'Person', name: p.author } : hostRefs() })),
   };
   const body = `${crumbHtml(crumbs)}
 <div class="doc-hub-head"><div class="doc-eyebrow">The blog</div><h1>Essays from the conversations</h1>
@@ -1017,30 +1034,36 @@ ${guests ? `<div class="doc-guests-band">
 }
 
 // ─── sitemap ───────────────────────────────────────────────────
+// A page's date moves only when its own text changes. The page is compared with the one on disk before it is
+// written over; when nothing a reader can see has changed, it keeps the date the site map already gives it.
+const textOf = (h) => stripTags(((/<main[\s\S]*<\/main>/.exec(h) || [''])[0]).replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, ' '));
+const known = {};
+try { for (const m of fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)/g)) known[m[1]] = m[2]; } catch (e) {}
+const lastmod = {};
+function noteChange(rel, content) {
+  const url = SITE + '/' + rel.replace(/index\.html$/, '');
+  let old = ''; try { old = fs.readFileSync(path.join(ROOT, rel), 'utf8'); } catch (e) {}
+  lastmod[url] = known[url] && textOf(old) === textOf(content) ? known[url] : TODAY;
+}
 function buildSitemap() {
   const rows = [];
   const add = (loc, lastmod, priority, changefreq) =>
     rows.push(`  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`);
-  add(SITE + '/', TODAY, '1.0', 'weekly');
-  add(SITE + '/episodes/', TODAY, '0.9', 'weekly');
-  add(SITE + '/blog/', TODAY, '0.9', 'weekly');
-  add(SITE + '/about/', TODAY, '0.6', 'monthly');
+  const hubs = ['/episodes/', '/blog/', '/about/'].map(p => lastmod[SITE + p]);
+  add(SITE + '/', hubs.concat(Object.values(HAND_BUILT)).sort().pop(), '1.0', 'weekly');
+  add(SITE + '/episodes/', hubs[0], '0.9', 'weekly');
+  add(SITE + '/blog/', hubs[1], '0.9', 'weekly');
+  add(SITE + '/about/', hubs[2], '0.6', 'monthly');
   // The film page is hand-built (not generated here), so the sitemap has to name it explicitly:
   // the Episode 11 rebuild dropped it because nothing in this file knew it existed.
-  add(SITE + '/100000-viewers-and-listeners/', FILM_PAGE_DATE, '0.7', 'monthly');
+  add(SITE + '/100000-viewers-and-listeners/', HAND_BUILT['/100000-viewers-and-listeners/'], '0.7', 'monthly');
   // the spotlight series with CHL and its announcement, hand-built
-  add(SITE + '/practicing-tomorrows-humanity/', TODAY, '0.9', 'weekly');
-  add(SITE + '/practicing-tomorrows-humanity/announcement/', TODAY, '0.8', 'monthly');
+  add(SITE + '/practicing-tomorrows-humanity/', HAND_BUILT['/practicing-tomorrows-humanity/'], '0.9', 'weekly');
+  add(SITE + '/practicing-tomorrows-humanity/announcement/', HAND_BUILT['/practicing-tomorrows-humanity/announcement/'], '0.8', 'monthly');
   // hand-built too: the painting by Cian Butler, on its museum wall
-  add(SITE + '/painting/', '2026-12-22', '0.7', 'monthly');
-  // an episode carrying a transcript was modified on the transcript date, not on the
-  // day the episode aired, so lastmod must reflect that or crawlers see it as stale
-  EPISODES.forEach(ep => add(episodeUrl(ep),
-    loadTranscript(ep.slug) ? TRANSCRIPT_DATE : ep.date, '0.8', 'monthly'));
-  BLOG_POSTS.forEach(p => {
-    const ep = p.epId ? EPISODES.find(e => e.id === p.epId) : null;
-    add(blogUrl(p), ep ? ep.date : TODAY, '0.7', 'monthly');
-  });
+  add(SITE + '/painting/', HAND_BUILT['/painting/'], '0.7', 'monthly');
+  EPISODES.forEach(ep => add(episodeUrl(ep), lastmod[episodeUrl(ep)], '0.8', 'monthly'));
+  BLOG_POSTS.forEach(p => add(blogUrl(p), lastmod[blogUrl(p)], '0.7', 'monthly'));
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows.join('\n')}\n</urlset>\n`;
 }
 
@@ -1076,6 +1099,7 @@ function writeFile(rel, content) {
   // reintroduce it. Only whitespace at end of line is touched, never content, and <pre> is not
   // used in these pages so no rendering depends on it.
   const clean = content.replace(/[ \t]+$/gm, '');
+  if (rel.endsWith('.html')) noteChange(rel, clean);
   fs.writeFileSync(full, clean, 'utf8');
   return rel;
 }

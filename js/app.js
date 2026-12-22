@@ -104,6 +104,7 @@ function _doNavigate(page, opts) {
     if (searchDebounce) { clearTimeout(searchDebounce); searchDebounce = null; }
     // the grid has to be rebuilt too, or coming back shows an empty box over a filtered list
     renderEpisodes();
+    syncSearchAddress();
   }
   state.page = page;
   document.title = PAGE_TITLES[page] || PAGE_TITLES.home;
@@ -125,10 +126,10 @@ function _doNavigate(page, opts) {
   });
   $$('.nav-links a').forEach(a => { const on = a.dataset.nav === page; a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (!opts.preserveScroll) {
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }
   if (!opts.fromHashChange && location.hash !== '#' + page) {
-    const method = history.state?.page ? 'pushState' : 'replaceState';
+    const method = history.state?.page && !history.state.win ? 'pushState' : 'replaceState';
     history[method]({ page }, '', '#' + page);
   }
   // Update skip-link target so "Skip to content" jumps to the active page landmark
@@ -155,7 +156,7 @@ function navigate(page) {
   // aria-hidden="true". Focus on an aria-hidden element is invalid for SR.
   state.lastTrigger = null;
   // Bounded close to prevent any pathological infinite loop
-  for (let i = 0; i < 5 && $$('.modal-backdrop.active').length; i++) closeModal();
+  for (let i = 0; i < 5 && $$('.modal-backdrop.active').length; i++) closeModal(true);
   if (window.navigateWithCurtain && state.page !== page) {
     window.navigateWithCurtain(page, _doNavigate);
   } else {
@@ -213,12 +214,12 @@ function epCard(ep) {
           ${ep.duration ? `<span>·</span><span>${escAttr(ep.duration)}</span>` : ''}
           ${ep.guest ? `<span class="ep-meta-tag">w/ ${escAttr(ep.guest.split(' ')[0])}</span>` : ''}
         </div>
-        <h3 class="ep-title" data-ep="${ep.id}">${escAttr(ep.title)}</h3>
+        <h3 class="ep-title" data-ep="${ep.id}"><a class="plain-link" href="/episodes/${ep.slug}/" tabindex="-1">${escAttr(ep.title)}</a></h3>
         <p class="ep-desc">${escAttr(ep.description)}</p>
         <div class="ep-actions">
           <a class="ep-link primary" href="https://www.youtube.com/watch?v=${ep.id}" target="_blank" rel="noopener noreferrer">▶ YouTube</a>
-          <a class="ep-link" href="${PLATFORMS.spotify}" target="_blank" rel="noopener noreferrer">Spotify</a>
-          <a class="ep-link" href="${PLATFORMS.apple}" target="_blank" rel="noopener noreferrer">Apple</a>
+          <a class="ep-link" href="${episodeOn(ep).spotify}" target="_blank" rel="noopener noreferrer">Spotify</a>
+          <a class="ep-link" href="${episodeOn(ep).apple}" target="_blank" rel="noopener noreferrer">Apple</a>
         </div>
       </div>
     </article>
@@ -229,16 +230,18 @@ function epCard(ep) {
 // Keyboard: only .ep-thumb / .ep-feat-thumb carry role=button + tabindex (one
 // tab stop per card; the h3 titles stay semantic headings). Enter/Space on the
 // focused thumb fires the same openEpisode handler.
+const wantsOwnTab = e => e.ctrlKey || e.metaKey || e.shiftKey;   // let the browser open the page itself
 function bindEpCards(scope) {
   if (!scope || scope.dataset.epDelegated) return;
   scope.dataset.epDelegated = '1';
   scope.addEventListener('click', e => {
-    const trigger = e.target.closest('.ep-thumb, .ep-title, .ep-feat-thumb, .ep-feat-title');
+    // the whole card opens the episode, not only its picture and title
+    const trigger = e.target.closest('.ep-card, .ep-feat-thumb, .ep-feat-body');
     if (!trigger || !scope.contains(trigger)) return;
     // Don't intercept clicks on inner buttons/links inside the action row
-    if (e.target.closest('.ep-actions, .ep-link')) return;
-    const ep = EPISODES.find(x => x.id === trigger.dataset.ep);
-    if (ep) openEpisode(ep);
+    if (e.target.closest('.ep-actions, .ep-link') || wantsOwnTab(e) || !getSelection().isCollapsed) return;
+    const ep = EPISODES.find(x => x.id === (trigger.dataset.ep || trigger.querySelector('[data-ep]')?.dataset.ep));
+    if (ep) { e.preventDefault(); openEpisode(ep); }
   });
   scope.addEventListener('keydown', e => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -294,6 +297,7 @@ function renderEpisodes() {
       if (input) input.value = '';
       state.search = '';
       renderEpisodes();
+      syncSearchAddress();
       input?.focus();
     });
     return;
@@ -356,7 +360,7 @@ function renderFeaturedEpisode(ep) {
     </div>
     <div class="ep-feat-body">
       <div class="ep-feat-tag">★ Latest Episode</div>
-      <h3 class="ep-feat-title" data-ep="${ep.id}">${escAttr(ep.title)}</h3>
+      <h3 class="ep-feat-title" data-ep="${ep.id}"><a class="plain-link" href="/episodes/${ep.slug}/" tabindex="-1">${escAttr(ep.title)}</a></h3>
       <div class="ep-feat-meta">
         <span>${fmtDate(ep.date)}</span>
         ${ep.duration ? `<span>·</span><span>${escAttr(ep.duration)}</span>` : ''}
@@ -366,8 +370,8 @@ function renderFeaturedEpisode(ep) {
       <p class="ep-feat-desc">${escAttr(ep.description)}</p>
       <div class="ep-actions">
         <a class="ep-link primary" href="https://www.youtube.com/watch?v=${ep.id}" target="_blank" rel="noopener noreferrer">▶ Watch on YouTube</a>
-        <a class="ep-link" href="${PLATFORMS.spotify}" target="_blank" rel="noopener noreferrer">Spotify</a>
-        <a class="ep-link" href="${PLATFORMS.apple}" target="_blank" rel="noopener noreferrer">Apple</a>
+        <a class="ep-link" href="${episodeOn(ep).spotify}" target="_blank" rel="noopener noreferrer">Spotify</a>
+        <a class="ep-link" href="${episodeOn(ep).apple}" target="_blank" rel="noopener noreferrer">Apple</a>
       </div>
     </div>
   `;
@@ -591,7 +595,7 @@ function renderBlog() {
             <span>·</span>
             <span>${escAttr(post.readTime)} read</span>
           </div>
-          <h3 class="blog-card-title">${escAttr(post.title)}</h3>
+          <h3 class="blog-card-title"><a class="plain-link" href="/blog/${post.slug}/" tabindex="-1">${escAttr(post.title)}</a></h3>
           <p class="blog-card-excerpt">${escAttr(post.excerpt)}</p>
           <div class="blog-card-foot">
             <span class="blog-read">Read essay →</span>
@@ -607,7 +611,9 @@ function renderBlog() {
     grid.dataset.blogDelegated = '1';
     grid.addEventListener('click', e => {
       const card = e.target.closest('.blog-card');
-      if (card && grid.contains(card)) openBlog(card.dataset.slug);
+      if (!card || !grid.contains(card) || wantsOwnTab(e) || !getSelection().isCollapsed) return;
+      e.preventDefault();
+      openBlog(card.dataset.slug);
     });
     // the cover carries role=button and a tab stop, so Enter and Space open the essay as a click does
     grid.addEventListener('keydown', e => {
@@ -778,8 +784,46 @@ function openHostAnchor(slug, opts) {
   }, opts.coldLoad ? 600 : 120);
 }
 
+// ─── AN OPEN WINDOW HAS ITS OWN ADDRESS ───
+// #episodes/<slug> or #blog/<slug>. Back closes the window and stays on the page, and a copied or
+// refreshed address opens the same episode or essay again.
+let leavingWindow = false;   // our own history.back() is on its way
+let reopening = false;       // the history step is there already: do not add another
+function parseWindow(raw) {
+  const m = /^(episodes|blog)\/([a-z0-9-]+)$/.exec(raw || '');
+  if (!m) return null;
+  const list = m[1] === 'blog' ? BLOG_POSTS : EPISODES;
+  return list.some(x => x.slug === m[2]) ? { page: m[1], slug: m[2] } : null;
+}
+function markWindow(page, slug) {
+  if (reopening) return;
+  const step = { page: state.page, win: page + '/' + slug };
+  history[history.state?.win && !leavingWindow ? 'replaceState' : 'pushState'](step, '', '#' + page + '/' + slug);
+}
+function openWindow(w, there) {
+  reopening = !!there;
+  try { w.page === 'blog' ? openBlog(w.slug) : openEpisode(EPISODES.find(e => e.slug === w.slug)); }
+  finally { reopening = false; }
+}
+
+// ─── WHERE THE VISITOR STOPPED WATCHING ───
+// The player tells us its time while it runs, so the bar at the bottom can continue from there.
+const watched = {};
+addEventListener('message', e => {
+  if (e.origin !== 'https://www.youtube.com' || typeof e.data !== 'string') return;
+  const f = $('#modal-episode iframe');
+  if (!f || e.source !== f.contentWindow) return;
+  try {
+    const i = JSON.parse(e.data).info;
+    if (i && i.playerState === 0) delete watched[f.dataset.ep];
+    else if (i && i.currentTime > 5) watched[f.dataset.ep] = Math.floor(i.currentTime);
+  } catch (_) {}
+});
+const askPlayer = (f, msg) => { try { f.contentWindow.postMessage(JSON.stringify(msg), 'https://www.youtube.com'); } catch (_) {} };
+
 // ─── EPISODE MODAL ───
-function openEpisode(ep) {
+function openEpisode(ep, play) {
+  markWindow('episodes', ep.slug);
   const m = $('#modal-episode');
   // The modal carries the `hidden` attribute by default for a11y (keeps it
   // out of the SR tree until populated). Remove it now that we're injecting
@@ -789,7 +833,7 @@ function openEpisode(ep) {
   m.innerHTML = `
     <button class="modal-close" type="button" aria-label="Close" onclick="closeModal()">×</button>
     <div class="modal-video">
-      <iframe src="https://www.youtube.com/embed/${ep.id}?rel=0" loading="lazy" title="Episode ${ep.n}: ${escAttr(ep.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      <iframe data-ep="${ep.id}" src="https://www.youtube.com/embed/${ep.id}?rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}${watched[ep.id] ? '&start=' + watched[ep.id] : ''}${play ? '&autoplay=1' : ''}" title="Episode ${ep.n}: ${escAttr(ep.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
     </div>
     <div class="modal-body">
       <div class="modal-meta">
@@ -803,12 +847,16 @@ function openEpisode(ep) {
       <div class="modal-actions">
         <a class="ep-link primary" href="/episodes/${escAttr(ep.slug)}/#transcript">Episode Transcript</a>
         <a class="ep-link" href="https://www.youtube.com/watch?v=${ep.id}" target="_blank" rel="noopener noreferrer">▶ Open in YouTube</a>
-        <a class="ep-link" href="${PLATFORMS.spotify}" target="_blank" rel="noopener noreferrer">🎵 Spotify</a>
-        <a class="ep-link" href="${PLATFORMS.apple}" target="_blank" rel="noopener noreferrer">🎧 Apple Podcasts</a>
+        <a class="ep-link" href="${episodeOn(ep).spotify}" target="_blank" rel="noopener noreferrer">🎵 Spotify</a>
+        <a class="ep-link" href="${episodeOn(ep).apple}" target="_blank" rel="noopener noreferrer">🎧 Apple Podcasts</a>
       </div>
       <p class="modal-desc">${escAttr(ep.description)}</p>
     </div>
   `;
+  const player = m.querySelector('iframe');
+  player.addEventListener('load', () => askPlayer(player, { event: 'listening', id: ep.id, channel: 'widget' }));
+  // one sound at a time: opening it somewhere else pauses it here
+  m.querySelector('.modal-actions').addEventListener('click', e => { if (e.target.closest('a')) askPlayer(player, { event: 'command', func: 'pauseVideo', args: [] }); });
   // De-mark any existing top modal, then mark this one as topmost
   $$('.modal-backdrop.active').forEach(b => b.classList.remove('is-top'));
   const backdrop = $('#modal-backdrop');
@@ -827,6 +875,7 @@ function openEpisode(ep) {
 function openBlog(slug) {
   const post = BLOG_POSTS.find(p => p.slug === slug);
   if (!post) return;
+  markWindow('blog', slug);
   const ep = post.epId ? EPISODES.find(e => e.id === post.epId) : null;
   const m = $('#modal-blog');
   // See openEpisode comment; modal needs `hidden` removed when populating.
@@ -940,7 +989,7 @@ function bindPause(scope, post) {
         show(idx + 1);
       } else {
         const text = list[idx];
-        const url = encodeURIComponent('https://thesectordebrief.com');
+        const url = encodeURIComponent('https://thesectordebrief.com/blog/' + post.slug + '/');
         const t   = encodeURIComponent(`"${text}"\n\n· The Sector Debrief`);
         const r   = btn.getBoundingClientRect();
         if (window.sparkBurst) window.sparkBurst(r.left + r.width/2, r.top + r.height/2);
@@ -962,7 +1011,7 @@ function bindPause(scope, post) {
 // Close only the topmost open modal; only release scroll-lock when none remain.
 // Remove iframes outright (rather than setting src=blank) · Firefox sometimes
 // keeps audio playing on src swap. Removal guarantees teardown.
-window.closeModal = function() {
+window.closeModal = function(quiet) {   // quiet: the history is already being taken care of
   const open = $$('.modal-backdrop.active');
   if (!open.length) return;
   const top = open[open.length - 1];
@@ -984,12 +1033,13 @@ window.closeModal = function() {
       document.body.style.position = '';
       document.body.style.width = '';
       delete document.body.dataset.scrollLockY;
-      window.scrollTo(0, lockedY);
+      window.scrollTo({ top: lockedY, behavior: 'instant' });   // the page glides by default: from the top, down to here, every time
     }
     if (state.lastTrigger && typeof state.lastTrigger.focus === 'function') {
       try { state.lastTrigger.focus({ preventScroll: true }); } catch (_) {}
       state.lastTrigger = null;
     }
+    if (quiet !== true && history.state?.win) { leavingWindow = true; history.back(); }
   } else {
     // Re-mark the new top modal so it sits above the one below
     const stillOpen = $$('.modal-backdrop.active');
@@ -1054,6 +1104,7 @@ function showMini(ep) {
   miniImg.alt = `Episode ${ep.n} thumbnail: ${ep.title}`;
   miniImg.removeAttribute('aria-hidden');
   mp.classList.add('active');
+  mp.removeAttribute('inert');
   state.player = { active: true, ep };
 }
 function bindMini() {
@@ -1062,10 +1113,11 @@ function bindMini() {
   mp.dataset.bound = '1';
   $('#mini-close')?.addEventListener('click', () => {
     mp.classList.remove('active');
+    mp.setAttribute('inert', '');
     state.player = { active: false, ep: null };
   });
   $('#mini-toggle')?.addEventListener('click', () => {
-    if (state.player.ep) openEpisode(state.player.ep);
+    if (state.player.ep) openEpisode(state.player.ep, true);
   });
   // EPISODES is stored newest-first. Older episode = index + 1, newer = index - 1.
   const indexOfCurrent = () => EPISODES.findIndex(e => e.id === state.player.ep?.id);
@@ -1109,26 +1161,36 @@ function bindContactForm() {
     history.replaceState(null, '', location.origin + '/#contact');
   }
 
+  let hideMessage = 0, sending = false;
+  function say(text, isError, ms) {
+    const box = $('#form-success');
+    if (!box) return;
+    clearTimeout(hideMessage);
+    box.style.display = 'block';
+    box.classList.toggle('is-error', !!isError);
+    box.textContent = text;
+    hideMessage = setTimeout(() => { box.style.display = 'none'; box.classList.remove('is-error'); }, ms);
+  }
+
   // Robot check interaction
   const robotInput = $('#not-robot');
   const robotBox   = document.querySelector('.robot-check');
   robotInput?.addEventListener('change', () => {
     robotBox?.classList.remove('robot-check-error');
+    robotInput.removeAttribute('aria-invalid');
+    const box = $('#form-success');
+    if (box && box.classList.contains('is-error')) box.style.display = 'none';
   });
 
   form.addEventListener('submit', async e => {
     e.preventDefault();
+    if (sending) return;
 
     // Honeypot: if a bot filled the hidden _honey field, silently pretend success.
     const honey = form.querySelector('input[name="_honey"]');
     if (honey && honey.value) {
       form.reset();
-      const success = $('#form-success');
-      if (success) {
-        success.style.display = 'block';
-        success.textContent = '✓ Message sent.';
-        setTimeout(() => { success.style.display = 'none'; }, 7000);
-      }
+      say('✓ Message sent.', false, 7000);
       return;
     }
 
@@ -1141,21 +1203,12 @@ function bindContactForm() {
     // Resolve these up-front so the robot-check error path can announce through
     // the same live region used for AJAX success / error.
     const btn     = form.querySelector('.form-submit');
-    const success = $('#form-success');
 
     // Must tick the robot check first
     if (robotInput && !robotInput.checked) {
       robotBox?.classList.add('robot-check-error');
       robotInput.setAttribute('aria-invalid', 'true');
-      if (success) {
-        success.style.display = 'block';
-        success.classList.add('is-error');
-        success.textContent = '✗ Please confirm you\'re not a robot before sending.';
-        setTimeout(() => {
-          success.style.display = 'none';
-          success.classList.remove('is-error');
-        }, 5000);
-      }
+      say('✗ Please confirm you\'re not a robot before sending.', true, 5000);
       robotInput.focus();
       return;
     }
@@ -1165,6 +1218,8 @@ function bindContactForm() {
     const original = btn.textContent;
     btn.textContent = 'Sending…';
     btn.disabled = true;
+    sending = true;
+    const giveUp = new AbortController(), giveUpT = setTimeout(() => giveUp.abort(), 25000);
 
     try {
       // Submit to our own PHP receiver on alialmokdadleadership.com (cPanel
@@ -1177,7 +1232,8 @@ function bindContactForm() {
       const res = await fetch('https://alialmokdadleadership.com/sd-contact-receiver.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        signal: giveUp.signal
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.ok !== true) {
@@ -1185,31 +1241,27 @@ function bindContactForm() {
         throw new Error('PHP receiver: ' + (json.error || res.status));
       }
 
-      success.style.display = 'block';
-      success.classList.remove('is-error');
-      success.textContent = '✓ Message sent. We\'ll get back to you within a few days.';
+      say('✓ Message sent. We\'ll get back to you within a few days.', false, 7000);
       form.reset();
       if (robotInput) robotInput.checked = false;
-      btn.textContent = original;
-      btn.disabled = false;
-      setTimeout(() => { success.style.display = 'none'; }, 7000);
     } catch (err) {
       console.warn('Contact form submission failed:', err);
+      say('✗ Couldn\'t send the message right now. Please try again in a moment, or leave us a comment on YouTube.', true, 9000);
+    } finally {
+      clearTimeout(giveUpT);
+      sending = false;
       btn.textContent = original;
       btn.disabled = false;
-      if (success) {
-        success.style.display = 'block';
-        success.classList.add('is-error');
-        success.textContent = '✗ Couldn\'t send the message right now. Please try again in a moment, or leave us a comment on YouTube.';
-        setTimeout(() => {
-          success.style.display = 'none';
-          success.classList.remove('is-error');
-        }, 9000);
-      }
     }
   });
 }
 
+// The address follows the search box, so a refresh never brings back a search that was cleared.
+function syncSearchAddress() {
+  const u = new URL(location.href);
+  if (state.search) u.searchParams.set('search', state.search); else u.searchParams.delete('search');
+  if (u.href !== location.href) history.replaceState(history.state, '', u.href);
+}
 // ─── SEARCH (120ms debounce so we don't re-render on every keystroke) ───
 function bindSearch() {
   const input = $('#search-input');
@@ -1218,7 +1270,7 @@ function bindSearch() {
   input.addEventListener('input', () => {
     state.search = input.value;
     if (searchDebounce) clearTimeout(searchDebounce);
-    searchDebounce = setTimeout(renderEpisodes, 120);
+    searchDebounce = setTimeout(() => { renderEpisodes(); syncSearchAddress(); }, 120);
   });
 }
 
@@ -1228,13 +1280,18 @@ function bindMobileNav() {
   const links  = $('.nav-links');
   if (!toggle || !links || toggle.dataset.bound) return;
   toggle.dataset.bound = '1';
-  toggle.addEventListener('click', () => {
+  // turned sideways or made wider with the menu open: the menu is gone, so the page must scroll again
+  const wide = matchMedia('(min-width: 841px)');
+  const onWide = () => { if (wide.matches) closeMobileNav(); };
+  wide.addEventListener ? wide.addEventListener('change', onWide) : wide.addListener(onWide);
+  toggle.addEventListener('click', e => {
     const open = links.classList.toggle('mobile-open');
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     // Lock body scroll behind the open drawer (mirror of modal behavior)
     if (open) {
       document.body.classList.add('nav-open');
+      if (e.detail === 0) links.querySelector('a')?.focus();   // opened from the keyboard: the links come before the button
     } else {
       document.body.classList.remove('nav-open');
     }
@@ -1366,6 +1423,23 @@ function initEssayRotor() {
   };
   const sizeNow = () => fit(WORDS[i]);
   sizeNow();
+  const para = rotor.closest('p');
+  let paraW = 0;
+  const holdHeight = () => {
+    const w = para.clientWidth;
+    if (!w) return;
+    paraW = w;
+    const now = rotor.style.width, tr = rotor.style.transition;
+    rotor.style.transition = 'none'; para.style.minHeight = '';
+    let most = 0;
+    WORDS.forEach(t => { fit(t); most = Math.max(most, para.getBoundingClientRect().height); });
+    para.style.minHeight = Math.ceil(most) + 'px';
+    rotor.style.width = now; fit(WORDS[i]); void rotor.offsetWidth; rotor.style.transition = tr;
+  };
+  if (para && window.ResizeObserver) {
+    new ResizeObserver(() => { if (para.clientWidth !== paraW) holdHeight(); }).observe(para);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(holdHeight);
+  }
   // Re-measure once webfonts land and whenever the fluid font-size changes.
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeNow);
   let rotorResizeT;
@@ -1414,7 +1488,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // that path doesn't pass fromHashChange and would rewrite the hash.
     openHostAnchor(initial, { coldLoad: true });
   } else {
-    navigate(['home','episodes','audience','blog','about','contact'].includes(initial) ? initial : 'home');
+    const w = parseWindow(initial), back = w && history.state?.win;
+    if (w && !back) history.replaceState({ page: w.page }, '', '#' + w.page);
+    if (w) { _doNavigate((back && history.state.page) || w.page, { fromHashChange: true }); openWindow(w, back); }
+    else navigate(['home','episodes','audience','blog','about','contact'].includes(initial.split('/')[0]) ? initial.split('/')[0] : 'home');
   }
 
   // a cold load leaves history.state empty, so the first click would replace this entry and Back would leave the site
@@ -1443,11 +1520,28 @@ document.addEventListener('DOMContentLoaded', () => {
     // Browser back/forward should also close any open modal. Otherwise a
     // visitor who opens an episode modal then hits Back keeps the modal
     // up, only the underlying page changes. Mirrors navigate()'s pattern.
-    state.lastTrigger = null;
-    for (let i = 0; i < 5 && $$('.modal-backdrop.active').length; i++) closeModal();
     const valid = ['home','episodes','audience','blog','about','contact'];
     const hostSlugs = HOSTS.map(h => h.slug);
-    const raw = (location.hash || '#home').slice(1);
+    let raw = (location.hash || '#home').slice(1);
+    lastHashHandled = location.hash;
+    if (leavingWindow) {   // closed with the ×, Esc or beside it: the page is already as it was
+      leavingWindow = false;
+      if (raw === state.page) return;
+    }
+    const w = parseWindow(raw);
+    const under = w ? (history.state?.page || w.page) : raw;
+    // the window closes and the page under it stays: give the focus back to the card that opened it
+    if (under !== state.page) state.lastTrigger = null;
+    for (let i = 0; i < 5 && $$('.modal-backdrop.active').length; i++) closeModal(true);
+    if (w) {
+      const there = !!history.state?.win;
+      if (!there) history.replaceState({ page: w.page }, '', '#' + w.page);
+      if (under !== state.page) _doNavigate(under, { preserveScroll: true, fromHashChange: true });
+      openWindow(w, there);
+      lastHashHandled = location.hash;
+      return;
+    }
+    if (raw.includes('/') && valid.includes(raw.split('/')[0])) { raw = raw.split('/')[0]; history.replaceState({ page: raw }, '', '#' + raw); }
     if (hostSlugs.includes(raw)) {
       // Pass opts through so popstate-driven host-anchor navigations preserve
       // the browser's restored scroll position (no jolt-to-top before scroll).
@@ -1466,13 +1560,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (valid.includes(raw)) {
       if (raw !== state.page) _doNavigate(raw, opts);
+      if (!history.state?.page) history.replaceState({ page: raw }, '', location.href);
     } else {
       history.replaceState({ page: 'home' }, '', '#home');
       if (state.page !== 'home') _doNavigate('home', opts);
     }
     lastHashHandled = location.hash;
   }
-  addEventListener('popstate', () => handleHashRoute({ preserveScroll: true, fromHashChange: true }));
+  // a step we made ourselves keeps its place on the page; a link inside the text (#audience) opens the page at its top
+  addEventListener('popstate', () => handleHashRoute({ preserveScroll: !!history.state, fromHashChange: true }));
   addEventListener('hashchange', () => {
     if (lastHashHandled === location.hash) return; // already handled by popstate
     handleHashRoute({ fromHashChange: true });

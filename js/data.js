@@ -13,10 +13,17 @@ const PLATFORMS = {
 };
 
 // All episodes from the playlist (newest first)
+// where one episode lives on Spotify and Apple; an episode without its own address falls back to the show
+const episodeOn = (ep) => ({
+  spotify: ep.spotify ? `https://open.spotify.com/episode/${ep.spotify}` : PLATFORMS.spotify,
+  apple: ep.apple ? `https://podcasts.apple.com/podcast/id1861790994?i=${ep.apple}` : PLATFORMS.apple,
+});
 const EPISODES = [
   {
     n: 15,
     id: '19RviZF5_pU',
+    spotify: '6l3PX41bnFnScgmdV0c7le',
+    apple: '1000807867689',
     slug: 'a-year-of-the-sector-debrief',
     transcript: true,
     title: 'A Year of The Sector Debrief',
@@ -28,6 +35,8 @@ const EPISODES = [
   {
     n: 14,
     id: 'UUnDc94T1bk',
+    spotify: '54DKKEG9m916CkJCYQmZLM',
+    apple: '1000804150800',
     slug: 'a-moral-story',
     transcript: true,
     title: 'A Moral Story',
@@ -40,6 +49,8 @@ const EPISODES = [
   {
     n: 13,
     id: 'sYCLKcam7aM',
+    spotify: '1RL8I6SmnY2RVWkwoq2iN3',
+    apple: '1000799810480',
     slug: 'the-justification-fatigue',
     transcript: true,
     title: 'The Justification Fatigue',
@@ -53,6 +64,8 @@ const EPISODES = [
   {
     n: 12,
     id: 'GVBXQai3grM',
+    spotify: '0HgP1GF8szASRzmvXNjUrl',
+    apple: '1000796828461',
     slug: 'acting-or-acting',
     transcript: true,
     title: 'Acting, or Acting?',
@@ -64,6 +77,8 @@ const EPISODES = [
   {
     n: 11,
     id: 'QYzV7tKraLI',
+    spotify: '0G13EFNnp9etOluDCAQAAB',
+    apple: '1000790830169',
     slug: 'collaboration-over-control',
     transcript: true,
     title: 'The Joy of Collaboration Over Control',
@@ -76,6 +91,8 @@ const EPISODES = [
   {
     n: 10,
     id: 'zr4ZHoHXXrg',
+    spotify: '0IvEBmb5qiBegImcgjOdyt',
+    apple: '1000786466211',
     slug: 'inside-the-impact-alliance',
     transcript: true,
     title: 'Inside the Impact Alliance',
@@ -88,6 +105,8 @@ const EPISODES = [
   {
     n: 9,
     id: 'KPgZ2FhQpb4',
+    spotify: '0jU46ZXjnlXPsbBbFrfint',
+    apple: '1000776296972',
     slug: 'what-do-you-tell-the-next-generation',
     transcript: true,
     title: 'What Do You Tell the Next Generation?',
@@ -100,6 +119,8 @@ const EPISODES = [
   {
     n: 8,
     id: 'm8wvagMeDQs',
+    spotify: '27YS2XImPg97PKeQRwEd9S',
+    apple: '1000771818174',
     slug: 'rethinking-risk-management',
     transcript: true,
     title: 'Rethinking Risk Management in the Humanitarian and Development Sector',
@@ -112,6 +133,8 @@ const EPISODES = [
   {
     n: 7,
     id: 'vPJAWTb2dPI',
+    spotify: '4o54hnAjlcdYuT6QoFe32j',
+    apple: '1000769882994',
     slug: 'donations-collaboration-and-ai',
     transcript: true,
     title: 'Donations, Collaboration, and AI in the Room',
@@ -124,6 +147,8 @@ const EPISODES = [
   {
     n: 6,
     id: '7w_FXEcBzs4',
+    spotify: '4Ejd8obB9EnjGZYmXe0A4E',
+    apple: '1000766617149',
     slug: 'making-sense-of-the-sector',
     transcript: true,
     title: 'The Sector Is Changing. How Do You Make Sense Of It?',
@@ -136,6 +161,8 @@ const EPISODES = [
   {
     n: 5,
     id: 'bv47XLE50hw',
+    spotify: '0FVkSPE4Boskkc9EI7npnW',
+    apple: '1000758057302',
     slug: 'identity-and-positionality',
     transcript: true,
     title: 'Who Are You in the Room, Identity vs Positionality, and Leadership in Times of Disruption',
@@ -148,6 +175,8 @@ const EPISODES = [
   {
     n: 4,
     id: 'qNM0NWeZ4fA',
+    spotify: '6lvk4kBR5tsPUJGyAzsOnL',
+    apple: '1000753768696',
     slug: 'ceo-perspective-urgent-patience',
     transcript: true,
     title: 'The CEO Perspective, Urgent Patience, and Why Idealism Is Not Naivety',
@@ -160,6 +189,8 @@ const EPISODES = [
   {
     n: 3,
     id: 'nQpnWvOoEio',
+    spotify: '1v1acR3i1iPtznFznDGCAd',
+    apple: '1000748656621',
     slug: 'leadership-under-pressure',
     transcript: true,
     title: 'Humanitarian Leadership Under Pressure, Identity vs Strategy, and What Comes Next',
@@ -172,6 +203,8 @@ const EPISODES = [
   {
     n: 2,
     id: 'VVe2TM2z5UI',
+    spotify: '4a9XnwMbX5MrgA2fvONekL',
+    apple: '1000745878483',
     slug: 'what-does-sector-mean',
     transcript: true,
     title: 'What Does Sector Mean, Leadership Tension, and Change',
@@ -184,6 +217,8 @@ const EPISODES = [
   {
     n: 1,
     id: 'FqxeBin5bbQ',
+    spotify: '7pW2MHu6LQOKrd0AnN1zaP',
+    apple: '1000741523685',
     slug: 'what-this-space-is-about',
     transcript: true,
     title: 'What This Space Is About, Leadership and Reflections',
@@ -264,6 +299,7 @@ const BLOG_POSTS = [
     epN: 90,
     pinned: true,
     slug: 'pause-button-and-ai',
+    published: '2026-05-27',   // the day it went online; for search engines, not shown on the page
     title: 'Notes on the Pause Button: How AI Plays Its Role Without Doing the Reflecting',
     excerpt: 'Every essay on this site ends with five reflection prompts. They rotate through the Pause & Reflect tile on the blog page. Here is the honest answer to where they come from and what AI does and does not do.',
     readTime: '6 min',
@@ -1421,6 +1457,7 @@ const BLOG_POSTS = [
     epN: 0,
     pinned: true,
     slug: 'notes-from-the-editing-room',
+    published: '2026-05-07',   // the day it went online; for search engines, not shown on the page
     title: 'Notes from the Editing Room: How This Podcast Actually Works',
     excerpt: 'How we choose guests. Why we publish irregularly. What we are listening for in 2026. The editorial logic behind the conversations.',
     readTime: '3 min',
@@ -1941,5 +1978,5 @@ const FILM = {
 // In Node (sync script + tests), this lets `require('./data.js')`
 // pull the live data. Doesn't affect runtime behaviour at all.
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { PLATFORMS, EPISODES, QUOTES, BLOG_POSTS, TRANSLATIONS, HOSTS, GUESTS, STATS, FILM };
+  module.exports = { PLATFORMS, episodeOn, EPISODES, QUOTES, BLOG_POSTS, TRANSLATIONS, HOSTS, GUESTS, STATS, FILM };
 }

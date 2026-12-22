@@ -3203,3 +3203,9 @@ body.nav-open .nav { z-index: 300; }
   .painting-shine { left: 43.4%; width: 13.2%; top: 79.8%; }
 }
 @media (prefers-reduced-motion: reduce) { .painting-shine::before { animation: none; opacity: 0; } .painting-band, .painting-band img, .painting-go { transition: none; } }
+
+/* titles on the cards are real links to their own pages (for search engines and for opening in a new tab) and look as before */
+a.plain-link { color: inherit; text-decoration: inherit; }
+.ep-card:not(.film-card), .ep-feat-body { cursor: pointer; }
+/* until the first page is on, the footer would be painted at the top and then jump away */
+body:not(:has(.page.active)):has(.page) .footer { display: none; }

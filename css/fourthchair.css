@@ -205,3 +205,5 @@ html.fc-ready .doc-foot-copy { padding-bottom: 72px; }
 @media not all and (min-width: 900px), (hover: none), (pointer: coarse) {
   #fc-root { display: none; }
 }
+/* an open episode or essay window covers the page, the chair included */
+body.scroll-lock #fc-root { visibility: hidden; }

@@ -1042,3 +1042,7 @@ body::after {
   .nav.scrolled .nav-inner { padding: 10px 20px; }
   .nav.scrolled .nav-logo { font-size: 15px; }
 }
+
+/* the opening curtain lifts by itself if its script never arrives */
+.intro:not(.exit) { animation: introGone 0s 12s forwards; }
+@keyframes introGone { to { visibility: hidden; pointer-events: none; } }
