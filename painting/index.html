@@ -61,8 +61,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .doc-cta{display:inline-flex;align-items:center;gap:6px;background:#B83A2A;color:#EFE8D6;font-weight:600;font-size:13.5px;padding:8px 15px;border-radius:7px;text-decoration:none;flex:0 0 auto}
 .doc-cta:hover{background:#8B2818}
 .doc-nav a:focus-visible,#leave:focus-visible{outline:3px solid #2C5BAA;outline-offset:3px}
-@media(max-width:640px){.doc-nav-in{flex-wrap:wrap;gap:6px 12px;padding:10px 24px 8px}.doc-brand{font-size:17px}.doc-cta{margin-left:auto;padding:7px 13px;font-size:13px}.doc-links{order:3;flex:1 0 100%;flex-wrap:nowrap;justify-content:space-between;margin:0 -10px;gap:0}.doc-links a{padding:8px 10px}}
-@media(max-height:480px){.doc-nav-in{padding:6px 24px;flex-wrap:nowrap}.doc-links{order:0;flex:0 1 auto;margin-left:auto}}
+@media(max-width:640px){.doc-nav-in{flex-wrap:wrap;gap:6px 12px;padding:10px 24px 8px}.doc-brand{font-size:17px}.doc-cta{margin-left:auto;padding:7px 13px;font-size:13px}.doc-links{order:3;flex:1 0 100%;flex-wrap:nowrap;justify-content:space-between;margin:0 -6px;gap:0}.doc-links a{padding:8px 6px;white-space:nowrap}}
+@media(max-width:360px){.doc-nav-in{padding-left:16px;padding-right:16px}.doc-brand{font-size:15px;gap:7px}.doc-cta{padding:7px 10px}.doc-links a{padding:8px 4px;font-size:13px}}
+@media(max-height:480px) and (min-width:641px){.doc-nav-in{padding:6px 24px;flex-wrap:nowrap}.doc-links{order:0;flex:0 1 auto;margin-left:auto}}
 /* the one way out of the story */
 #leave{position:absolute;z-index:6;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));width:52px;height:52px;padding:0;display:grid;place-items:center;border:1.5px solid rgba(246,236,217,.55);border-radius:50%;background:rgba(20,8,6,.55);color:#f6ecd9;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s,border-color .2s,background .2s;-webkit-tap-highlight-color:transparent}
 #leave svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;fill:none}
@@ -80,6 +81,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <nav class="doc-links" aria-label="Primary">
       <a href="https://thesectordebrief.com/">Home</a>
       <a href="https://thesectordebrief.com/episodes/">Episodes</a>
+      <a href="https://thesectordebrief.com/practicing-tomorrows-humanity/">Spotlight series</a>
       <a href="https://thesectordebrief.com/blog/">Blog</a>
       <a href="https://thesectordebrief.com/about/">About</a>
     </nav>

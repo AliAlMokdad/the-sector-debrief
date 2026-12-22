@@ -64,9 +64,10 @@
   .doc-nav-in{flex-wrap:wrap;gap:6px 12px;padding:10px 24px 8px}
   .doc-brand{font-size:17px}
   .doc-cta{margin-left:auto;padding:7px 13px;font-size:13px}
-  .doc-links{order:3;flex:1 0 100%;flex-wrap:nowrap;justify-content:space-between;margin:0 -10px;gap:0}
-  .doc-links a{padding:8px 10px}
+  .doc-links{order:3;flex:1 0 100%;flex-wrap:nowrap;justify-content:space-between;margin:0 -6px;gap:0}
+  .doc-links a{padding:8px 6px;white-space:nowrap}
 }
+@media(max-width:360px){.doc-nav-in{padding-left:16px;padding-right:16px}.doc-brand{font-size:15px;gap:7px}.doc-cta{padding:7px 10px}.doc-links a{padding:8px 4px;font-size:13px}}
 /* layout */
 .doc-wrap{max-width:760px;margin:0 auto;padding:0 24px}
 .doc-wide{max-width:1080px;margin:0 auto;padding:0 24px}
@@ -291,6 +292,7 @@ html.fc-ready .fc-episode-cta:hover{background:var(--crimson);border-color:var(-
     <nav class="doc-links" aria-label="Primary">
       <a href="/">Home</a>
       <a href="/episodes/" aria-current="page">Episodes</a>
+      <a href="/practicing-tomorrows-humanity/">Spotlight series</a>
       <a href="/blog/">Blog</a>
       <a href="/about/">About</a>
     </nav>

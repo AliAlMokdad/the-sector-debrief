@@ -342,6 +342,7 @@ function navHtml(active) {
     <nav class="doc-links" aria-label="Primary">
       ${link('/', 'Home', 'home')}
       ${link('/episodes/', 'Episodes', 'episodes')}
+      ${link('/practicing-tomorrows-humanity/', 'Spotlight series', 'series')}
       ${link('/blog/', 'Blog', 'blog')}
       ${link('/about/', 'About', 'about')}
     </nav>
@@ -485,9 +486,10 @@ const DOC_CSS = `
   .doc-nav-in{flex-wrap:wrap;gap:6px 12px;padding:10px 24px 8px}
   .doc-brand{font-size:17px}
   .doc-cta{margin-left:auto;padding:7px 13px;font-size:13px}
-  .doc-links{order:3;flex:1 0 100%;flex-wrap:nowrap;justify-content:space-between;margin:0 -10px;gap:0}
-  .doc-links a{padding:8px 10px}
+  .doc-links{order:3;flex:1 0 100%;flex-wrap:nowrap;justify-content:space-between;margin:0 -6px;gap:0}
+  .doc-links a{padding:8px 6px;white-space:nowrap}
 }
+@media(max-width:360px){.doc-nav-in{padding-left:16px;padding-right:16px}.doc-brand{font-size:15px;gap:7px}.doc-cta{padding:7px 10px}.doc-links a{padding:8px 4px;font-size:13px}}
 /* layout */
 .doc-wrap{max-width:760px;margin:0 auto;padding:0 24px}
 .doc-wide{max-width:1080px;margin:0 auto;padding:0 24px}
@@ -1026,6 +1028,9 @@ function buildSitemap() {
   // The film page is hand-built (not generated here), so the sitemap has to name it explicitly:
   // the Episode 11 rebuild dropped it because nothing in this file knew it existed.
   add(SITE + '/100000-viewers-and-listeners/', FILM_PAGE_DATE, '0.7', 'monthly');
+  // the spotlight series with CHL and its announcement, hand-built
+  add(SITE + '/practicing-tomorrows-humanity/', TODAY, '0.9', 'weekly');
+  add(SITE + '/practicing-tomorrows-humanity/announcement/', TODAY, '0.8', 'monthly');
   // hand-built too: the painting by Cian Butler, on its museum wall
   add(SITE + '/painting/', '2026-12-22', '0.7', 'monthly');
   // an episode carrying a transcript was modified on the transcript date, not on the
