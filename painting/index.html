@@ -33,6 +33,9 @@ html,body{height:100%;overflow:hidden;background:#1a0706;overscroll-behavior:non
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;opacity:0;transition:opacity 1.6s ease-out;cursor:default;outline:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .ready canvas{opacity:1}
 .plain canvas{display:none}
+.slow:not(.ready) #still{opacity:1}
+canvas:focus-visible{outline:3px solid #f0c57c;outline-offset:-7px}
+.tale .look{display:none}
 .onlamp canvas,.onpicture canvas{cursor:pointer}
 .tale canvas{cursor:default}
 #say{position:absolute;left:0;right:0;bottom:max(4.2vh,calc(env(safe-area-inset-bottom) + 14px));margin:0 auto;width:min(92vw,46em);text-align:center;color:#f6ecd9;font:400 clamp(19px,min(1.1vw,2vh) + 13px,38px)/1.32 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;text-wrap:balance;text-shadow:0 1px 2px rgba(8,3,2,.9),0 0 18px rgba(8,3,2,.75),0 0 44px rgba(8,3,2,.6);opacity:0;transform:translateY(5px);transition:opacity .34s ease-out,transform .5s ease-out;pointer-events:none}
@@ -70,6 +73,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .tale #leave{opacity:1;visibility:visible;transition:opacity .5s .5s,visibility 0s,border-color .2s,background .2s}
 #leave:hover{border-color:#f6ecd9;background:rgba(20,8,6,.85)}
 #leave.nudge{animation:nudge .6s ease-out}
+/* the sound is still on its way */
+#leave::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2.5px solid transparent;border-top-color:#f0c57c;opacity:0;transition:opacity .4s}
+.waiting #leave::after{opacity:1;animation:turn 1s linear infinite}
+@keyframes turn{to{transform:rotate(1turn)}}
 @keyframes nudge{30%{transform:scale(1.22);border-color:#f0c57c;background:rgba(120,60,20,.9)}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.doc-nav,.tale .doc-nav,#leave{transition:none}#leave.nudge{animation:none}}
@@ -88,7 +95,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <a class="doc-cta" href="https://youtube.com/playlist?list=PLOGUm1NuLP3RWdEXeMca2w3aU6tMoEI7L" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width="11" height="11"><path d="M5 3.5v17l15-8.5z"/></svg> Listen</a>
   </div></header>
 <main id="room">
-<img id="still" src="img/still.jpg" alt="" decoding="async">
+<picture><source media="(max-aspect-ratio: 4/5)" srcset="img/still-phone.jpg"><img id="still" src="img/still.jpg" alt="" decoding="async"></picture>
 <canvas id="view" tabindex="0" role="img" aria-label="A painting by Cian Butler in a carved, dark wooden frame on a dark red museum wall, lit by a brass picture lamp. Thick strokes of red, blue, yellow and brown on cream paper. A small brass plate on the frame reads: Cian Butler."></canvas>
 <p id="say"><span class="who"></span><span class="what"></span></p>
 <button id="leave" type="button" aria-label="Leave the story"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17"/></svg></button>
@@ -97,6 +104,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <h1 class="sr">A painting by Cian Butler, the visual identity of The Sector Debrief</h1>
 <div class="sr"><h2>The story of the painting, from episode 1</h2><p>Kim: This is an artistic masterpiece. My three-year-old made it, and he made it when he was in preschool. And you guys were looking at it one day and were like, “Oh, the modern art.” And I’m like, no, he was very insistent at the time that it was a giraffe, obviously. Thomas: If he wants it to be a giraffe, it’s a giraffe.</p></div>
 <noscript><style>#still{opacity:1}canvas,.look,#say,#leave{display:none}</style></noscript>
-<script src="room.js?v=6"></script>
+<script>setTimeout(function(){var c=document.documentElement.classList;if(!c.contains('ready'))c.add('slow')},5000)</script>
+<script src="room.js?v=7" onerror="document.documentElement.classList.add('slow')"></script>
 </body>
 </html>

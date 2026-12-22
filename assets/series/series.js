@@ -351,9 +351,13 @@
       if (!film.hasAttribute('controls')) return;
       filmRest();
       try { film.load(); } catch (err) {}
-    };
+      if (!note) { note = document.createElement('p'); note.className = 'film-lost'; note.setAttribute('role', 'status'); player.parentNode.insertBefore(note, player.nextSibling); }
+      note.textContent = 'The film did not load. Please check your connection and press play again.';
+    }, note = null;
+    window.addEventListener('pagehide', function () { if (!film.paused) film.pause(); });
     play.addEventListener('click', function (e) {
       e.stopPropagation();
+      if (note) note.textContent = '';
       film.setAttribute('controls', '');
       film.focus();
       if (film.networkState === 3) { try { film.load(); } catch (err) {} }

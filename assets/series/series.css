@@ -429,3 +429,7 @@ html:not(.js) .field .b2{left:28%}
   .note::before,.sign-row::before,.note .go::before,.crumb::before,.about-links .go::before{animation:none}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+
+/* only when a film cannot load */
+.film-lost{position:relative;z-index:3;width:fit-content;max-width:min(92%,34em);margin:14px auto 0;padding:10px 18px;border-radius:14px;background:#1A1614;color:#FAF6EA;text-align:center;font-size:17px;line-height:1.45}
+.film-lost:empty{display:none}

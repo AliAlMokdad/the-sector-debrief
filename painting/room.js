@@ -13,10 +13,12 @@ const WORDS = [[6.2, 8.75, 'Kim', 'This is an artistic masterpiece.'], [10.1, 12
 /* no 3D on this phone or computer: the picture stays still, but a tap still tells the story, with its sound and its words */
 let still_ = null;
 const plain = () => {
-  const c = document.documentElement.classList, box = document.getElementById('say'), x = document.getElementById('leave'), key = document.getElementById('story'); if (c.contains('plain')) return; c.add('plain'); c.remove('tale'); still.alt = cv.getAttribute('aria-label'); box.classList.remove('on');
-  const end = () => { if (!still_) return; still_.pause(); still_ = null; c.remove('tale'); box.classList.remove('on'); }, go = () => { if (still_) return; const a = still_ = new Audio(matchMedia('(hover: none)').matches ? 'story-phone.mp3' : 'story.mp3'), t0 = performance.now(); let own = false; a.play().catch(() => { own = true; }); c.add('tale');
-    const f = () => { if (still_ !== a) return; const t = own ? (performance.now() - t0) / 1000 : a.currentTime, w = WORDS.find(w => t >= w[0] && t < w[1]); if (w) { box.firstElementChild.textContent = w[2]; box.lastElementChild.textContent = w[3]; } box.classList.toggle('on', !!w); if (t > 37 || a.ended) return end(); requestAnimationFrame(f); }; f(); };
-  still.onclick = go; key.onclick = go; x.onclick = end; addEventListener('keydown', e => { if (e.key === 'Escape') end(); });
+  const c = document.documentElement.classList, box = document.getElementById('say'), x = document.getElementById('leave'), key = document.getElementById('story'); if (c.contains('plain')) return; c.add('plain'); c.remove('tale', 'waiting'); still.alt = cv.getAttribute('aria-label'); box.classList.remove('on');
+  for (const id of ['closer', 'back', 'lamp']) document.getElementById(id).hidden = true; cv.setAttribute('aria-hidden', 'true'); cv.tabIndex = -1;
+  const end = () => { if (!still_) return; still_.pause(); still_ = null; c.remove('tale'); box.classList.remove('on'); if (document.activeElement === x) key.focus(); };
+  const go = e => { if (still_) return; const a = still_ = new Audio(matchMedia('(hover: none)').matches ? 'story-phone.mp3' : 'story.mp3'); let own = 0, last = performance.now(), silent = false; a.play().catch(() => { silent = true; }); a.onerror = () => { silent = true; }; c.add('tale'); if (e && e.detail === 0) setTimeout(() => x.focus(), 80);
+    const f = n => { if (still_ !== a) return; if (!document.hidden) own += Math.min(.1, (n - last) / 1000); last = n; const t = silent ? own : a.currentTime, w = WORDS.find(w => t >= w[0] && t < w[1]); if (w) { box.firstElementChild.textContent = w[2]; box.lastElementChild.textContent = w[3]; } box.classList.toggle('on', !!w); if (t > 37 || a.ended) return end(); requestAnimationFrame(f); }; requestAnimationFrame(f); };
+  still.onclick = go; key.onclick = go; x.onclick = end; addEventListener('keydown', e => { if (e.key === 'Escape') end(); }); addEventListener('pagehide', end); document.addEventListener('visibilitychange', () => { if (still_) document.hidden ? still_.pause() : still_.play().catch(() => {}); });
 };
 if (!gl) { plain(); return; }
 
@@ -179,7 +181,7 @@ function tick(ms) {
    One clock runs everything: the sound. Light, paint, words and your own steps are all read from it, so nothing can drift apart. */
 const hand = matchMedia('(hover: none)').matches;      // a finger cannot hover, so phones get a slightly stronger glow
 const CALMROOM = { J: 0, S: -1, M: 1, H: [1, 1, 1], K: [1, 1, 1], Q: [0, 0, 0, .1], G: 1 }, END = 36.6, PAINT = 10.3, RATE = 1.14, who = say.firstElementChild, what = say.lastElementChild, telling = document.getElementById('story');
-let tale = null, sound = null, ready = null, shine = -9, shone = 0, glow = 0, told = false, pictured = false; const mix = (a, b, k) => a.map ? a.map((v, i) => v + (b[i] - v) * k) : a + (b - a) * k;
+let tale = null, sound = null, shine = -9, shone = 0, glow = 0, told = false, pictured = false; const mix = (a, b, k) => a.map ? a.map((v, i) => v + (b[i] - v) * k) : a + (b - a) * k;
 const keys = (t, v, ...list) => { for (const [a, d, to] of list) { if (t <= a) break; const u = Math.min(1, (t - a) / d); v = mix(v, to, u * u * (3 - 2 * u)); } return v; };      // from one value to the next, each change with its own start and length
 function scene(t, y) {
   const quick = calm.matches, near = Math.max(.12, Math.min(.86, Math.log(Math.max(Math.max(.62, .45 / (.965 - foot)) / W0[1], .745 / W0[0])) / Math.log(NEAR / FAR)));
@@ -194,44 +196,58 @@ function scene(t, y) {
   const tall = W0[1] * dist(near) / FAR, V = Math.min(.8, W0[1] * dist(y.z) / FAR), low = tall < .8; y.c = [y.Q[0] * .16 * keys(t, 0, [22.3, 1, 1], [26, 2.5, 0]), low ? -.224 + (.5 - foot) * V : -.034]; y.J = (low ? -.35 * y.b : 0) + 2.4 * Math.exp(-t * 2.8);      // room for the words under the painting; the plate steps back while they are there
   if (quick) { y.S = t > 8.4 && t < 19 ? 0 : -1; y.M = keys(t, 1, [8.4, 1.1, 0], [10.6, 8.2, 1]); }
   else { y.S = t < 8.4 ? -1 : t < 9.58 ? 10.15 * (1 - (u => u * u * (3 - 2 * u))((t - 8.4) / 1.18)) : t < PAINT ? 0 : (t - PAINT) * RATE; if (y.S > 15) y.S = -1; y.M = 0; }
-  if (!pictured) { y.S = -1; y.M = 1; }      // without its pictures the painting simply stays whole
+  if (!y.pic) { y.S = -1; y.M = 1; }      // without its pictures the painting simply stays whole
 }
 function follow(raw) {
-  const y = tale; dirty = true; if (y.hold != null) y.t = y.hold; else if (y.play) { const c = sound.ctx, heard = c.currentTime - y.t0 - (c.outputLatency || c.baseLatency || 0); y.t += raw; y.t += (heard - y.t) * (Math.abs(heard - y.t) > .12 ? 1 : .12); } else if (y.go) y.t = Math.min(y.t + Math.min(raw, .1), y.wait ? 3.4 : 1e9);
-  scene(Math.max(0, y.t), y); if (y.out) { y.out += raw; const k = Math.min(1, y.out / 1.0), e = k * k * (3 - 2 * k), n = CALMROOM; y.L = mix(y.L, want, e); y.H = mix(y.H, n.H, e); y.K = mix(y.K, n.K, e); y.G = mix(y.G, 1, e); y.Q[2] *= 1 - e; y.M = Math.max(y.M, e); y.J *= 1 - e; y.b = y.b0 * (1 - e); if (k >= 1) { tale = null; } }
+  const y = tale; dirty = true; if (y.hold != null) y.t = y.hold; else if (y.play && sound.ctx.state !== 'running') {      // a call or another app took the sound away: ask for it back, and after a moment go on without it
+    y.stuck = (y.stuck || 0) + Math.min(raw, .1); if (y.stuck > .6 && !y.asked) { y.asked = true; sound.ctx.resume().catch(() => {}); } if (y.stuck > 2.5) { sound.src?.disconnect(); sound.src = null; y.play = false; }
+  } else if (y.play) { y.stuck = 0; y.asked = false; const c = sound.ctx, heard = c.currentTime - y.t0 - (c.outputLatency || c.baseLatency || 0); y.t += raw; y.t += (heard - y.t) * (Math.abs(heard - y.t) > .12 ? 1 : .12); } else if (y.go) y.t = Math.min(y.t + Math.min(raw, .1), y.wait ? 3.4 : 1e9);
+  document.documentElement.classList.toggle('waiting', !!y.wait && !y.out && y.t > 3.3); if (y.t < 8.2) y.pic = pictured; scene(Math.max(0, y.t), y); if (y.out) { y.out += raw; const k = Math.min(1, y.out / 1.0), e = k * k * (3 - 2 * k), n = CALMROOM; y.L = mix(y.L, want, e); y.H = mix(y.H, n.H, e); y.K = mix(y.K, n.K, e); y.G = mix(y.G, 1, e); y.Q[2] *= 1 - e; y.M = Math.max(y.M, e); y.J *= 1 - e; y.b = y.b0 * (1 - e); if (k >= 1) { tale = null; } }
   const line = y.out ? null : WORDS.find(w => y.t >= w[0] - .04 && y.t < w[1]); if (line !== y.line) { y.line = line; if (line) { who.textContent = line[2]; what.textContent = line[3]; } say.classList.toggle('on', !!line); }
-  if (tale && !y.out && y.t > END) { tale = null; go.z = 0; bulb = want = 1; lamp.setAttribute('aria-pressed', true); done(); }
+  if (tale && !y.out && y.t > END) { tale = null; go.z = 0; bulb = want = 1; lamp.setAttribute('aria-pressed', true); hush(3.5); done(); }
 }
-function done() { if (head_) { head_.style.pointerEvents = 'none'; clearTimeout(done.t); done.t = setTimeout(() => { head_.style.pointerEvents = ''; }, 1100); }      // a second tap on the x must not land on the header sliding in under it
-  document.documentElement.classList.remove('tale'); telling.textContent = 'Hear its story'; say.classList.remove('on'); }
-function hush(s) { if (!sound?.src) return; const { ctx, src, vol } = sound, n = ctx.currentTime; sound.src = null; vol.gain.cancelScheduledValues(n); vol.gain.setValueAtTime(vol.gain.value, n); vol.gain.linearRampToValueAtTime(0, n + s); src.stop(n + s + .05); }
-async function tell() {
-  const last = tale?.out ? tale : null; if ((tale && !last) || !start) return; told = true; if (finger) navigator.vibrate?.(14); hush(.25); told = true; shine = -9; const y = tale = { ...CALMROOM, t: 0, z0: me.z, L0: last ? last.L : bulb, H0: last ? last.H : [1, 1, 1], B0: last ? last.b : 0, z: me.z, b: 0, c: [0, -.034], out: 0, line: null, go: true, wait: true }; scene(0, y);      // you start walking at once, even if the sound is still on its way
-  document.documentElement.classList.remove('near', 'onlamp', 'onplate', 'onpicture'); document.documentElement.classList.add('tale'); telling.textContent = 'Leave the story';
-  const C = window.AudioContext || window.webkitAudioContext; let ctx = null; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; ctx = sound?.ctx || new C(); ctx.resume(); } catch {}                                      // must be asked for inside the click itself
-  let buf = null; try { [buf] = await fetchStory(); } catch (e) { console.warn(e); } if (tale !== y) return;
-  if (ctx && buf) { sound = { ctx }; const src = ctx.createBufferSource(), vol = ctx.createGain(); src.buffer = buf; src.connect(vol).connect(ctx.destination); await Promise.race([ctx.resume(), new Promise(f => setTimeout(f, 600))]); if (tale !== y) return;
+function done() {
+  if (head_) { head_.style.pointerEvents = 'none'; clearTimeout(done.t); done.t = setTimeout(() => { head_.style.pointerEvents = ''; }, 650); }      // while it slides in, a second tap on the x must not land on it
+  document.documentElement.classList.remove('tale', 'waiting'); say.classList.remove('on'); if (document.activeElement === stop) (done.back || cv).focus({ preventScroll: true });
+}
+function fade(o, s) { try { const n = o.ctx.currentTime; o.vol.gain.cancelScheduledValues(n); o.vol.gain.setValueAtTime(o.vol.gain.value, n); o.vol.gain.linearRampToValueAtTime(0, n + s); o.src.stop(n + s + .05); } catch {} }
+function hush(s) { if (!sound) return; if (sound.src) { sound.tail = { ctx: sound.ctx, src: sound.src, vol: sound.vol }; sound.src = null; fade(sound.tail, s); } else if (sound.tail && s < 1) { fade(sound.tail, s); sound.tail = null; } }
+const soon = (p, s) => Promise.race([p, new Promise(f => setTimeout(f, s * 1000))]);
+async function tell(e) {
+  const last = tale?.out ? tale : null; if ((tale && !last) || !start) return; if (finger) navigator.vibrate?.(14); hush(.25); told = true; shine = -9; done.back = e && (e.detail === 0 || e.key) ? document.activeElement : null;
+  const y = tale = { ...CALMROOM, t: 0, z0: me.z, L0: last ? last.L : bulb, H0: last ? last.H : [1, 1, 1], B0: last ? last.b : 0, z: me.z, b: 0, c: [0, -.034], out: 0, line: null, go: true, wait: true, pic: pictured }; scene(0, y);      // you start walking at once, even if the sound is still on its way
+  const c = document.documentElement.classList; c.remove('near', 'onlamp', 'onplate', 'onpicture'); c.add('tale'); if (done.back) setTimeout(() => { if (tale === y) stop.focus({ preventScroll: true }); }, 80);
+  const C = window.AudioContext || window.webkitAudioContext, gone = () => tale !== y || y.out; let ctx = null, buf = null; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; ctx = sound?.ctx || new C(); ctx.resume().catch(() => {}); } catch {}      // must be asked for inside the click itself
+  fetchPictures().catch(() => {}); try { buf = await soon(fetchSound(), 20); } catch (e) { console.warn(e); } if (gone()) return;
+  if (document.hidden) { await new Promise(f => document.addEventListener('visibilitychange', f, { once: true })); if (gone()) return; }
+  if (ctx && buf) { sound = { ctx, tail: sound?.tail }; const src = ctx.createBufferSource(), vol = ctx.createGain(); src.buffer = buf; src.connect(vol).connect(ctx.destination); await soon(ctx.resume().catch(() => {}), .6); if (gone()) return;
     if (ctx.state === 'running') { const from = y.t < .35 ? 0 : y.t, n = ctx.currentTime + .06; y.t0 = n - from; if (from) { vol.gain.setValueAtTime(0, n); vol.gain.linearRampToValueAtTime(1, n + .5); } src.start(n, from); Object.assign(sound, { src, vol }); y.play = true; y.t = from - .06; } }
   y.wait = false;
 }
 function leave() { const y = tale; if (!y || y.out) return; y.out = .001; y.b0 = y.b; go.z = 0; go.f = [0, WALL[1]]; me.f = [0, WALL[1]]; y.wait = false; hush(.8); done(); }
-const fetchStory = () => ready ??= (async () => {
-  const S = 'img/', [a, b, u, p, r, m] = await Promise.all([...['time-a.webp', 'time-b.webp', 'under.webp', 'paper.webp', 'relief.webp'].map(f => pic(f, S)), fetch(hand ? 'story-phone.mp3' : 'story.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)]);
-  put('timeA', a, false); sharp('timeA'); put('timeB', b, false); sharp('timeB'); put('under', u); put('paper', p); put('relief', r); pictured = true; if (!m) return [null];
-  const O = window.OfflineAudioContext || window.webkitOfflineAudioContext, o = new O(2, 1, 48000); return [await new Promise((y, n) => { const q = o.decodeAudioData(m, y, n); q?.catch?.(n); }).catch(() => null)];
-})().catch(e => { ready = null; throw e; });
+/* the story's pictures and its sound come separately, and either can be asked for again if the line drops */
+let picturing = null, sounding = null;
+const fetchPictures = () => picturing ??= (async () => {
+  const [a, b, u, p, r] = await Promise.all(['time-a.webp', 'time-b.webp', 'under.webp', 'paper.webp', 'relief.webp'].map(f => pic(f, 'img/')));
+  put('timeA', a, false); sharp('timeA'); put('timeB', b, false); sharp('timeB'); put('under', u); put('paper', p); put('relief', r); pictured = true;
+})().catch(e => { picturing = null; throw e; });
+const fetchSound = () => sounding ??= (async () => {
+  const q = await fetch(hand ? 'story-phone.mp3' : 'story.mp3'); if (!q.ok) throw Error('sound ' + q.status); const m = await q.arrayBuffer(), O = window.OfflineAudioContext || window.webkitOfflineAudioContext, o = new O(2, 1, 48000);
+  return new Promise((y, n) => { const d = o.decodeAudioData(m, y, n); d?.catch?.(n); });
+})().catch(e => { sounding = null; throw e; });
 function glint(t, dt) {      // the lamp catches the brass every few seconds, so you know there is something to press
   const on = document.documentElement.classList.contains('onplate'), run = shine > -3, idle = !tale && bulb > .9 && go.z < .25; if (run) { shine += dt * 2.3; if (shine > 1.9) { shine = -9; shone = t; } } else if (idle && !calm.matches && t - shone > (shone ? (told ? 14 : hand ? 3 : 4.2) : 2.6)) shine = -1.7;
   const to = tale || !idle ? 0 : on ? .75 : calm.matches ? .32 : told ? .08 : (.16 + .10 * Math.sin(t * 1.5) + (run ? .22 : 0)) * (hand ? 1.7 : 1); if (Math.abs(to - glow) > .002) { glow += (to - glow) * (1 - Math.exp(-dt / (tale ? .12 : .22))); dirty = true; } }
 const plateAt = q => { const e = here.E, k = .064 / (e[2] - .064), m = here.W[2] / w * 22, x = -e[0] * k, z = -.3088 + (-.3088 - e[1]) * k; return Math.abs(q[0] - x) < Math.max(.083, m) && Math.abs(q[1] - z) < Math.max(.018, m * .9); };
-document.addEventListener('visibilitychange', () => { if (sound?.src) document.hidden ? sound.ctx.suspend() : sound.ctx.resume(); });
+document.addEventListener('visibilitychange', () => { if (sound?.src) (document.hidden ? sound.ctx.suspend() : sound.ctx.resume()).catch(() => {}); });
+addEventListener('pagehide', () => { if (tale && !tale.out) leave(); hush(.05); });      // coming back to this page finds the quiet room
 
 /* ---------- moving ---------- */
 const where = e => { const r = cv.getBoundingClientRect(), u = (e.clientX - r.left) / r.width - .5, v = .5 - (e.clientY - r.top) / r.height; return [here.W[0] + u * here.W[2], here.W[1] + v * here.W[3]]; };
 const lampAt = q => { const s = .19 * (1 + .187 / (here.E[2] - .187)), ox = (0 - here.E[0]) * .187 / (here.E[2] - .187), oz = (.43 - here.E[1]) * .187 / (here.E[2] - .187); return Math.abs(q[0] - ox) < s + .02 && Math.abs(q[1] - (.43 + oz)) < Math.max(.042, here.W[2] / w * 20); };
 const reach = q => { const a = Math.max(.06, .53 - W0[0] * NEAR / FAR / 2), lo = -.47 + W0[1] * NEAR / FAR / 2; return [Math.max(-a, Math.min(a, q[0])), Math.max(Math.min(lo, 0), Math.min(.37, q[1]))]; };      // as close as you can walk without the wall losing its grain
 const walk = (z, q) => { if (tale) { if (!tale.out) return; tale = null; } const was = go.z; go.z = Math.max(zMin, Math.min(1, z)); if (q && was < .12) { go.f = reach(q); if (me.z < .1) me.f = [...go.f]; } document.documentElement.classList.toggle('near', go.z > .5); dirty = true; };
-const onPicture = q => plateAt(q) || (Math.abs(q[0]) < .53 && Math.abs(q[1] + .025) < .45), lamp = document.getElementById('lamp'), stop = document.getElementById('leave'), flip = () => { want = want ? 0 : 1; seenAll = true; lamp.setAttribute('aria-pressed', want === 1); dirty = true; };
+const onPicture = q => plateAt(q) || (Math.abs(q[0]) < .502 + (finger ? here.W[2] / w * 7 : 0) && Math.abs(q[1]) < .392 + (finger ? here.W[2] / w * 7 : 0)), lamp = document.getElementById('lamp'), stop = document.getElementById('leave'), flip = () => { want = want ? 0 : 1; seenAll = true; lamp.setAttribute('aria-pressed', want === 1); dirty = true; };
 const touches = new Map(); let moved = 0, pinch = 0, down = { x: 0, y: 0 }, finger = false;
 const look = (x, y) => { p.x = Math.max(-1, Math.min(1, x)); p.y = Math.max(-1, Math.min(1, y)); };
 cv.addEventListener('pointermove', e => {
@@ -245,12 +261,12 @@ cv.addEventListener('pointerdown', e => { finger = e.pointerType !== 'mouse'; if
 const up = e => { if (touches.delete(e.pointerId)) { pinch = 0; if (touches.size) moved = 99; } }; cv.addEventListener('pointercancel', up);
 cv.addEventListener('pointerup', up);
 cv.addEventListener('click', e => {      // one rule everywhere: the picture, its frame or its name starts the story; only the x (or Esc) stops it
-  if (moved > 18) { moved = 0; return; } if (tale && !tale.out) { stop.classList.remove('nudge'); void stop.offsetWidth; stop.classList.add('nudge'); return; }
-  const q = where(e); if (!plateAt(q) && lampAt(q)) { if (!tale) flip(); } else if (onPicture(q)) tell(); });
+  if (moved > 18) { moved = 0; return; } if (tale && !tale.out) { if (sound && sound.ctx.state !== 'running') sound.ctx.resume().catch(() => {}); stop.classList.remove('nudge'); void stop.offsetWidth; stop.classList.add('nudge'); return; }
+  const q = where(e); if (!plateAt(q) && lampAt(q)) { if (!tale) flip(); } else if (onPicture(q)) tell(e); });
 document.documentElement.addEventListener('pointerleave', () => { if (go.z < .3) look(0, 0); });
 cv.addEventListener('wheel', e => { e.preventDefault(); if (tale) return; const k = e.deltaMode === 1 ? 18 : 1, v = Math.max(-90, Math.min(90, e.deltaY * k)); walk(go.z + v * (e.ctrlKey ? -.006 : .0011), where(e)); }, { passive: false });
-addEventListener('keydown', e => { const k = e.key, s = .34; if (tale && k === 'Escape') { e.preventDefault(); leave(); return; } if (k === 'ArrowLeft') look(p.x - s, p.y); else if (k === 'ArrowRight') look(p.x + s, p.y); else if (k === 'ArrowUp') look(p.x, p.y - s); else if (k === 'ArrowDown') look(p.x, p.y + s); else if (k === '+' || k === '=') walk(go.z + .34, [0, 0]); else if (k === '-') walk(go.z - .34); else if (k === 'Escape') walk(0); else if ((k === 'Enter' || k === ' ') && document.activeElement === cv) tell(); else return; if (k !== 'Escape') e.preventDefault(); });
-document.getElementById('closer').onclick = () => walk(1, [0, 0]); document.getElementById('back').onclick = () => walk(0); lamp.onclick = () => { if (!tale) flip(); }; telling.onclick = () => tale && !tale.out ? leave() : tell(); stop.onclick = leave;
+addEventListener('keydown', e => { const k = e.key, s = .34; if (tale && k === 'Escape') { e.preventDefault(); leave(); return; } if (k === 'ArrowLeft') look(p.x - s, p.y); else if (k === 'ArrowRight') look(p.x + s, p.y); else if (k === 'ArrowUp') look(p.x, p.y - s); else if (k === 'ArrowDown') look(p.x, p.y + s); else if (k === '+' || k === '=') walk(go.z + .34, [0, 0]); else if (k === '-') walk(go.z - .34); else if (k === 'Escape') walk(0); else if ((k === 'Enter' || k === ' ') && document.activeElement === cv) tell(e); else return; if (k !== 'Escape') e.preventDefault(); });
+document.getElementById('closer').onclick = () => walk(1, [0, 0]); document.getElementById('back').onclick = () => walk(0); lamp.onclick = () => { if (!tale) flip(); }; telling.onclick = tell; stop.onclick = e => { if (e.detail === 0 && tale && tale.t < .8) return; leave(); };      // Enter held down on the start button must not close it again
 cv.addEventListener('contextmenu', e => { if (touches.size) e.preventDefault(); }); addEventListener('resize', size); calm.addEventListener?.('change', () => { dirty = true; });
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); hush(.1); tale = null; start = 0; plain(); });
 
@@ -262,9 +278,9 @@ cv.addEventListener('webglcontextlost', e => { e.preventDefault(); hush(.1); tal
   me.z = calm.matches ? 0 : zMin; me.f = [0, WALL[1]]; start = last = performance.now(); document.documentElement.classList.add('ready'); window.roomReady = 1;
   const rest = [...Array(15).keys()].filter(i => i !== 7).sort((a, b) => Math.abs(a % 5 - 2) - Math.abs(b % 5 - 2));
   await Promise.all(rest.map(async i => { const [a, b] = await Promise.all([pic(id('v', i)), pic(id('l', i))]); layer('views', i, a); layer('lamps', i, b); a.close?.(); b.close?.(); })); mips('views'); mips('lamps');
-  put('hi', await pic('frame.webp')); put('lampHi', await pic('lamp.webp')); window.roomReady = 2; await fetchStory().catch(e => console.warn(e)); window.roomReady = 3;
+  put('hi', await pic('frame.webp')); put('lampHi', await pic('lamp.webp')); window.roomReady = 2; await Promise.allSettled([fetchPictures(), fetchSound()]); window.roomReady = 3;
 })().catch(e => { console.error(e); if (!start) plain(); });
-if (/[?&]check/.test(location.search)) { const q = document.createElement('pre'), L = [], put = m => { L.push(((performance.now() / 1000) | 0) + 's ' + m); if (L.length > 9) L.shift(); }; q.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:9;margin:0;padding:8px;font:12px/1.4 monospace;color:#fff;background:rgba(0,0,0,.72);white-space:pre-wrap;pointer-events:none'; document.body.append(q); let n = 0, f = 0; const g = gl.getExtension('WEBGL_debug_renderer_info'); for (const k of ['pointerdown', 'pointerup', 'pointercancel', 'click']) cv.addEventListener(k, e => { put(k + ' ' + (e.pointerType || '') + ' ' + Math.round(e.clientX) + ',' + Math.round(e.clientY)); if (k === 'click') setTimeout(() => put(tale ? 'story started' : 'no story, moved ' + Math.round(moved)), 60); }); addEventListener('error', e => put('error ' + e.message)); addEventListener('unhandledrejection', e => put('error ' + e.reason)); const c = () => { n++; requestAnimationFrame(c); }; c(); setInterval(() => { f = n; n = 0; q.textContent = 'version 6 | ' + w + 'x' + h + ' dots ' + cv.width + ' | loaded ' + (window.roomReady || 0) + ' of 3 | ' + f + ' a second | finger ' + hand + ' | calm ' + calm.matches + '\nstory ' + (tale ? tale.t.toFixed(1) : 'no') + ' | sound ' + (sound ? sound.ctx.state : 'not yet') + '\n' + (g ? gl.getParameter(g.UNMASKED_RENDERER_WEBGL) : '') + '\n' + navigator.userAgent + '\n' + L.join('\n'); }, 1000); }
+if (/[?&]check/.test(location.search)) { const q = document.createElement('pre'), L = [], put = m => { L.push(((performance.now() / 1000) | 0) + 's ' + m); if (L.length > 9) L.shift(); }; q.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:9;margin:0;padding:8px;font:12px/1.4 monospace;color:#fff;background:rgba(0,0,0,.72);white-space:pre-wrap;pointer-events:none'; document.body.append(q); let n = 0, f = 0; const g = gl.getExtension('WEBGL_debug_renderer_info'); for (const k of ['pointerdown', 'pointerup', 'pointercancel', 'click']) cv.addEventListener(k, e => { put(k + ' ' + (e.pointerType || '') + ' ' + Math.round(e.clientX) + ',' + Math.round(e.clientY)); if (k === 'click') setTimeout(() => put(tale ? 'story started' : 'no story, moved ' + Math.round(moved)), 60); }); addEventListener('error', e => put('error ' + e.message)); addEventListener('unhandledrejection', e => put('error ' + e.reason)); const c = () => { n++; requestAnimationFrame(c); }; c(); setInterval(() => { f = n; n = 0; q.textContent = 'version 7 | ' + w + 'x' + h + ' dots ' + cv.width + ' | loaded ' + (window.roomReady || 0) + ' of 3 | ' + f + ' a second | finger ' + hand + ' | calm ' + calm.matches + '\nstory ' + (tale ? tale.t.toFixed(1) : 'no') + ' | sound ' + (sound ? sound.ctx.state : 'not yet') + '\n' + (g ? gl.getParameter(g.UNMASKED_RENDERER_WEBGL) : '') + '\n' + navigator.userAgent + '\n' + L.join('\n'); }, 1000); }
 window.room = { tell, leave, spot(x, z, up) { const { E, W } = here, k = up / (E[2] - up), X = x + (x - E[0]) * k, Z = z + (z - E[1]) * k; return [((X - W[0]) / W[2] + .5) * w, (.5 - (Z - W[1]) / W[3]) * h]; }, get t() { return tale ? tale.t : null; }, hold(t) { if (tale) tale.hold = t; } };
 requestAnimationFrame(tick);
 })();
