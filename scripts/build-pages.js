@@ -242,7 +242,7 @@ const HOST_ID = {
   'Thomas Jepson-Lay': SITE + '/#thomas-jepson-lay',
 };
 const hostRefs = (names) => HOSTS.filter(h => !names || names.includes(h.name))
-  .map(h => ({ '@type': 'Person', '@id': HOST_ID[h.name] || undefined, name: h.name }));
+  .map(h => ({ '@type': 'Person', '@id': HOST_ID[h.name] || undefined, name: h.name, url: `${SITE}/about/#${h.slug}` }));
 
 // Rich, accurate identity data so Google can resolve each host as a real person
 // and tie them to the show. Ali carries his full senior leadership title, his
@@ -739,7 +739,7 @@ function buildEpisodePage(ep) {
   const idx = EPISODES.findIndex(e => e.n === ep.n);
   const newer = EPISODES[idx - 1];      // EPISODES is newest-first
   const older = EPISODES[idx + 1];
-  const title = pageTitle(`Episode ${ep.n}: ${ep.title}`);
+  const title = pageTitle(`Episode ${ep.n}${ep.guest ? ' with ' + ep.guest : ''}: ${ep.title}`)   /* people search for the guests by name */;
   const desc = clip(ep.description, 158);
   const themes = (ep.themes || []).map(t => `<span class="doc-chip">${esc(t)}</span>`).join('');
   const guestLine = ep.guest ? `<span class="dot dot-guest">&middot;</span><span class="doc-guest">with ${esc(ep.guest)}</span>` : '';
@@ -810,6 +810,7 @@ function buildEpisodePage(ep) {
 }
 
 const postDay = (post) => { const ep = post.epId && EPISODES.find(e => e.id === post.epId); const d = ep ? ep.date : (post.date || post.published); if (!d) throw new Error('Essay without a date: ' + post.slug); return d; };
+const authorPage = (post) => HOSTS.some(h => h.name === post.author) ? `${SITE}/about/#${HOSTS.find(h => h.name === post.author).slug}` : post.authorUrl;
 const postImage = (post) => post.cover ? `${SITE}/${esc(post.cover)}` : post.epId ? ytThumb(post.epId) : OG_DEFAULT;
 
 // ─── essay page ────────────────────────────────────────────────
@@ -839,7 +840,7 @@ function buildBlogPage(post) {
     dateModified: postDate,
     wordCount: wordCount(post.body),
     author: isReflection && post.author
-      ? [{ '@type': 'Person', '@id': HOST_ID[post.author] || undefined, name: post.author, ...(post.authorUrl ? { sameAs: [post.authorUrl] } : {}) }]
+      ? [{ '@type': 'Person', '@id': HOST_ID[post.author] || undefined, name: post.author, url: authorPage(post), ...(post.authorUrl ? { sameAs: [post.authorUrl] } : {}) }]
       : hostRefs(),
     publisher: { '@type': 'Organization', name: 'The Sector Debrief', '@id': SITE + '/#organization',
       logo: { '@type': 'ImageObject', url: SITE + '/assets/apple-touch-icon.png' } },
@@ -946,7 +947,7 @@ function buildBlogHub() {
     name: 'The Sector Debrief Blog', url,
     description: 'Long-form essays from each conversation, plus the occasional editorial from the hosts or an AI interpretation of the episode transcript.',
     blogPost: BLOG_POSTS.map(p => ({ '@type': 'BlogPosting', headline: p.title, url: blogUrl(p), datePublished: postDay(p), image: postImage(p),
-      author: p.kind === 'reflection' && p.author ? { '@type': 'Person', name: p.author } : hostRefs() })),
+      author: p.kind === 'reflection' && p.author ? { '@type': 'Person', name: p.author, url: authorPage(p) } : hostRefs() })),
   };
   const body = `${crumbHtml(crumbs)}
 <div class="doc-hub-head"><div class="doc-eyebrow">The blog</div><h1>Essays from the conversations</h1>
