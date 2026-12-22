@@ -61,7 +61,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500;1,9..144,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
   <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500;1,9..144,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/></noscript>
 
-  <link rel="stylesheet" href="css/style.css?v=2026-11-29b"/>
+  <link rel="stylesheet" href="css/style.css?v=2026-12-22a"/>
   <link rel="stylesheet" href="css/motion.css?v=2026-09-13b"/>
   <link rel="stylesheet" href="css/fourthchair.css?v=2026-11-29c"/>
 
@@ -1729,6 +1729,13 @@
       </p>
     </div>
     <div class="hosts-grid reveal-stagger" id="hosts-grid"></div>
+
+    <!-- THE PAINTING: the picture behind the show, on its own wall. The whole strip opens /painting/. -->
+    <a class="painting-band reveal" href="/painting/">
+      <span class="painting-pic"><picture><source media="(max-width: 760px)" srcset="/assets/painting-wall-phone.webp" width="1000" height="850"/><img src="/assets/painting-wall.webp" width="1800" height="835" loading="lazy" decoding="async" alt="The painting, thick strokes of red, blue, yellow and brown, in a carved wooden frame on a dark red museum wall"/></picture>
+      <span class="painting-shine" aria-hidden="true"></span></span>
+      <span class="painting-words"><strong>A painting by Cian Butler</strong><span>The visual identity of The Sector Debrief</span><svg class="painting-go" viewBox="0 0 64 24" width="64" height="24" aria-hidden="true" focusable="false"><path d="M2 12h58M50 3l10 9-10 9"/></svg></span>
+    </a>
 
     <!-- GUESTS. Same card treatment as the hosts, in its own grid so the nth-child accent and
          photo-position rules apply per group rather than running on from the hosts. -->

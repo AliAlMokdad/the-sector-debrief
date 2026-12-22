@@ -29,9 +29,9 @@ const ROOT = path.resolve(__dirname, '..');
 const { EPISODES, BLOG_POSTS, HOSTS, GUESTS, PLATFORMS, STATS } = require(path.join(ROOT, 'js', 'data.js'));
 
 const SITE = 'https://thesectordebrief.com';
-const ASSET_V = '2026-09-21d';
+const ASSET_V = '2026-12-22a';
 const CHAIR_V = '2026-11-29c';                // cache-bust for the Fourth Chair widget on episode pages                 // cache-bust for /css and shared assets
-const TODAY = '2026-12-16';
+const TODAY = '2026-12-22';
 const TRANSCRIPT_DATE = '2026-12-16';          // when the newest transcript was published
 const FILM_PAGE_DATE = '2026-09-13';           // last change to the hand-built film page
                      // build date (Date.now is avoided for reproducibility)
@@ -997,6 +997,13 @@ function buildAboutPage() {
 <div class="doc-hub-head"><div class="doc-eyebrow">About</div><h1>Three people who ran out of patience with the official version</h1>
 <p>The Sector Debrief is a conversation between three people who have spent a long time inside humanitarian and development work. No polished lines. No scripted answers. The conversations that happen when the microphones are off.</p></div>
 <div class="doc-hosts">${hosts}</div>
+<div class="painting-wrap">
+<a class="painting-band" href="/painting/">
+  <span class="painting-pic"><picture><source media="(max-width: 760px)" srcset="/assets/painting-wall-phone.webp" width="1000" height="850"/><img src="/assets/painting-wall.webp" width="1800" height="835" loading="lazy" decoding="async" alt="The painting, thick strokes of red, blue, yellow and brown, in a carved wooden frame on a dark red museum wall"/></picture>
+  <span class="painting-shine" aria-hidden="true"></span></span>
+  <span class="painting-words"><strong>A painting by Cian Butler</strong><span>The visual identity of The Sector Debrief</span><svg class="painting-go" viewBox="0 0 64 24" width="64" height="24" aria-hidden="true" focusable="false"><path d="M2 12h58M50 3l10 9-10 9"/></svg></span>
+</a>
+</div>
 ${guests ? `<div class="doc-guests-band">
 <div class="doc-guests-head"><h2>Guests</h2><p><em>Leaders who joined a conversation</em></p></div>
 <div class="doc-hosts doc-guests">${guests}</div></div>` : ''}`;

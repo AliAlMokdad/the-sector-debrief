@@ -3169,3 +3169,37 @@ body.nav-open .nav { z-index: 300; }
   .quotes-marquee { display: none; }
   #waveform { display: none; }
 }
+
+/* ─── THE PAINTING · Cian Butler's picture on its own wall, between the hosts and the guests ─── */
+.painting-wrap { max-width: 948px; margin: -40px auto 0; padding: 0 24px; }
+.painting-band, .doc-body a.painting-band {
+  position: relative; display: block; margin-top: 44px; overflow: hidden; isolation: isolate;
+  background: #3a130e; color: #f6ecd9; text-decoration: none;
+  border: 2px solid var(--ink); border-radius: var(--rad); box-shadow: 10px 10px 0 0 var(--mustard);
+  transition: transform .5s var(--ease-emphasis, ease), box-shadow .5s var(--ease-emphasis, ease);
+}
+.painting-wrap .painting-band { margin-top: 0; }
+.painting-pic { position: relative; display: block; }
+.painting-band picture, .painting-band img { display: block; width: 100%; height: auto; }
+.painting-band img { transition: filter .5s ease; }
+.painting-words {
+  position: absolute; top: 0; bottom: 0; right: 0; width: 41%; padding: 0 4% 2% 0;
+  display: flex; flex-direction: column; justify-content: center; gap: .5em; font-family: var(--font-display, 'Fraunces', Georgia, serif);
+  text-shadow: 0 1px 3px rgba(20, 6, 4, .75);
+}
+.painting-words strong { font-weight: 600; font-size: clamp(24px, 2.9vw, 40px); line-height: 1.12; letter-spacing: -.4px; text-wrap: balance; }
+.painting-words span { font-size: clamp(16px, 1.45vw, 20px); line-height: 1.4; text-wrap: balance; }
+.painting-go { margin-top: .9em; width: clamp(52px, 5vw, 68px); height: auto; fill: none; stroke: #f2c878; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s var(--ease-emphasis, ease); }
+/* a small light that runs across the brass name plate now and then */
+.painting-shine { position: absolute; left: 29.1%; width: 7.2%; top: 79.3%; height: 2.9%; overflow: hidden; border-radius: 2px; mix-blend-mode: screen; pointer-events: none; }
+.painting-shine::before { content: ''; position: absolute; inset: -40% auto -40% -60%; width: 45%; background: linear-gradient(100deg, transparent, rgba(255, 226, 160, .95), transparent); animation: paintingShine 6s ease-in-out 1.5s infinite; }
+@keyframes paintingShine { 0% { left: -60%; } 18%, 100% { left: 125%; } }
+@media (hover: hover) { .painting-band:hover { transform: translate(-4px, -4px); box-shadow: 14px 14px 0 0 var(--mustard), 0 24px 40px -16px rgba(26, 22, 20, .35); } .painting-band:hover img { filter: brightness(1.12); } .painting-band:hover .painting-go { transform: translateX(10px); } }
+.painting-band:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 5px; }
+@media (max-width: 760px) {
+  .painting-wrap { padding: 0 16px; }
+  .painting-words { position: static; width: auto; padding: 4px 22px 26px; text-align: center; align-items: center; background: linear-gradient(#3b1510, #2a0d09); }
+  .painting-words strong { font-size: 27px; } .painting-words span { font-size: 17px; } .painting-go { width: 60px; }
+  .painting-shine { left: 43.4%; width: 13.2%; top: 79.8%; }
+}
+@media (prefers-reduced-motion: reduce) { .painting-shine::before { animation: none; opacity: 0; } .painting-band, .painting-band img, .painting-go { transition: none; } }
