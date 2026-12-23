@@ -357,7 +357,7 @@
       note.textContent = 'The film did not load. Please check your connection and press play again.';
     }, note = null;
     window.addEventListener('pagehide', function () { if (!film.paused) film.pause(); });
-    if (window.IntersectionObserver) new IntersectionObserver(function (es) { filmIn = es[es.length - 1].isIntersecting; }).observe(player);
+    if (window.IntersectionObserver) new IntersectionObserver(function (es) { filmIn = es[es.length - 1].isIntersecting; if (!filmIn) filmLeft = performance.now(); }).observe(player);
     play.addEventListener('click', function (e) {
       e.stopPropagation();
       if (note) note.textContent = '';
@@ -819,11 +819,11 @@
     zones.forEach(function (z) { zo.observe(z); });
   }
 
-  var started = false, fitting = false, wasFlat = window.innerWidth > window.innerHeight, filmIn = false;
+  var started = false, fitting = false, wasFlat = window.innerWidth > window.innerHeight, filmIn = false, filmLeft = -1e9;
   function refit(force) {
     fitting = false;
     if (!started) return;
-    var flat = window.innerWidth > window.innerHeight, turned = filmOn && filmIn && flat !== wasFlat;
+    var flat = window.innerWidth > window.innerHeight, turned = filmOn && flat !== wasFlat && (filmIn || performance.now() - filmLeft < 1200);   // Safari may lay the page out before it says the phone was turned
     wasFlat = flat;
     if (force === true || window.innerWidth !== rowsW) rows = null;
     if (on) {
