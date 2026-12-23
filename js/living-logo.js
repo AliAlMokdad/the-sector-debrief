@@ -2,8 +2,8 @@
    One script for every place the round logo appears; window.LL says where and with which film. */
 (function(){
   var begun=false;
-  /* the page comes first: nothing here downloads until the page itself has finished loading */
-  if(document.readyState==='complete')start();else{addEventListener('load',start,{once:true});setTimeout(start,6000);}
+  /* the film is fetched while the opening curtain is still down, so it can begin the moment the page shows */
+  if(document.readyState!=='loading')start();else document.addEventListener('DOMContentLoaded',start);
   function start(){
   if(begun)return;begun=true;
   var O=window.LL||{},box=document.querySelector(O.box||'.hero-cover'),link=box&&box.querySelector(O.disc||'.hero-cover-img');
@@ -13,7 +13,7 @@
   if(mq.matches||c.saveData||/2g/.test(c.effectiveType||''))return;
   var B='/assets/living/',small=innerWidth<760,V='?v='+(window.LL_V||1);
   var CUTS=O.cuts||window.LL_CUTS||[],IDLE=O.idle||window.LL_IDLE||[],WAIT=O.wait||11000,HUE={yellow:'#E8B82C',red:'#C4402E',blue:'#2C5BAA',orange:'#DE7A2A',plum:'#714F72'};
-  var state='wait',cut=-1,turn=0,timer=0,guard=0,visible=false,gone=false,raf=0,lastT=-1,lastAt=0,y0=0,run=0,now=null,ready=false,off=false;
+  var state='wait',cut=-1,turn=0,timer=0,guard=0,visible=false,gone=false,raf=0,lastT=-1,lastAt=0,y0=0,run=0,shown=false,now=null,ready=false,off=false;
   link.classList.add('ll-disc');
   function video(src){var v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='auto';v.setAttribute('aria-hidden','true');v.tabIndex=-1;v.disablePictureInPicture=true;v.src=B+src+(small?'-720':'')+'.mp4'+V;link.appendChild(v);return v;}
   var film=video(O.film||'film'),idles=null,canvas=document.createElement('canvas');link.appendChild(canvas);
@@ -60,7 +60,7 @@
   function show(v,as){
     var me=++run;state=as;now=v;v.pause();if(v.currentTime)v.currentTime=0;lastT=-1;cut=-1;lastAt=performance.now();
     clearTimeout(guard);guard=setTimeout(function(){if(me===run)finish();},as==='film'?9000:5000);
-    var p=v.play();if(p)p.then(function(){if(me!==run)return;clearTimeout(guard);v.classList.add('on');if(as==='film'){lastAt=performance.now();y0=scrollY;follow();}else guard=setTimeout(function(){if(me===run)finish();},(v.duration||4)*1000+2500);}).catch(function(){if(me===run)finish();});
+    var p=v.play();if(p)p.then(function(){if(me!==run)return;clearTimeout(guard);shown=true;v.classList.add('on');if(as==='film'){lastAt=performance.now();y0=scrollY;follow();}else guard=setTimeout(function(){if(me===run)finish();},(v.duration||4)*1000+2500);}).catch(function(){if(me===run)finish();});
   }
   function play(){if(state!=='wait'||!visible||!ready||off||document.hidden)return;show(film,'film');}
   function next(){
@@ -99,8 +99,15 @@
   addEventListener('scroll',function(){if(state==='film'&&scrollY-y0>50&&link.getBoundingClientRect().top<innerHeight*.17)settle();},{passive:true});
   new IntersectionObserver(function(e){var r=e[e.length-1].intersectionRatio;visible=r>=.5;gone=r<.05;if(gone&&(state==='film'||state==='moment'||state==='settle'))finish();if(visible)play();},{threshold:[0,.05,.5]}).observe(link);
   document.addEventListener('visibilitychange',function(){if(document.hidden){if(state!=='wait'&&state!=='rest')finish();}else play();});
-  function go(){if(ready)return;ready=true;setTimeout(function(){play();},Math.max(250,3300-performance.now()));}
-  if(film.readyState>=4)go();else{film.addEventListener('canplaythrough',go,{once:true});setTimeout(go,5000);}
+  /* start as soon as the curtain lifts and two seconds of film are in; the first picture of the film is the logo itself */
+  var t0=performance.now();
+  (function wait(){
+    if(ready)return;var b=film.buffered,h=b.length?b.end(b.length-1):0,cur=document.querySelector('.intro'),late=performance.now()-t0>5000;
+    if((!cur||cur.classList.contains('exit')||getComputedStyle(cur).visibility==='hidden')&&(late||film.readyState>=3&&(h>(small?2:3.5)||film.readyState>=4))){ready=true;setTimeout(play,O.plain?500:350);return;}
+    setTimeout(wait,60);
+  })();
+  /* a phone that refuses to play by itself (battery saver) plays after the first touch */
+  addEventListener('touchend',function(){if(state==='rest'&&!shown&&!off&&visible)show(film,'film');},{passive:true});
   function still(v){off=v;if(v){if(state==='wait')return;finish();clearTimeout(timer);}else if(state==='rest')rest();else play();}
   if(mq.addEventListener)mq.addEventListener('change',function(){still(mq.matches);});
   /* a pause button for keyboards and screen readers; the choice holds for the visit */

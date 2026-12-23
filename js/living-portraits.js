@@ -1,9 +1,10 @@
 /* Living portraits on the About pages: any card with data-live="<its colour>". The photograph is always there; the film only plays on top of it.
-   Scrolling stops everyone. When the page rests, the people on screen come back to life. */
+   With a mouse, scrolling stops everyone and they come back to life when the page rests. On a phone, where the page is
+   nearly always moving, a person plays for as long as they are on screen. */
 (function(){
   var V='?v='+((document.currentScript&&document.currentScript.src.split('v=')[1])||1),c=navigator.connection||{};
   var mq=matchMedia('(prefers-reduced-motion: reduce)'),off=false,still=mq.matches||c.saveData||/2g/.test(c.effectiveType||'');
-  var all=[],moving=false,rest=0,loop=0;
+  var phone=innerWidth<760||matchMedia('(pointer: coarse)').matches,all=[],moving=false,rest=0,loop=0;
   function rnd(s){return function(){s=(s*16807)%2147483647;return s/2147483647;};}
   function ease(t){return t<.5?2*t*t:1-Math.pow(2-2*t,2)/2;}
   function make(card,i){
@@ -21,7 +22,7 @@
   function wake(p,n){
     if(p.to===1||!p.v||p.bad)return;p.to=1;var me=++p.run;
     p.late=setTimeout(function(){if(me!==p.run)return;var q=p.v.play();
-      if(q)q.then(function(){if(me===p.run){p.av.classList.add('alive');tick();}else if(p.to===0)p.v.pause();}).catch(function(){if(me===p.run)p.to=0;});},n*90);
+      if(q)q.then(function(){if(me===p.run){p.av.classList.add('alive');tick();}else if(p.to===0)p.v.pause();}).catch(function(){if(me===p.run)p.to=0;});},phone?0:n*60);
   }
   function hush(p){p.run++;clearTimeout(p.late);p.to=0;if(p.v)p.v.pause();if(p.av.classList.contains('alive')){p.av.classList.remove('alive');tick();}}
   function settle(){if(moving||off||document.hidden)return;var n=0;all.forEach(function(p){p.seen?wake(p,n++):hush(p);});}
@@ -33,9 +34,13 @@
   var last=0;
   function tick(){if(!loop){last=performance.now();loop=requestAnimationFrame(step);}}
   function step(now){loop=0;var dt=Math.min(50,now-last),go=false;last=now;all.forEach(function(p){var want=p.av.classList.contains('alive')?1:0;if(p.p===want)return;p.p=want?Math.min(1,p.p+dt/760):Math.max(0,p.p-dt/420);draw(p);if(p.p!==want)go=true;});if(go)loop=requestAnimationFrame(step);}
-  var near=new IntersectionObserver(function(e){e.forEach(function(q){if(q.isIntersecting)all.forEach(function(p){if(p.av===q.target){load(p);near.unobserve(p.av);if(p.seen)settle();}});});},{rootMargin:'500px 0px'});
-  var io=new IntersectionObserver(function(e){e.forEach(function(q){all.forEach(function(p){if(p.av===q.target)p.seen=q.isIntersecting&&q.intersectionRatio>=.35;});});if(!moving)settle();},{threshold:[0,.35,.5],rootMargin:'-70px 0px 0px 0px'});
-  addEventListener('scroll',function(){if(!all.length)return;if(!moving){moving=true;all.forEach(hush);}clearTimeout(rest);rest=setTimeout(function(){moving=false;settle();},220);},{passive:true});
+  var near=new IntersectionObserver(function(e){e.forEach(function(q){if(q.isIntersecting)all.forEach(function(p){if(p.av===q.target){load(p);near.unobserve(p.av);if(p.seen)settle();}});});},{rootMargin:'1200px 0px'});
+  var io=new IntersectionObserver(function(e){e.forEach(function(q){all.forEach(function(p){if(p.av===q.target)p.seen=q.isIntersecting&&q.intersectionRatio>=(phone?.15:.35);});});if(!moving)settle();},{threshold:[0,.15,.35,.5],rootMargin:'-70px 0px 0px 0px'});
+  addEventListener('scroll',function(){if(!all.length||phone)return;if(!moving){moving=true;all.forEach(hush);}clearTimeout(rest);rest=setTimeout(function(){moving=false;settle();},140);},{passive:true});
+  /* a phone that refuses to play by itself (battery saver) plays after the first touch */
+  addEventListener('touchend',function(){if(all.length)settle();},{passive:true});
+  /* on the way to About: fetch the hosts before the page opens */
+  document.addEventListener('pointerdown',function(e){var a=e.target.closest&&e.target.closest('[data-nav="about"],a[href="#about"]');if(a&&!still)all.slice(0,3).forEach(load);},{passive:true});
   document.addEventListener('visibilitychange',function(){document.hidden?all.forEach(hush):settle();});
   function quiet(v){off=v;if(v)all.forEach(hush);else settle();}
   function begin(){
