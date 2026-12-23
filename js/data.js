@@ -1951,12 +1951,12 @@ const GUESTS = [
 ];
 
 // Real channel stats · updated from the YouTube channel
-// Home page headline number as of 2026-11-05: the channel's total views as YouTube shows them (141,548), on Ali's instruction (5 Nov 2026). The Audience reach page keeps its own figures and was left as it is. The 2026-09-21 figure was 109,665 (YouTube 109,030 + podcast 334 + Search impressions 301).
-// Countries reached: 73 distinct countries across the three platforms. Both figures come from the audience dashboard (thesectordebrief.com/#audience).
+// Home page headline numbers as of 2026-12-23, the same as the Audience reach page (thesectordebrief.com/#audience):
+// listeners and viewers across YouTube, the podcast feed and Google Search, and the countries they were in.
 const STATS = {
   episodes: EPISODES.length,
-  views: '141,548',
-  countries: 73
+  views: '158,955',
+  countries: 106
 };
 
 // The First Ten: a film cut from the first ten episodes, marking 100,000 viewers and listeners.
