@@ -161,6 +161,7 @@ body.cursor-text .cursor-dot { opacity: 0; }
 }
 
 .intro-title {
+  text-align: center;
   font-family: var(--font-display);
   font-size: clamp(40px, 7vw, 72px);
   font-weight: 700; color: var(--cream);

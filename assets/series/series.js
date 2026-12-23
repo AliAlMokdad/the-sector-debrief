@@ -357,6 +357,7 @@
       note.textContent = 'The film did not load. Please check your connection and press play again.';
     }, note = null;
     window.addEventListener('pagehide', function () { if (!film.paused) film.pause(); });
+    if (window.IntersectionObserver) new IntersectionObserver(function (es) { filmIn = es[es.length - 1].isIntersecting; }).observe(player);
     play.addEventListener('click', function (e) {
       e.stopPropagation();
       if (note) note.textContent = '';
@@ -364,7 +365,7 @@
       film.focus();
       // the second half of a double click must not land on the film and pause it
       var veil = document.createElement('i');
-      veil.style.cssText = 'position:absolute;inset:0;z-index:9';
+      veil.style.cssText = 'position:absolute;inset:14% 0 22%;z-index:9';   // the middle only: the film's own buttons at its edges answer at once
       player.appendChild(veil);
       setTimeout(function () { veil.remove(); }, 600);
       if (film.networkState === 3) { try { film.load(); } catch (err) {} }
@@ -818,12 +819,12 @@
     zones.forEach(function (z) { zo.observe(z); });
   }
 
-  var started = false, fitting = false, lastW2 = window.innerWidth;
+  var started = false, fitting = false, wasFlat = window.innerWidth > window.innerHeight, filmIn = false;
   function refit(force) {
     fitting = false;
     if (!started) return;
-    var turned = filmOn && window.innerWidth !== lastW2;
-    lastW2 = window.innerWidth;
+    var flat = window.innerWidth > window.innerHeight, turned = filmOn && filmIn && flat !== wasFlat;
+    wasFlat = flat;
     if (force === true || window.innerWidth !== rowsW) rows = null;
     if (on) {
       var hq = heights();

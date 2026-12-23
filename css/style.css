@@ -50,7 +50,7 @@
 
 /* ── reset ── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+html { scroll-padding-top: 96px; scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
 
 /* Global focus-visible · keyboard nav stays visible across the site */
 a:focus-visible,
@@ -3204,6 +3204,8 @@ body.nav-open .nav { z-index: 300; }
 }
 @media (prefers-reduced-motion: reduce) { .painting-shine::before { animation: none; opacity: 0; } .painting-band, .painting-band img, .painting-go { transition: none; } }
 
+/* the changing word keeps its full stop */
+.rotor-hold { white-space: nowrap; }
 /* titles on the cards are real links to their own pages (for search engines and for opening in a new tab) and look as before */
 a.plain-link { color: inherit; text-decoration: inherit; }
 .ep-card:not(.film-card), .ep-feat-body { cursor: pointer; }

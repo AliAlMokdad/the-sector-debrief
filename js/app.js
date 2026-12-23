@@ -97,10 +97,10 @@ function step(method, st, url) {
   history[method](st, '', url);
   stepNow = st.k;
 }
-let placeT = 0;
+let placeT = 0, placed = false;   // placed: the page stands where it should; before that a scroll is the browser's, not the visitor's
 addEventListener('scroll', () => {
   // Safari moves the page before it tells us which step it went to: that movement belongs to neither
-  if (!stepNow || history.state?.k !== stepNow || late?.at === stepNow || document.body.classList.contains('scroll-lock')) return;
+  if (!placed || !stepNow || history.state?.k !== stepNow || late?.at === stepNow || document.body.classList.contains('scroll-lock')) return;
   places[stepNow] = moved[stepNow] = Math.round(window.scrollY);
   clearTimeout(placeT);
   placeT = setTimeout(savePlaces, 200);
@@ -1601,6 +1601,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // a cold load leaves history.state empty, so the first click would replace this entry and Back would leave the site
   if (!history.state || !history.state.page) step('replaceState', { page: state.page }, location.href);
   // came back from another page of the site, or refreshed: the place on this one too
+  placed = true;
   if (how === 'back_forward' || how === 'reload') { backToPlace(); addEventListener('load', () => backToPlace(), { once: true }); }
 
   $$('[data-nav]').forEach(el => {
@@ -1706,6 +1707,7 @@ document.addEventListener('DOMContentLoaded', () => {
       scrollTo({ top: Math.max(0, y), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       if (!audienceSettle) audienceSettle = setTimeout(() => { audienceTarget = null; audienceSettle = 0; }, 1500);
     } else if (e.data.type === 'sd-audience-scroll' && Number.isFinite(e.data.top) && state.page === 'audience' && !matchMedia('(max-width: 640px)').matches) {
+      late = null;   // the visitor chose a country: this is the place now
       const y = f.getBoundingClientRect().top + scrollY + e.data.top - Math.max(0, (innerHeight - (e.data.height || 40)) / 2);
       scrollTo({ top: Math.max(0, y), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }

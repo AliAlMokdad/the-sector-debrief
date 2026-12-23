@@ -73,7 +73,10 @@
     history = []; focus = null;
     load();
     if (!history.length || (focus ? focus.slug : "") !== slug) return "gone";
-    if (!history.some(function (m) { return m.role === "user" && m.content === question; })) history.push({ role: "user", content: question });
+    var at = -1;
+    history.forEach(function (m, i) { if (m.role === "user" && m.content === question) at = i; });
+    if (at >= 0 && history[at + 1] && history[at + 1].role === "assistant") return "gone";   // answered in the other tab meanwhile
+    if (at < 0) history.push({ role: "user", content: question });
     return "joined";
   }
   function validTurn(m) {
@@ -379,6 +382,8 @@
   }
   function forget() {
     reset();
+    if (returned && els.input.value === returned) els.input.value = "";
+    returned = "";
     history = [];
     focus = null;
     save();
