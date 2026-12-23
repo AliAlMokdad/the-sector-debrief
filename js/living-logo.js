@@ -12,8 +12,8 @@
   var c=navigator.connection||{},mq=matchMedia('(prefers-reduced-motion: reduce)');
   if(mq.matches||c.saveData||/2g/.test(c.effectiveType||''))return;
   var B='/assets/living/',small=innerWidth<760,V='?v='+(window.LL_V||1);
-  var CUTS=O.cuts||window.LL_CUTS||[],IDLE=O.idle||window.LL_IDLE||[],WAIT=O.wait||11000,HUE={yellow:'#E8B82C',red:'#C4402E',blue:'#2C5BAA',orange:'#DE7A2A',plum:'#714F72'};
-  var state='wait',cut=-1,turn=0,timer=0,guard=0,visible=false,gone=false,raf=0,lastT=-1,lastAt=0,y0=0,run=0,shown=false,now=null,ready=false,off=false;
+  var CUTS=O.cuts||window.LL_CUTS||[],IDLE=O.idle||window.LL_IDLE||[],WAIT=O.wait||4500,AGAIN=O.again||2,HUE={yellow:'#E8B82C',red:'#C4402E',blue:'#2C5BAA',orange:'#DE7A2A',plum:'#714F72'};
+  var state='wait',cut=-1,turn=0,timer=0,guard=0,visible=false,gone=false,raf=0,lastT=-1,lastAt=0,y0=0,run=0,shown=false,now=null,ready=false,off=false,away=false;
   link.classList.add('ll-disc');
   function video(src){var v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='auto';v.setAttribute('aria-hidden','true');v.tabIndex=-1;v.disablePictureInPicture=true;v.src=B+src+(small?'-720':'')+'.mp4'+V;link.appendChild(v);return v;}
   var film=video(O.film||'film'),idles=null,canvas=document.createElement('canvas');link.appendChild(canvas);
@@ -66,10 +66,12 @@
   function next(){
     clearTimeout(timer);if(state!=='rest'||off)return;
     if(!visible||document.hidden){timer=setTimeout(next,2500);return;}
-    var L=idles.filter(function(v){return !v.error;});turn++;
-    if((O.again&&turn%O.again===0||!L.length)&&!film.error){if(O.again)show(film,'film');return;}
+    if(film.error)film.load();var L=idles.filter(function(v){return !v.error;});turn++;
+    if(turn%AGAIN===0||!L.length){show(film,'film');return;}
     if(L.length)show(L[turn%L.length],'moment');
   }
+  /* coming back to the logo, from further down, another page or another tab: the film starts again */
+  function back(){if(!away||state!=='rest'||off||!visible||document.hidden)return;away=false;clearTimeout(timer);timer=setTimeout(function(){if(state==='rest'&&visible&&!off&&!document.hidden){turn=0;show(film,'film');}else away=true;},450);}
   film.addEventListener('ended',function(){if(state==='film')finish();});
   link.addEventListener('ended',function(e){if(e.target===now&&state==='moment')finish();},true);
   link.addEventListener('error',function(e){if(e.target===now)finish();},true);
@@ -97,8 +99,8 @@
     })(t0);
   }
   addEventListener('scroll',function(){if(state==='film'&&scrollY-y0>50&&link.getBoundingClientRect().top<innerHeight*.17)settle();},{passive:true});
-  new IntersectionObserver(function(e){var r=e[e.length-1].intersectionRatio;visible=r>=.5;gone=r<.05;if(gone&&(state==='film'||state==='moment'||state==='settle'))finish();if(visible)play();},{threshold:[0,.05,.5]}).observe(link);
-  document.addEventListener('visibilitychange',function(){if(document.hidden){if(state!=='wait'&&state!=='rest')finish();}else play();});
+  new IntersectionObserver(function(e){var r=e[e.length-1].intersectionRatio;visible=r>=.5;gone=r<.05;if(gone&&(state==='film'||state==='moment'||state==='settle'))finish();if(gone)away=true;if(visible){play();back();}},{threshold:[0,.05,.5]}).observe(link);
+  document.addEventListener('visibilitychange',function(){if(document.hidden){away=true;if(state!=='wait'&&state!=='rest')finish();}else{play();back();}});
   /* start as soon as the curtain lifts and two seconds of film are in; the first picture of the film is the logo itself */
   var t0=performance.now();
   (function wait(){

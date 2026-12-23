@@ -1,9 +1,10 @@
 /* Living portraits on the About pages: any card with data-live="<its colour>". The photograph is always there; the film only plays on top of it.
    With a mouse, scrolling stops everyone and they come back to life when the page rests. On a phone, where the page is
-   nearly always moving, a person plays for as long as they are on screen. */
+   nearly always moving, a person plays for as long as they are on screen, only the people nearby are kept loaded, and
+   when the phone will not play a film a moving picture (.webp) takes its place. */
 (function(){
-  var V='?v='+((document.currentScript&&document.currentScript.src.split('v=')[1])||1),c=navigator.connection||{};
-  var mq=matchMedia('(prefers-reduced-motion: reduce)'),off=false,still=mq.matches||c.saveData||/2g/.test(c.effectiveType||'');
+  var V='?v='+((document.currentScript&&document.currentScript.src.split('v=')[1])||1);
+  var mq=matchMedia('(prefers-reduced-motion: reduce)'),off=false,still=mq.matches;
   var phone=innerWidth<760||matchMedia('(pointer: coarse)').matches,all=[],moving=false,rest=0,loop=0;
   function rnd(s){return function(){s=(s*16807)%2147483647;return s/2147483647;};}
   function ease(t){return t<.5?2*t*t:1-Math.pow(2-2*t,2)/2;}
@@ -15,16 +16,27 @@
     if(d!==av){ring=document.createElement('canvas');ring.className='lp-ring';ring.setAttribute('aria-hidden','true');av.insertBefore(ring,d);}
     var r=rnd(311+i*977),h=[],start=r()*6.28,sweep=5.0+r()*.7;
     for(var k=0;k<15;k++)h.push({R:.835+k*.0095+(r()-.5)*.006,a:start+(r()-.5)*.30,s:sweep+(r()-.5)*.85,w:.007+r()*.011,o:.5+r()*.5,l:r()*.22});
-    var p={card:card,av:av,disc:d,ring:ring,hue:hue,h:h,dir:i%2?-1:1,seen:false,v:null,p:0,to:0,late:0,run:0,i:i};all.push(p);
+    var p={card:card,av:av,disc:d,ring:ring,hue:hue,h:h,dir:i%2?-1:1,seen:false,v:null,m:null,bad:0,dog:0,p:0,to:0,late:0,run:0,i:i};all.push(p);
     near.observe(av);io.observe(av);
   }
-  function load(p){if(p.v)return;var v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='auto';v.tabIndex=-1;v.setAttribute('aria-hidden','true');v.disablePictureInPicture=true;v.src='/assets/living/people/'+p.card.id+'.mp4'+V;p.v=v;p.disc.appendChild(v);v.addEventListener('playing',function(){v.classList.add('on');});v.addEventListener('error',function(){hush(p);v.classList.remove('on');p.bad=true;});}
-  function wake(p,n){
-    if(p.to===1||!p.v||p.bad)return;p.to=1;var me=++p.run;
-    p.late=setTimeout(function(){if(me!==p.run)return;var q=p.v.play();
-      if(q)q.then(function(){if(me===p.run){p.av.classList.add('alive');tick();}else if(p.to===0)p.v.pause();}).catch(function(){if(me===p.run)p.to=0;});},phone?0:n*60);
+  function load(p){
+    if(p.v||p.bad>1)return;var v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='auto';v.tabIndex=-1;v.setAttribute('aria-hidden','true');v.disablePictureInPicture=true;v.src='/assets/living/people/'+p.card.id+'.mp4'+V;p.v=v;p.disc.appendChild(v);
+    v.addEventListener('timeupdate',function(){if(p.v===v&&!v.paused&&v.currentTime>0&&(p.m||!v.classList.contains('on'))){v.classList.add('on');unpaint(p);}});
+    v.addEventListener('error',function(){if(p.v!==v)return;p.bad++;var on=p.to===1;drop(p);if(on){paint(p);if(p.bad<2){load(p);wake(p,0);}}});
   }
-  function hush(p){p.run++;clearTimeout(p.late);p.to=0;if(p.v)p.v.pause();if(p.av.classList.contains('alive')){p.av.classList.remove('alive');tick();}}
+  /* give the player back to the phone: it can only run a few at a time */
+  function drop(p){var v=p.v;hush(p);if(!v)return;p.v=null;v.remove();v.removeAttribute('src');v.load();}
+  /* the moving picture, for a phone that will not play the film */
+  function paint(p){if(p.m||off||!p.seen)return;var m=new Image();m.alt='';m.className='lp-m';m.setAttribute('aria-hidden','true');m.onerror=function(){if(p.m===m)unpaint(p);};m.onload=function(){if(p.m===m){p.av.classList.add('alive');tick();}};m.src='/assets/living/people/'+p.card.id+'.webp'+V;p.m=m;p.disc.appendChild(m);}
+  function unpaint(p){if(p.m){p.m.remove();p.m=null;}}
+  /* asked to play: has the picture moved? */
+  function watch(p){clearTimeout(p.dog);var t=p.v?p.v.currentTime:0,n=0;(function look(){p.dog=setTimeout(function(){if(p.to!==1)return;var v=p.v;if(v&&v.currentTime!==t&&!v.paused)return;n++;if(!v||v.readyState>=3&&n>1||n>7){paint(p);return;}look();},700);})();}
+  function wake(p,n){
+    if(p.to===1)return;if(!p.v)load(p);if(!p.v){p.to=1;paint(p);return;}p.to=1;var me=++p.run;watch(p);
+    p.late=setTimeout(function(){if(me!==p.run||!p.v)return;var v=p.v,q=v.play();
+      if(q)q.then(function(){if(me===p.run){p.av.classList.add('alive');tick();}else if(p.to===0)v.pause();}).catch(function(){if(me===p.run&&p.v===v)paint(p);});},phone?0:n*60);
+  }
+  function hush(p){p.run++;clearTimeout(p.late);p.to=0;clearTimeout(p.dog);if(p.v)p.v.pause();unpaint(p);if(p.av.classList.contains('alive')){p.av.classList.remove('alive');tick();}}
   function settle(){if(moving||off||document.hidden)return;var n=0;all.forEach(function(p){p.seen?wake(p,n++):hush(p);});}
   function draw(p){
     if(!p.ring)return;
@@ -34,13 +46,13 @@
   var last=0;
   function tick(){if(!loop){last=performance.now();loop=requestAnimationFrame(step);}}
   function step(now){loop=0;var dt=Math.min(50,now-last),go=false;last=now;all.forEach(function(p){var want=p.av.classList.contains('alive')?1:0;if(p.p===want)return;p.p=want?Math.min(1,p.p+dt/760):Math.max(0,p.p-dt/420);draw(p);if(p.p!==want)go=true;});if(go)loop=requestAnimationFrame(step);}
-  var near=new IntersectionObserver(function(e){e.forEach(function(q){if(q.isIntersecting)all.forEach(function(p){if(p.av===q.target){load(p);near.unobserve(p.av);if(p.seen)settle();}});});},{rootMargin:'1200px 0px'});
+  var near=new IntersectionObserver(function(e){e.forEach(function(q){all.forEach(function(p){if(p.av!==q.target)return;if(q.isIntersecting){load(p);if(p.seen)settle();}else if(phone)drop(p);});});},{rootMargin:(phone?800:1200)+'px 0px'});
   var io=new IntersectionObserver(function(e){e.forEach(function(q){all.forEach(function(p){if(p.av===q.target)p.seen=q.isIntersecting&&q.intersectionRatio>=(phone?.15:.35);});});if(!moving)settle();},{threshold:[0,.15,.35,.5],rootMargin:'-70px 0px 0px 0px'});
   addEventListener('scroll',function(){if(!all.length||phone)return;if(!moving){moving=true;all.forEach(hush);}clearTimeout(rest);rest=setTimeout(function(){moving=false;settle();},140);},{passive:true});
   /* a phone that refuses to play by itself (battery saver) plays after the first touch */
-  addEventListener('touchend',function(){if(all.length)settle();},{passive:true});
+  addEventListener('touchend',function(){if(off)return;all.forEach(function(p){if(p.to===1&&p.v&&p.v.paused){var v=p.v,q=v.play();if(q)q.then(function(){if(p.to!==1)v.pause();}).catch(function(){});}});if(all.length)settle();},{passive:true});
   /* on the way to About: fetch the hosts before the page opens */
-  document.addEventListener('pointerdown',function(e){var a=e.target.closest&&e.target.closest('[data-nav="about"],a[href="#about"]');if(a&&!still)all.slice(0,3).forEach(load);},{passive:true});
+  document.addEventListener('pointerdown',function(e){var a=e.target.closest&&e.target.closest('[data-nav="about"],a[href="#about"]');if(a&&!still)all.slice(0,phone?2:3).forEach(load);},{passive:true});
   document.addEventListener('visibilitychange',function(){document.hidden?all.forEach(hush):settle();});
   function quiet(v){off=v;if(v)all.forEach(hush);else settle();}
   function begin(){

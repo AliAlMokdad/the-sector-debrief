@@ -774,7 +774,7 @@ function renderAbout() {
   grid.innerHTML = HOSTS.map(h => `
     <article class="host" id="${escAttr(h.slug)}" data-accent="${escAttr(h.accent)}"${h.live ? ` data-live="${escAttr(h.live)}"` : ''}>
       <div class="host-avatar host-avatar-photo">
-        <img src="${escAttr(h.live ? `assets/living/people/${h.slug}.jpg?v=3` : h.photo)}" alt="${escAttr(h.name)}" width="${h.live ? 480 : h.photoW || 600}" height="${h.live ? 480 : h.photoH || 600}" decoding="async"/>
+        <img src="${escAttr(h.live ? `assets/living/people/${h.slug}.jpg?v=4` : h.photo)}" alt="${escAttr(h.name)}" width="${h.live ? 480 : h.photoW || 600}" height="${h.live ? 480 : h.photoH || 600}" decoding="async"/>
       </div>
       <h3 class="host-name">${escAttr(h.name)}</h3>
       <div class="host-role">${escAttr(h.role)}</div>
@@ -796,7 +796,7 @@ function renderAbout() {
     gGrid.innerHTML = GUESTS.map(g => `
     <article class="host guest" id="${escAttr(g.slug)}"${g.live ? ` data-live="${escAttr(g.live)}"` : ''}>
       <div class="host-avatar host-avatar-photo">
-        <img src="${escAttr(g.live ? `assets/living/people/${g.slug}.jpg?v=3` : g.photo)}" alt="${escAttr(g.name)}" width="${g.live ? 480 : g.photoW || 440}" height="${g.live ? 480 : g.photoH || 440}" decoding="async" loading="lazy"/>
+        <img src="${escAttr(g.live ? `assets/living/people/${g.slug}.jpg?v=4` : g.photo)}" alt="${escAttr(g.name)}" width="${g.live ? 480 : g.photoW || 440}" height="${g.live ? 480 : g.photoH || 440}" decoding="async" loading="lazy"/>
       </div>
       <h3 class="host-name">${escAttr(g.name)}</h3>
       <div class="host-role">${escAttr(g.role)}</div>

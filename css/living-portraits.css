@@ -5,7 +5,10 @@
 .lp-disc{position:absolute;inset:0;border-radius:50%;overflow:hidden;z-index:2;background:inherit}
 #hosts-grid .lp .lp-disc img,#guests-grid .lp .lp-disc img,.lp-disc video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;transform:none;filter:none}
 .lp-disc video{opacity:0}
+/* the site gives these photographs z-index 2: the film has to be above that */
+.lp-disc video{z-index:3}
 .lp-disc video.on{opacity:1}
+#hosts-grid .lp .lp-disc img.lp-m,#guests-grid .lp .lp-disc img.lp-m,.lp-box img.lp-m{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:4}
 .lp-ring{position:absolute;left:-13%;top:-13%;width:126%;height:126%;max-width:none;z-index:1;pointer-events:none}
 .lp-box{position:relative;width:120px;height:120px;border-radius:10px;overflow:hidden}
 .lp-box img{display:block}
