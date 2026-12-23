@@ -29,8 +29,8 @@ const ROOT = path.resolve(__dirname, '..');
 const { EPISODES, BLOG_POSTS, HOSTS, GUESTS, PLATFORMS, STATS, episodeOn } = require(path.join(ROOT, 'js', 'data.js'));
 
 const SITE = 'https://thesectordebrief.com';
-const ASSET_V = '2026-12-23c';
-const CHAIR_V = '2026-12-23b';                // cache-bust for the Fourth Chair widget on episode pages                 // cache-bust for /css and shared assets
+const ASSET_V = '2026-12-23d';
+const CHAIR_V = '2026-12-23d';                // cache-bust for the Fourth Chair widget on episode pages                 // cache-bust for /css and shared assets
 const TODAY = '2026-12-23';
 // the hand-built pages: the day their text last changed
 const HAND_BUILT = { '/100000-viewers-and-listeners/': '2026-09-13', '/practicing-tomorrows-humanity/': '2026-12-22', '/practicing-tomorrows-humanity/announcement/': '2026-12-22', '/painting/': '2026-12-22' };
@@ -504,6 +504,8 @@ const DOC_CSS = `
   .doc-links a{padding:8px 6px;white-space:nowrap}
 }
 @media(max-width:360px){.doc-nav-in{padding-left:16px;padding-right:16px}.doc-brand{font-size:15px;gap:7px}.doc-cta{padding:7px 10px}.doc-links a{padding:8px 4px;font-size:13px}}
+/* a tablet held upright: the same two rows, instead of a broken line and one word alone */
+@media(min-width:641px) and (max-width:809px){.doc-nav-in{flex-wrap:wrap;gap:6px 12px;padding:10px 24px 8px}.doc-cta{margin-left:auto}.doc-links{order:3;flex:1 0 100%;flex-wrap:nowrap;justify-content:space-between;margin:0 -6px;gap:0}.doc-links a{padding:8px 6px;white-space:nowrap}:target{scroll-margin-top:116px!important}}
 /* layout */
 .doc-wrap{max-width:760px;margin:0 auto;padding:0 24px}
 .doc-wide{max-width:1080px;margin:0 auto;padding:0 24px}
@@ -860,7 +862,7 @@ function buildBlogPage(post) {
   const relatedHtml = related.map(p => {
     const rc = blogCoverSVG(p);
     const rl = p.kind === 'reflection' ? 'Reflections' : (p.pinned || p.epId === null) ? 'Editorial' : `Episode ${p.epN}`;
-    return `<a class="doc-card" href="/blog/${p.slug}/"><div class="doc-card-thumb">${rc}</div><div class="doc-card-body"><div class="doc-card-k">${rl}</div><div class="doc-card-t">${esc(p.title)}</div><div class="doc-card-d">${esc(clip(p.excerpt, 100))}</div></div></a>`;
+    return `<a class="doc-card" href="/blog/${p.slug}/"><div class="doc-card-thumb">${rc}</div><div class="doc-card-body"><div class="doc-card-k">${rl}</div><h3 class="doc-card-t">${esc(p.title)}</h3><div class="doc-card-d">${esc(clip(p.excerpt, 100))}</div></div></a>`;
   }).join('');
 
   const reflections = (post.reflections || []).length
@@ -905,7 +907,7 @@ function buildEpisodesHub() {
       <div class="doc-card-thumb"><img src="${ytThumb(ep.id)}" alt="${esc(ep.title)}" loading="lazy" width="480" height="360"/></div>
       <div class="doc-card-body">
         <div class="doc-card-k">Episode ${ep.n}${ep.guest ? ' &middot; ' + esc(ep.guest) : ''}</div>
-        <div class="doc-card-t">${esc(ep.title)}</div>
+        <h2 class="doc-card-t">${esc(ep.title)}</h2>
         <div class="doc-card-d">${esc(clip(ep.description, 130))}</div>
         <div class="doc-card-m">${fmtDate(ep.date)} &middot; ${esc(ep.duration)}${essay ? ' &middot; essay available' : ''}</div>
       </div></a>`;
@@ -938,7 +940,7 @@ function buildBlogHub() {
       <div class="doc-card-thumb">${blogCoverSVG(p)}</div>
       <div class="doc-card-body">
         <div class="doc-card-k">${rl}</div>
-        <div class="doc-card-t">${esc(p.title)}</div>
+        <h2 class="doc-card-t">${esc(p.title)}</h2>
         <div class="doc-card-d">${esc(clip(p.excerpt, 130))}</div>
         <div class="doc-card-m">${esc(p.readTime)} read</div>
       </div></a>`;

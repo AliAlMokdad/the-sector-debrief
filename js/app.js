@@ -86,45 +86,64 @@ function askAudienceFrame() {
 }
 // ─── EVERY STEP KEEPS ITS PLACE ───
 // Back and Forward return to where the visitor was on that page. Browsers try to do this themselves, but here the
-// page they left is hidden, so they measure against the wrong one. Each step has a number; its place is kept here.
-const places = (() => { try { return JSON.parse(sessionStorage.getItem('sd-places')) || {}; } catch (_) { return {}; } })();
+// page they left is hidden, so they measure against the wrong one. Each step has a name; its place is kept here.
+const PLACES = 'sd-places';
+const storedPlaces = () => { try { return JSON.parse(sessionStorage.getItem(PLACES)) || {}; } catch (_) { return {}; } };
+let places = storedPlaces(), moved = {};   // moved: what this copy of the page has not written down yet
 let stepNow = history.state?.k || 0;
+let late = null;                           // a place on the audience page, which grows after it has opened
 function step(method, st, url) {
-  if (method === 'pushState' || !history.state?.k) places.last = (places.last || 0) + 1;
-  st.k = method === 'pushState' || !history.state?.k ? places.last : history.state.k;
-  if (method === 'pushState') Object.keys(places).forEach(k => { if (+k >= st.k) delete places[k]; });
+  st.k = (method !== 'pushState' && history.state?.k) || 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   history[method](st, '', url);
   stepNow = st.k;
 }
 let placeT = 0;
 addEventListener('scroll', () => {
   // Safari moves the page before it tells us which step it went to: that movement belongs to neither
-  if (!stepNow || history.state?.k !== stepNow || document.body.classList.contains('scroll-lock')) return;
-  places[stepNow] = Math.round(window.scrollY);
+  if (!stepNow || history.state?.k !== stepNow || late?.at === stepNow || document.body.classList.contains('scroll-lock')) return;
+  places[stepNow] = moved[stepNow] = Math.round(window.scrollY);
   clearTimeout(placeT);
   placeT = setTimeout(savePlaces, 200);
 }, { passive: true });
-function savePlaces() { try { sessionStorage.setItem('sd-places', JSON.stringify(places)); } catch (_) {} }
+function savePlaces() {
+  const all = { ...storedPlaces(), ...moved }, old = Object.keys(all).slice(0, -80);
+  old.forEach(k => delete all[k]);
+  moved = {};
+  try { sessionStorage.setItem(PLACES, JSON.stringify(all)); } catch (_) {}
+}
 addEventListener('pagehide', savePlaces);
-function backToPlace() {
+// the browser kept this copy of the page in memory while the visitor was elsewhere on the site
+addEventListener('pageshow', e => { if (e.persisted) { places = { ...places, ...storedPlaces() }; stepNow = history.state?.k || 0; } });
+['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, () => { late = null; }, { passive: true }));
+const isHostHash = () => HOSTS.some(h => '#' + h.slug === location.hash);
+function backToPlace(inside) {   // inside: a step within this page, where the browser's own answer cannot be trusted
   stepNow = history.state?.k || 0;
-  const y = places[stepNow], at = stepNow, page = state.page;
-  if (y === undefined || history.state.win) return;
+  if (!stepNow || history.state.win) return;
+  const at = stepNow, page = state.page;
+  const y = late?.at === at ? late.y : places[at] ?? (inside && !isHostHash() ? 0 : undefined);
+  if (y === undefined) return;
+  if (page === 'audience' && y && late?.at !== at) late = { at, y };
   const go = () => { if (stepNow === at && state.page === page && !document.body.classList.contains('scroll-lock')) window.scrollTo({ top: y, behavior: 'instant' }); };
   go(); requestAnimationFrame(go); setTimeout(go, 60);
+}
+const byKeyboard = el => { try { return el.matches(':focus-visible'); } catch (_) { return false; } };
+
+// ─── THE AUDIENCE DASHBOARD'S FRAME ───
+// Always a new frame with its address already in place: a frame that is sent somewhere later becomes a step in the
+// history, and Safari can then show the dashboard on its own when the visitor goes back.
+function openAudienceFrame(f, phone) {
+  const c = f.cloneNode(false);
+  c.removeAttribute('style');
+  c.setAttribute('src', phone ? f.dataset.src.replace('#all', '?standalone=1#all') : f.dataset.src);
+  c.addEventListener('load', () => { setTimeout(askAudienceFrame, 120); setTimeout(askAudienceFrame, 900); }, { once: true });
+  f.replaceWith(c);
 }
 function _doNavigate(page, opts) {
   opts = opts || {};
   const PHONE_FRAME = matchMedia('(max-width: 640px)').matches;
   if (page === 'audience') {
     const f = document.getElementById('audience-frame');
-    if (f && !f.getAttribute('src')) {
-      // a new frame with its address already in place: a frame that is sent somewhere later becomes a step in the history
-      const c = f.cloneNode(false);
-      c.setAttribute('src', PHONE_FRAME ? f.dataset.src.replace('#all', '?standalone=1#all') : f.dataset.src);
-      c.addEventListener('load', () => { setTimeout(askAudienceFrame, 120); setTimeout(askAudienceFrame, 900); }, { once: true });
-      f.replaceWith(c);
-    }
+    if (f && !f.getAttribute('src')) openAudienceFrame(f, PHONE_FRAME);
     else setTimeout(askAudienceFrame, 80);
   } else {
     audienceTarget = null;
@@ -827,7 +846,8 @@ let reopening = false;       // the history step is there already: do not add an
 let placeUnder = 0;          // where the page stood when the window over it closed
 // Safari answers a step back to #ali-al-mokdad by scrolling to that card: put the page back where it was
 function holdPlace() {
-  const keep = () => { if (!$$('.modal-backdrop.active').length) window.scrollTo({ top: placeUnder, behavior: 'instant' }); };
+  const at = history.state?.k, page = state.page, y = placeUnder;
+  const keep = () => { if (history.state?.k === at && state.page === page && !$$('.modal-backdrop.active').length) window.scrollTo({ top: y, behavior: 'instant' }); };
   requestAnimationFrame(keep);
   setTimeout(keep, 50);
 }
@@ -1324,6 +1344,7 @@ function bindContactForm() {
       sending = false;
       btn.textContent = original;
       btn.disabled = false;
+      if (document.activeElement === document.body) btn.focus({ preventScroll: true });
     }
   });
 }
@@ -1361,7 +1382,7 @@ function bindMobileNav() {
   if (!toggle || !links || toggle.dataset.bound) return;
   toggle.dataset.bound = '1';
   // turned sideways or made wider with the menu open: the menu is gone, so the page must scroll again
-  const wide = matchMedia('(min-width: 841px)');
+  const wide = matchMedia('(min-width: 920px)');
   const onWide = () => { if (wide.matches) closeMobileNav(); };
   wide.addEventListener ? wide.addEventListener('change', onWide) : wide.addListener(onWide);
   toggle.addEventListener('click', e => {
@@ -1561,7 +1582,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const initial = (location.hash || '#home').slice(1);
   const hostSlugs = HOSTS.map(h => h.slug);
-  if (hostSlugs.includes(initial)) {
+  const how = performance.getEntriesByType('navigation')[0]?.type;
+  const returning = (how === 'back_forward' || how === 'reload') && places[history.state?.k] !== undefined;
+  if (hostSlugs.includes(initial) && returning) {
+    _doNavigate('about', { fromHashChange: true, preserveScroll: true });   // back to where the visitor was, not to the card again
+  } else if (hostSlugs.includes(initial)) {
     // Cold-load on a host anchor URL. openHostAnchor handles both the page
     // switch (with fromHashChange:true so the URL stays as #ali-al-mokdad)
     // and the scroll-to + highlight. Do NOT also call navigate('about'),
@@ -1576,14 +1601,17 @@ document.addEventListener('DOMContentLoaded', () => {
   // a cold load leaves history.state empty, so the first click would replace this entry and Back would leave the site
   if (!history.state || !history.state.page) step('replaceState', { page: state.page }, location.href);
   // came back from another page of the site, or refreshed: the place on this one too
-  const how = performance.getEntriesByType('navigation')[0]?.type;
   if (how === 'back_forward' || how === 'reload') { backToPlace(); addEventListener('load', () => backToPlace(), { once: true }); }
 
   $$('[data-nav]').forEach(el => {
     el.addEventListener('click', e => {
+      if (wantsOwnTab(e)) return;
       e.preventDefault();
+      const byKeys = byKeyboard(el);
       audienceTarget = el.dataset.audience || null; clearTimeout(audienceSettle); audienceSettle = 0;
       navigate(el.dataset.nav);
+      // the keyboard and the screen reader go to the new page too, not only the eye
+      if (byKeys) document.getElementById('main-' + state.page)?.focus({ preventScroll: true });
     });
   });
 
@@ -1617,8 +1645,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (under !== state.page) state.lastTrigger = null;
     for (let i = 0; i < 5 && $$('.modal-backdrop.active').length; i++) closeModal(true);
     if (w) {
+      const known = !!history.state?.win;
       markDirect(w);
-      if (under !== state.page) _doNavigate(under, { preserveScroll: true, fromHashChange: true });
+      if (under !== state.page) _doNavigate(under, { preserveScroll: known, fromHashChange: true });
       openWindow(w);
       lastHashHandled = location.hash;
       return;
@@ -1628,7 +1657,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (hostSlugs.includes(raw)) {
       // Pass opts through so popstate-driven host-anchor navigations preserve
       // the browser's restored scroll position (no jolt-to-top before scroll).
-      openHostAnchor(raw, opts);
+      if (places[history.state?.k] !== undefined) { if (state.page !== 'about') _doNavigate('about', { fromHashChange: true, preserveScroll: true }); }
+      else openHostAnchor(raw, opts);
+      if (!history.state?.page) step('replaceState', { page: 'about' }, location.href);
       lastHashHandled = location.hash;
       return;
     }
@@ -1651,7 +1682,7 @@ document.addEventListener('DOMContentLoaded', () => {
     lastHashHandled = location.hash;
   }
   // a step we made ourselves keeps its place on the page; a link inside the text (#audience) opens the page at its top
-  addEventListener('popstate', () => { handleHashRoute({ preserveScroll: !!history.state, fromHashChange: true }); searchFromAddress(); backToPlace(); });
+  addEventListener('popstate', () => { handleHashRoute({ preserveScroll: !!history.state, fromHashChange: true }); lastHashHandled = location.hash; searchFromAddress(); backToPlace(true); });
 
   addEventListener('hashchange', () => {
     if (lastHashHandled === location.hash) return; // already handled by popstate
@@ -1668,6 +1699,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!f || e.source !== f.contentWindow) return;
     if (e.data.type === 'sd-audience-height' && Number.isFinite(e.data.height) && e.data.height > 0 && !matchMedia('(max-width: 640px)').matches) {
       f.style.height = Math.ceil(e.data.height) + 'px';
+      if (late?.at === stepNow) { scrollTo({ top: late.y, behavior: 'instant' }); setTimeout(() => { late = null; }, 1500); }
       askAudienceFrame();
     } else if (e.data.type === 'sd-audience-pos' && Number.isFinite(e.data.top) && audienceTarget && e.data.what === audienceTarget && state.page === 'audience') {
       const y = f.getBoundingClientRect().top + scrollY + e.data.top - 96;
@@ -1685,7 +1717,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const navH = () => { const n = document.querySelector('.nav'); if (n && !n.classList.contains('scrolled')) document.documentElement.style.setProperty('--nav-h', Math.round(n.getBoundingClientRect().height) + 'px'); };
   navH(); addEventListener('load', navH); if (document.fonts && document.fonts.ready) document.fonts.ready.then(navH);
   const navEl = document.querySelector('.nav'); if (navEl && window.ResizeObserver) new ResizeObserver(navH).observe(navEl);
-  addEventListener('resize', () => { clearTimeout(audienceRt); audienceRt = setTimeout(() => { navH(); const now = matchMedia('(max-width: 640px)').matches; if (now === audienceMode) return; audienceMode = now; const f = document.getElementById('audience-frame'); if (f && f.getAttribute('src')) { f.style.height = ''; const url = now ? f.dataset.src.replace('#all', '?standalone=1#all') : f.dataset.src; const c = f.cloneNode(false); c.removeAttribute('style'); c.setAttribute('src', url); f.replaceWith(c); } }, 150); });
+  addEventListener('resize', () => { clearTimeout(audienceRt); audienceRt = setTimeout(() => { navH(); const now = matchMedia('(max-width: 640px)').matches; if (now === audienceMode) return; audienceMode = now; const f = document.getElementById('audience-frame'); if (f && f.getAttribute('src')) openAudienceFrame(f, now); }, 150); });
 
   bindContactForm();
   bindSearch();

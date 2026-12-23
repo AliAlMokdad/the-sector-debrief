@@ -42,6 +42,7 @@
   var active = null;      // the AbortController of the reply on its way, if any
   var focusTimer = null;
   var els = {};
+  var returned = "";      // a question that lost its answer to a refresh, put back in the box
   var lastRaw = null;     // the conversation as this tab last read or wrote it
 
   // ---------- storage ----------
@@ -347,6 +348,7 @@
     els.fab.style.display = "none";
     els.panel.setAttribute("aria-hidden", "false");
     if (!els.log.childNodes.length) renderHistory();
+    autoGrow();   // the hint in the box needs two lines
     clearTimeout(focusTimer);
     focusTimer = setTimeout(function () {
       if (els.panel.classList.contains("fc-open")) els.input.focus();
@@ -368,6 +370,8 @@
   }
   function reread() {
     reset();
+    if (returned && els.input && els.input.value === returned) els.input.value = "";   // it was answered in the other tab after all
+    returned = "";
     history = [];
     focus = null;
     load();
@@ -394,7 +398,8 @@
   }
   function autoGrow() {
     els.input.style.height = "auto";
-    els.input.style.height = Math.min(els.input.scrollHeight, 120) + "px";
+    var edge = els.input.offsetHeight - els.input.clientHeight;   // the border is not part of what scrollHeight counts
+    els.input.style.height = Math.min(els.input.scrollHeight + edge, 120) + "px";
   }
 
   // ---------- build ----------
@@ -459,6 +464,8 @@
     window.addEventListener("pageshow", function (e) { if (e.persisted) reread(); });
 
     load();
+    var last = history[history.length - 1];
+    if (last && last.role === "user") { history.pop(); returned = last.content; els.input.value = returned; }
   }
 
   // Laptop only, by decision. On a phone nothing is built, stored or called (see the note in the

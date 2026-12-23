@@ -3085,8 +3085,8 @@ body:has(.page[data-page="home"].active) {
   body:has(.page[data-page="audience"].active) { overflow: hidden; }
 }
 
-/* tablets: six menu items fit on one row */
-@media (min-width: 841px) and (max-width: 1024px) {
+/* tablets and narrow windows: the menu, the name and the button fit on one row */
+@media (min-width: 920px) and (max-width: 1149px) {
   .nav-inner { padding: 14px 20px; gap: 12px; }
   .nav-logo, .nav-cta { flex-shrink: 0; white-space: nowrap; }
   .nav-links { gap: 14px; }
@@ -3095,8 +3095,8 @@ body:has(.page[data-page="home"].active) {
 }
 
 
-/* between 641px and 840px the six menu items do not fit on one row, so the drawer serves here too */
-@media (min-width: 641px) and (max-width: 840px) {
+/* between 641px and 919px the menu items do not fit on one row, so the drawer serves here too */
+@media (min-width: 641px) and (max-width: 919px) {
   .nav-links { display: none; }
   .nav-toggle { display: flex; }
   .nav-links.mobile-open { display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; right: 0; background: rgba(239,232,214,0.98); border-top: 1px solid rgba(26,22,20,0.1); box-shadow: 0 10px 30px rgba(0,0,0,0.12); padding: 8px 0 20px; gap: 0; list-style: none; animation: mobileNavIn 0.2s ease; }
@@ -3220,6 +3220,8 @@ body:not(:has(.page.active)):has(.page) .footer { display: none; }
 .quotes-track:has(:focus-visible) { animation: none; }
 
 @media print {
+  .doc-nav { position: static !important; }
+  .hero-cover-rotor { display: none; }
   .ep-card, .blog-card, .quote-card, .host, .film-feature, .ep-featured { break-inside: avoid; }
   .nav, .skip-link, .mini-player, #fc-root, .modal-close { display: none !important; }
   body.scroll-lock { position: static !important; overflow: visible !important; }
@@ -3227,3 +3229,9 @@ body:not(:has(.page.active)):has(.page) .footer { display: none; }
   .modal-backdrop.active { position: static; display: block; padding: 0; background: none; }
   .modal-backdrop.active .modal { max-height: none; max-width: none; overflow: visible; border: 0; transform: none; }
 }
+
+/* a page reached with the keyboard takes the focus, without a frame around the whole page */
+.page:focus { outline: none; }
+/* larger letters only (Firefox): the hidden button stays hidden and nothing leaves the top bar */
+.skip-link:not(:focus) { top: -10em; }
+@media (min-width: 1150px) { .nav-inner { flex-wrap: wrap; } }

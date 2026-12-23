@@ -419,6 +419,9 @@ html:not(.js) .field .b2{left:28%}
   .hero .wrap{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s2);padding-top:var(--s1);padding-bottom:var(--s1)}
   .hero .window-wrap{order:0;width:min(40vw,calc(100vh - 170px));width:min(40vw,calc(100svh - 170px));align-self:start;aspect-ratio:1;margin:0}
   .hero h1{font-size:var(--step-3)}
+  .ann{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s2);padding-top:var(--s1)}
+  .ann .window-wrap{order:0;width:min(40vw,calc(100vh - 170px));width:min(40vw,calc(100svh - 170px));margin:0 5% 0 0}
+  .ann h1{font-size:var(--step-3)}
 }
 @media (min-width:901px){
   body::before{content:"";position:fixed;inset:-4vh 0 -10vh;z-index:-1;pointer-events:none;background:url(/assets/series/brush.webp?v=1) center/cover no-repeat;opacity:.2}
@@ -438,7 +441,9 @@ html:not(.js) .field .b2{left:28%}
    and the waiting statement takes no part until you scroll (its text stays readable for screen readers and search engines) */
 .js:not(.ran) .hero h1{line-height:1.029}
 .dive-on .stage:not(.live) .feature,.dive-on .stage:not(.live) .feature *{visibility:hidden}
-.dive-on .stage:not(.live) .feature .vh,.dive-on .stage:not(.live) .feature .go{visibility:visible}
+.dive-on .stage:not(.live) .feature .vh,.dive-on .stage:not(.live) .feature .go,.dive-on .stage:not(.live) .feature h2{visibility:visible}
+.dive-on .stage:not(.live) .feature h2>[aria-hidden]{visibility:hidden}
+.dive-on .stage:not(.live) .feature .go{transition:none}
 
 /* Chrome cut a straight line through the shape beside the round window at some sizes */
 .dive-on .window{opacity:.999}
@@ -446,3 +451,8 @@ html:not(.js) .field .b2{left:28%}
 .dive-on .ended .note h2{pointer-events:auto}
 /* a film that cannot load says so on the film, not below the screen */
 @media(min-width:901px){.cinema .film{position:relative}.cinema .film-lost{position:absolute;left:0;right:0;bottom:24px}}
+
+/* on paper: the menu once or not at all, and buttons whose words can be read */
+@media print{.nav{display:none}.go::after,.crumb::after,.shape{display:none}}
+/* Windows high contrast: the play button keeps its own colours on the black film */
+@media (forced-colors:active){.play{forced-color-adjust:none}}

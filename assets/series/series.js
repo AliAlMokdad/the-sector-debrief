@@ -362,6 +362,11 @@
       if (note) note.textContent = '';
       film.setAttribute('controls', '');
       film.focus();
+      // the second half of a double click must not land on the film and pause it
+      var veil = document.createElement('i');
+      veil.style.cssText = 'position:absolute;inset:0;z-index:9';
+      player.appendChild(veil);
+      setTimeout(function () { veil.remove(); }, 600);
       if (film.networkState === 3) { try { film.load(); } catch (err) {} }
       var q = film.play();
       if (q && q.catch) q.catch(function (err) {
@@ -736,7 +741,7 @@
     } catch (err) { disable(); }
   }
 
-  var printing = false;
+  var printing = false, printY = 0;
   function wanted() {
     return !printing && !!(stage && hero && lede && wrap && win && vid && h2 && note) && !reduce.matches && !forced.matches && heights().s >= 520 &&
       window.CSS && CSS.supports && CSS.supports('clip-path', 'inset(1px round 1px)') && CSS.supports('mix-blend-mode', 'screen');
@@ -813,10 +818,12 @@
     zones.forEach(function (z) { zo.observe(z); });
   }
 
-  var started = false, fitting = false;
+  var started = false, fitting = false, lastW2 = window.innerWidth;
   function refit(force) {
     fitting = false;
     if (!started) return;
+    var turned = filmOn && window.innerWidth !== lastW2;
+    lastW2 = window.innerWidth;
     if (force === true || window.innerWidth !== rowsW) rows = null;
     if (on) {
       var hq = heights();
@@ -830,6 +837,7 @@
       if (force === true || misfit !== window.innerWidth + 'x' + hw.s + 'x' + hw.l) enable();
     }
     sync(); ask();
+    if (turned) player.scrollIntoView({ block: 'center', behavior: 'instant' });   // the phone was turned during the film: keep the film
   }
   window.addEventListener('resize', function () { if (!fitting) { fitting = true; requestAnimationFrame(refit); } });
   window.addEventListener('pageshow', function (e) {
@@ -853,8 +861,8 @@
     refit(true);
   }
   // on paper nothing can be scrolled: print the page laid out in full
-  window.addEventListener('beforeprint', function () { printing = true; disable(); html.classList.remove('line-on'); });
-  window.addEventListener('afterprint', function () { printing = false; if (lineOn) html.classList.add('line-on'); refit(true); });
+  window.addEventListener('beforeprint', function () { printing = true; printY = window.scrollY; disable(); html.classList.remove('line-on'); });
+  window.addEventListener('afterprint', function () { printing = false; if (lineOn) html.classList.add('line-on'); refit(true); window.scrollTo({ top: printY, behavior: 'instant' }); });
   if (reduce.addEventListener) reduce.addEventListener('change', motion);
   if (forced.addEventListener) forced.addEventListener('change', function () { refit(true); });
   if (go) go.addEventListener('focus', function () {
