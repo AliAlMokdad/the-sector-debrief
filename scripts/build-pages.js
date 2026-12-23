@@ -30,6 +30,7 @@ const { EPISODES, BLOG_POSTS, HOSTS, GUESTS, PLATFORMS, STATS, episodeOn } = req
 
 const SITE = 'https://thesectordebrief.com';
 const ASSET_V = '2026-12-23h';
+const PAINT_V = '1'; // the painted strokes on /blog/ and /about/ (css/paint.css, js/paint.js, assets/paint)
 const LIVE_V = '2'; // living portraits on /about/ (js, css, clips)
 const CHAIR_V = '2026-12-23e';                // cache-bust for the Fourth Chair widget on episode pages                 // cache-bust for /css and shared assets
 const TODAY = '2026-12-23';
@@ -407,7 +408,7 @@ function footerHtml() {
 }
 
 // ─── page shell ────────────────────────────────────────────────
-function shell({ title, desc, canonical, ogType, ogImage, jsonld, body, active, chair }) {
+function shell({ title, desc, canonical, ogType, ogImage, jsonld, body, active, chair, paint }) {
   const blocks = (jsonld || []).map(o =>
     `<script type="application/ld+json">${ldJson(o)}</script>`).join('\n  ');
   return `<!DOCTYPE html>
@@ -445,13 +446,14 @@ function shell({ title, desc, canonical, ogType, ogImage, jsonld, body, active, 
   <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/></noscript>
   <link rel="stylesheet" href="/css/style.css?v=${ASSET_V}"/>${chair ? `
   <link rel="stylesheet" href="/css/fourthchair.css?v=${CHAIR_V}"/>` : ''}
-  <style>${DOC_CSS}</style>
+  <style>${DOC_CSS}</style>${paint ? `
+  <link rel="stylesheet" href="/css/paint.css?v=${PAINT_V}"/>\n  <script src="/js/paint.js?v=${PAINT_V}" defer></script>` : ''}
   ${blocks}
 </head>
 <body class="doc-body">
 <a class="doc-skip" href="#doc-main">Skip to content</a>
 ${navHtml(active)}
-<main id="doc-main">
+<main id="doc-main"${paint ? ` class="painted-doc for-${active}"` : ''}>
 ${body}
 </main>
 ${footerHtml()}${chair ? `
@@ -931,6 +933,9 @@ function buildEpisodesHub() {
 }
 
 // ─── blog hub ──────────────────────────────────────────────────
+// strokes behind a grid of cards, placed by share of its height
+const painted = (strokes, html) => `<div class="painted"><div class="paint" aria-hidden="true">${strokes.map(([c, at]) => `<i class="run ${c}" style="--at:${at}"></i>`).join('')}</div>${html}</div>`;
+
 function buildBlogHub() {
   const url = SITE + '/blog/';
   const crumbs = [{ name: 'Home', path: '/', url: SITE + '/' }, { name: 'Blog', path: '/blog/', url }];
@@ -956,11 +961,12 @@ function buildBlogHub() {
   const body = `${crumbHtml(crumbs)}
 <div class="doc-hub-head"><div class="doc-eyebrow">The blog</div><h1>Essays from the conversations</h1>
 <p>Long-form notes from each episode, plus the occasional editorial from the hosts or an AI interpretation of the episode transcript.</p></div>
-<div class="doc-grid">${cards}</div>`;
+<div class="paint" aria-hidden="true"><i class="mark quote"></i></div>
+${painted([['gold', 11], ['plum', 31], ['red', 53], ['gold', 75]], `<div class="doc-grid">${cards}</div>`)}`;
   return shell({
     title: 'Blog | The Sector Debrief',
     desc: 'Long-form essays on humanitarian leadership, reform, localization, and the future of aid, drawn from every episode of The Sector Debrief.',
-    canonical: url, ogType: 'website', active: 'blog', jsonld: [blogLD, crumbLD(crumbs)], body,
+    canonical: url, ogType: 'website', active: 'blog', jsonld: [blogLD, crumbLD(crumbs)], body, paint: true,
   });
 }
 
@@ -1021,7 +1027,7 @@ function buildAboutPage() {
   const body = `${crumbHtml(crumbs)}
 <div class="doc-hub-head"><div class="doc-eyebrow">About</div><h1>Three people who ran out of patience with the official version</h1>
 <p>The Sector Debrief is a conversation between three people who have spent a long time inside humanitarian and development work. No polished lines. No scripted answers. The conversations that happen when the microphones are off.</p></div>
-<div class="doc-hosts">${hosts}</div>
+${painted([['blue', 19], ['red', 56]], `<div class="doc-hosts">${hosts}</div>`)}
 <div class="painting-wrap">
 <a class="painting-band" href="/painting/">
   <span class="painting-pic"><picture><source media="(max-width: 760px)" srcset="/assets/painting-wall-phone.webp" width="1000" height="850"/><img src="/assets/painting-wall.webp" width="1800" height="835" loading="lazy" decoding="async" alt="The painting, thick strokes of red, blue, yellow and brown, in a carved wooden frame on a dark red museum wall"/></picture>
@@ -1031,13 +1037,13 @@ function buildAboutPage() {
 </div>
 ${guests ? `<div class="doc-guests-band">
 <div class="doc-guests-head"><h2>Guests</h2><p><em>Leaders who joined a conversation</em></p></div>
-<div class="doc-hosts doc-guests">${guests}</div></div>` : ''}
+${painted([['gold', 16], ['blue', 36], ['red', 54], ['green', 76]], `<div class="doc-hosts doc-guests">${guests}</div>`)}</div>` : ''}
 <link rel="stylesheet" href="/css/living-portraits.css?v=${LIVE_V}"/>
 <script src="/js/living-portraits.js?v=${LIVE_V}" defer></script>`;
   return shell({
     title: 'About the hosts | The Sector Debrief',
     desc: 'Meet the hosts of The Sector Debrief: Ali Al Mokdad, Kim Kucinskas, and Thomas Jepson-Lay. Honest conversations on humanitarian and development leadership.',
-    canonical: url, ogType: 'website', active: 'about', jsonld: [aboutLD, ...persons, crumbLD(crumbs)], body,
+    canonical: url, ogType: 'website', active: 'about', jsonld: [aboutLD, ...persons, crumbLD(crumbs)], body, paint: true,
   });
 }
 

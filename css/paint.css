@@ -1,0 +1,69 @@
+/* The paint on the blog and on About. The blog opens with a painted microphone the hosts appear in; long strokes then run behind the cards, from one edge of the page to the other. Behind everything, never over a word. */
+.page[data-page="blog"], .page[data-page="about"] { isolation: isolate; }
+.page[data-page="blog"] { background: radial-gradient(900px 640px at 92% 200px, rgba(213, 139, 111, .30), transparent 70%), radial-gradient(900px 900px at 0 900px, rgba(154, 123, 166, .22), transparent 70%), radial-gradient(1000px 1100px at 100% 2000px, rgba(232, 184, 44, .20), transparent 70%), linear-gradient(180deg, #F3EAD8, #F4E1CF 60%, #EFDDD0); }
+.page[data-page="about"] { background: radial-gradient(900px 640px at 92% 260px, rgba(149, 182, 216, .34), transparent 70%), radial-gradient(900px 900px at 0 1000px, rgba(232, 184, 44, .20), transparent 70%), radial-gradient(1000px 1200px at 100% 2300px, rgba(213, 139, 111, .22), transparent 70%), linear-gradient(180deg, #F2EBDA, #EDE6D8 50%, #E6E6DC); }
+.paint { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.paint i { position: absolute; display: block; background: no-repeat 0 0 / 100% 100%; }
+.paint .mark { right: max(36px, calc(50% - 604px)); background-size: contain; background-position: 100% 0; }
+.paint .run { left: 0; right: 0; height: clamp(300px, 30.6vw, 640px); }
+.paint > .first { top: 470px; }
+/* behind a grid of cards the strokes are placed by share of its height, so they stay behind cards however many there are */
+.painted { position: relative; }
+.painted > .paint { inset: 0 calc(50% - 50vw); overflow: visible; }
+.painted .run { top: calc(var(--at) * 1%); transform: translateY(-34%); }
+@media (min-width: 761px) { .painted .more { display: none; } }
+.paint .plum { background-image: url(../assets/paint/run-plum.webp); }
+.paint .gold { background-image: url(../assets/paint/run-gold.webp); }
+.paint .blue { background-image: url(../assets/paint/run-blue.webp); }
+.paint .green { background-image: url(../assets/paint/run-green.webp); }
+.paint .red { background-image: url(../assets/paint/run-red.webp); }
+
+/* paint.js lays each stroke when its place comes into view, on a canvas of its own; until then the place is empty. Without the script the strokes are simply there. */
+.paint.wet i { background-size: 0 0; }
+@media (max-width: 760px) {
+    .paint .run { left: -30%; right: -30%; height: 210px; }
+  .paint > .first { top: 500px; }
+}
+@media (max-width: 360px) { .page[data-page="blog"] .pause-hero-eyebrow h3 { letter-spacing: .8px !important; } }
+@media print { .paint, .mic { display: none; } }
+
+/* the page keeps its colour down to the footer; About ends with its three brushes crossing */
+body:has(.page[data-page="blog"].active) .footer, body:has(.page[data-page="about"].active) .footer { margin-top: 0; }
+.page[data-page="blog"] { padding-bottom: 60px; }
+.page[data-page="about"] { padding-bottom: calc(clamp(190px, 21.5vw, 460px) + 10px); }
+.paint .braid { left: 0; right: 0; bottom: 44px; height: clamp(190px, 21.5vw, 460px); background-image: url(../assets/paint/braid.webp); }
+@media (max-width: 760px) { .paint .braid { left: -10%; right: -40%; bottom: 24px; } }
+
+/* the separate addresses /blog/ and /about/ */
+.painted-doc { position: relative; isolation: isolate; overflow: clip; }
+.painted-doc.for-blog { background: radial-gradient(900px 640px at 92% 120px, rgba(213, 139, 111, .30), transparent 70%), radial-gradient(900px 900px at 0 800px, rgba(154, 123, 166, .22), transparent 70%), linear-gradient(180deg, #F3EAD8, #F4E1CF 60%, #EFDDD0); }
+.painted-doc.for-about { background: radial-gradient(900px 640px at 92% 160px, rgba(149, 182, 216, .34), transparent 70%), radial-gradient(900px 900px at 0 900px, rgba(232, 184, 44, .20), transparent 70%), linear-gradient(180deg, #F2EBDA, #EDE6D8 50%, #E6E6DC); }
+.painted-doc .quote { background-image: url(../assets/paint/quote.webp); top: 70px; right: max(24px, calc(50% - 516px)); width: 268px; height: 200px; }
+@media (max-width: 1080px) { .painted-doc .quote { display: none; } }
+.painted-doc + .doc-foot { margin-top: 0; }
+
+/* the microphone on the blog. The hosts come out of the wet paint inside it, one after another. It stands behind the Pause and reflect card. */
+.blog-top { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 40px; align-items: center; }
+.blog-say .about-intro.intro-solo { margin-bottom: 0 !important; }
+.mic { position: relative; align-self: end; width: 372px; aspect-ratio: 380 / 560; margin: -42px 0 -170px; }
+.mic > * { position: absolute; display: block; }
+.mic { container-type: inline-size; }
+.mic .glass { left: 22.1%; top: 4.5%; width: 55.8%; height: 44%; overflow: hidden; border-radius: 27.9cqw 27.9cqw 0 0; background: #33203B; transform: translateZ(0); }
+.mic .ribs { left: 28.68%; top: 53.93%; width: 42.63%; height: 11.79%; background: url(../assets/paint/bars.webp) no-repeat 0 0 / 100% 100%; }
+.mic .glass img, .mic .glass video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mic .body, .mic .arcs { inset: 0; width: 100%; height: 100%; max-width: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .mic .arcs { opacity: .35; }
+  .mic.on .arcs { animation: call 2.6s ease-in-out infinite; }
+  .mic.on .arcs.two { animation-delay: .34s; }
+  .js-paint .mic .body { clip-path: inset(100% 0 0 0); }
+  .js-paint .mic .glass, .js-paint .mic .ribs { opacity: 0; }
+  .js-paint .mic.up .body { clip-path: inset(0); transition: clip-path 1.5s cubic-bezier(.3, 0, .15, 1); }
+  .js-paint .mic.up .glass, .js-paint .mic.up .ribs { opacity: 1; transition: opacity .7s ease .9s; }
+}
+@keyframes call { 0%, 100% { opacity: .15; scale: .965; } 38% { opacity: 1; scale: 1; } 70% { opacity: .5; scale: 1.02; } }
+.ll-pause { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ll-pause:focus-visible { width: auto; height: auto; margin: 0; padding: 10px 16px; overflow: visible; clip-path: none; z-index: 20; background: #1A1614; color: #FAF6EA; font: 600 14px/1.3 var(--font-body, inherit); }
+@media (max-width: 1080px) { .blog-top { grid-template-columns: minmax(0, 1fr) 290px; } .mic { width: 290px; } }
+/* on a phone the stand comes down beside the words, not through them */
+@media (max-width: 760px) { .blog-top { display: block; } .mic { width: min(284px, 74vw); margin: 10px -16px -118px auto; } .page[data-page="blog"] .pause-hero-eyebrow h3 { letter-spacing: 2px; } }
