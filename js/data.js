@@ -1890,6 +1890,7 @@ const GUESTS = [
   {
     name: 'Sofia Sprechmann Sineiro',
     slug: 'sofia-sprechmann-sineiro',
+    live: '#1E5668', // plays /assets/living/people/<slug>.mp4 over <slug>.jpg on the About pages
     role: 'Former Secretary General, CARE International',
     bio: 'Spent three decades at CARE International, latterly as its Secretary General, and makes the case for locally led development as a practice rather than a term. On the show she argued that idealism is not naivety, and that authenticity and institutional survival are not the opposites the sector often assumes.',
     linkedin: 'https://www.linkedin.com/in/sofia-sprechmann-72794019',
@@ -1899,6 +1900,7 @@ const GUESTS = [
   {
     name: 'Aisha Tambajang',
     slug: 'aisha-tambajang',
+    live: '#A8502C', // plays /assets/living/people/<slug>.mp4 over <slug>.jpg on the About pages
     role: 'Humanitarian and development practitioner',
     bio: 'Works across international development between the Gambia and Denmark, and treats identity and positionality as practical questions rather than abstract ones. On the show she unpacked code switching, ancestral responsibility, and the difference between rushing to fix something and staying curious enough to solve it.',
     linkedin: 'https://www.linkedin.com/in/aisha-tambajang-81129b1b0/',
@@ -1908,6 +1910,7 @@ const GUESTS = [
   {
     name: 'Sabrina Segal',
     slug: 'sabrina-segal',
+    live: '#2F5E8C', // plays /assets/living/people/<slug>.mp4 over <slug>.jpg on the About pages
     role: 'Director, The Risk Collaborative',
     bio: 'Works on integrity, risk and compliance across the third sector, having spent years in humanitarian and development roles before that. On the show she argued that risk is the effect of uncertainty on objectives, which makes it opportunity as much as threat, and pressed for risk sharing instead of pushing risk down to the least resourced partner.',
     linkedin: 'https://uk.linkedin.com/in/smsegal',
@@ -1917,6 +1920,7 @@ const GUESTS = [
   {
     name: 'Vanessa Self',
     slug: 'vanessa-self',
+    live: '#8C2F45', // plays /assets/living/people/<slug>.mp4 over <slug>.jpg on the About pages
     role: 'Project Director, the Impact Alliance',
     bio: 'Leads the Impact Alliance, the collaboration between CARE, Mercy Corps, and Save the Children, after fifteen years at Save the Children in global and technical leadership roles, most recently as Director of Regional and Multi-Country Programmes, with earlier food security and livelihoods work for CARE in the Sahel. On the show she was honest about how much harder collaboration is than the slogans suggest, and described an alliance that is practising its way into the future of INGOs rather than theorising about it.',
     linkedin: 'https://www.linkedin.com/in/vanessa-self-7155aa15a/',
@@ -1926,6 +1930,7 @@ const GUESTS = [
   {
     name: 'Susan le Jeune d\'Allegeershecque',
     slug: 'susan-le-jeune-d-allegeershecque',
+    live: '#A97A14', // plays /assets/living/people/<slug>.mp4 over <slug>.jpg on the About pages
     role: 'Secretary General, St John International',
     bio: 'Secretary General of St John International, the London office at the centre of the St John federation, after more than thirty years in the British diplomatic service, latterly as High Commissioner to Canada. On the show she described an organisation that never had to localise because it was locally led by design, and was candid about holding a loose federation together by cooperation rather than coercion, and about the joy of leading without control.',
     linkedin: 'https://uk.linkedin.com/in/susan-le-jeune-d-allegeershecque-35b78659',

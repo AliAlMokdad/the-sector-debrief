@@ -31,7 +31,7 @@ const { EPISODES, BLOG_POSTS, HOSTS, GUESTS, PLATFORMS, STATS, episodeOn } = req
 const SITE = 'https://thesectordebrief.com';
 const ASSET_V = '2026-12-23h';
 const PAINT_V = '1'; // the painted strokes on /blog/ and /about/ (css/paint.css, js/paint.js, assets/paint)
-const LIVE_V = '2'; // living portraits on /about/ (js, css, clips)
+const LIVE_V = '3'; // living portraits on /about/ (js, css, clips)
 const CHAIR_V = '2026-12-23e';                // cache-bust for the Fourth Chair widget on episode pages                 // cache-bust for /css and shared assets
 const TODAY = '2026-12-23';
 // the hand-built pages: the day their text last changed
