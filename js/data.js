@@ -1934,7 +1934,7 @@ const GUESTS = [
     slug: 'ahmed-ibrahim',
     role: 'Twenty years in the NGO sector in East Africa',
     bio: 'Has worked in the NGO sector in East Africa for close to twenty years, across the UN, international organisations, consultancies, universities and government work as a consultant. On the show he described leading through the cuts from the place where decisions made at headquarters meet the work in the field, named justification fatigue, and argued that trust is expensive.',
-    linkedin: '',
+    linkedin: 'https://www.linkedin.com/in/ahmed-ibrahim-23a60718/',
     photo: 'assets/guest-ahmed.jpg', photoW: 440, photoH: 440,
     epN: 13, epSlug: 'the-justification-fatigue'
   },
@@ -1943,7 +1943,7 @@ const GUESTS = [
     slug: 'yuriy-boyechko',
     role: 'Founder and CEO, Hope for Ukraine',
     bio: 'Leads a humanitarian organisation that has worked on the ground in Ukraine since 2016, and is the author of the forthcoming book Defiant Hope: Ordinary Lives, Extraordinary Courage, and the Fight for Ukraine. On the show he described an organisation run through operations, volunteers and its own technology, and told the story of a woman who works with them in Kherson and whose answer is always: if not us, then who?',
-    linkedin: '',
+    linkedin: 'https://www.linkedin.com/in/yuriy-boyechko/',
     website: 'https://hfu.org/',
     photo: 'assets/guest-yuriy.jpg', photoW: 440, photoH: 440,
     epN: 14, epSlug: 'a-moral-story'

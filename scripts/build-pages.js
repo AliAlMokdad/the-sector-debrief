@@ -29,7 +29,7 @@ const ROOT = path.resolve(__dirname, '..');
 const { EPISODES, BLOG_POSTS, HOSTS, GUESTS, PLATFORMS, STATS, episodeOn } = require(path.join(ROOT, 'js', 'data.js'));
 
 const SITE = 'https://thesectordebrief.com';
-const ASSET_V = '2026-12-23g';
+const ASSET_V = '2026-12-23h';
 const CHAIR_V = '2026-12-23e';                // cache-bust for the Fourth Chair widget on episode pages                 // cache-bust for /css and shared assets
 const TODAY = '2026-12-23';
 // the hand-built pages: the day their text last changed
@@ -639,8 +639,8 @@ html.fc-ready .fc-episode-cta:hover{background:var(--crimson);border-color:var(-
 .doc-pager .nx{text-align:right}
 /* hub */
 .doc-hub-head{max-width:1080px;margin:0 auto;padding:34px 24px 8px}
-.doc-hub-head h1{font-family:var(--fd);font-weight:700;font-size:clamp(32px,5vw,50px);letter-spacing:-.02em;margin:8px 0 10px}
-.doc-hub-head p{font-size:18px;color:var(--ink-soft);max-width:60ch;margin:0}
+.doc-hub-head h1{font-family:var(--fd);font-weight:700;font-size:clamp(32px,5vw,50px);line-height:1.12;letter-spacing:-.02em;margin:8px 0 16px}
+.doc-hub-head p{text-wrap:pretty;font-size:18px;color:var(--ink-soft);max-width:60ch;margin:0}
 .doc-grid{max-width:1080px;margin:0 auto;padding:28px 24px 72px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:22px}
 .doc-card{display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--cream-deep);border-radius:14px;overflow:hidden;text-decoration:none;color:var(--ink);transition:transform .14s,box-shadow .18s,border-color .15s}
 .doc-card:hover{transform:translateY(-3px);box-shadow:0 18px 40px -26px rgba(26,22,20,.55);border-color:var(--cream-deep)}
@@ -993,7 +993,8 @@ function buildAboutPage() {
         <div class="role">${esc(g.role)}</div>
         <p>${esc(g.bio)}</p>
         <a href="/episodes/${esc(g.epSlug)}/">Episode ${g.epN} &rarr;</a>
-        ${g.linkedin ? `<a href="${esc(g.linkedin)}" target="_blank" rel="noopener noreferrer">Connect on LinkedIn &rarr;</a>` : g.website ? `<a href="${esc(g.website)}" target="_blank" rel="noopener noreferrer">Visit the website &rarr;</a>` : ''}
+        ${g.linkedin ? `<a href="${esc(g.linkedin)}" target="_blank" rel="noopener noreferrer">Connect on LinkedIn &rarr;</a>` : ''}
+        ${g.website ? `<a href="${esc(g.website)}" target="_blank" rel="noopener noreferrer">Visit the website &rarr;</a>` : ''}
       </div>
     </article>`).join('');
 

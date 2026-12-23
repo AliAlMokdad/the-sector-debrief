@@ -806,7 +806,8 @@ function renderAbout() {
         <span class="li-mark">in</span>
         <span>Connect on LinkedIn</span>
         <span class="li-arrow">→</span>
-      </a>` : g.website ? `<a class="host-linkedin" href="${escAttr(safeUrl(g.website))}" target="_blank" rel="noopener noreferrer">
+      </a>` : ''}
+      ${g.website ? `<a class="host-linkedin" href="${escAttr(safeUrl(g.website))}" target="_blank" rel="noopener noreferrer">
         <span>Visit the website</span>
         <span class="li-arrow">→</span>
       </a>` : ''}

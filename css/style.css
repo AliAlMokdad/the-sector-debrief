@@ -3240,3 +3240,6 @@ body:not(:has(.page.active)):has(.page) .footer { display: none; }
 
 /* the text of an episode window does not touch its buttons */
 .modal-actions { margin-bottom: 20px; }
+
+/* a guest with a LinkedIn page and a website: two buttons, not one block */
+.host-linkedin + .host-linkedin { margin-top: 8px; min-height: 42px; }
