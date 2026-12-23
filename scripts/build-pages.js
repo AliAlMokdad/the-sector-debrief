@@ -29,7 +29,7 @@ const ROOT = path.resolve(__dirname, '..');
 const { EPISODES, BLOG_POSTS, HOSTS, GUESTS, PLATFORMS, STATS, episodeOn } = require(path.join(ROOT, 'js', 'data.js'));
 
 const SITE = 'https://thesectordebrief.com';
-const ASSET_V = '2026-12-23f';
+const ASSET_V = '2026-12-23g';
 const CHAIR_V = '2026-12-23e';                // cache-bust for the Fourth Chair widget on episode pages                 // cache-bust for /css and shared assets
 const TODAY = '2026-12-23';
 // the hand-built pages: the day their text last changed

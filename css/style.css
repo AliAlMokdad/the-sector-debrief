@@ -1814,7 +1814,7 @@ body:has(.page[data-page="home"].active) .footer {
   font-size: 17px; line-height: 1.75;
   color: var(--ink-soft); margin-bottom: 20px;
 }
-.blog-modal-body p:first-of-type::first-letter {
+.blog-modal-body > p:first-of-type::first-letter {
   font-family: var(--font-display);
   font-size: 64px; font-weight: 700;
   float: left; line-height: 0.85;
@@ -3237,3 +3237,6 @@ body:not(:has(.page.active)):has(.page) .footer { display: none; }
 /* larger letters only (Firefox): the hidden button stays hidden and nothing leaves the top bar */
 .skip-link:not(:focus) { top: -10em; }
 @media (min-width: 1150px) { .nav-inner { flex-wrap: wrap; } }
+
+/* the text of an episode window does not touch its buttons */
+.modal-actions { margin-bottom: 20px; }

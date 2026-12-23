@@ -348,7 +348,7 @@ function renderEpisodes() {
       const input = document.getElementById('search-input');
       if (input) input.value = '';
       state.search = '';
-      renderEpisodes();
+      holdBox(input, renderEpisodes);
       syncSearchAddress();
       input?.focus();
     });
@@ -1355,6 +1355,12 @@ function syncSearchAddress() {
   if (state.search) u.searchParams.set('search', state.search); else u.searchParams.delete('search');
   if (u.href !== location.href) history.replaceState(history.state, '', u.href);
 }
+// the two large blocks above the box come and go with a search; the box stays where the visitor is typing (Safari does not hold it)
+function holdBox(input, change) {
+  const at = input ? input.getBoundingClientRect().top : 0;
+  change();
+  if (input) window.scrollBy({ top: input.getBoundingClientRect().top - at, behavior: 'instant' });
+}
 function searchFromAddress() {
   const q = new URLSearchParams(location.search).get('search') || '';
   if (state.page !== 'episodes' || q === state.search) return;
@@ -1371,7 +1377,7 @@ function bindSearch() {
   input.addEventListener('input', () => {
     state.search = input.value;
     if (searchDebounce) clearTimeout(searchDebounce);
-    searchDebounce = setTimeout(() => { renderEpisodes(); syncSearchAddress(); }, 120);
+    searchDebounce = setTimeout(() => { holdBox(input, renderEpisodes); syncSearchAddress(); }, 120);
   });
 }
 

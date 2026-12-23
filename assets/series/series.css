@@ -456,3 +456,6 @@ html:not(.js) .field .b2{left:28%}
 @media print{.nav{display:none}.go::after,.crumb::after,.shape{display:none}}
 /* Windows high contrast: the play button keeps its own colours on the black film */
 @media (forced-colors:active){.play{forced-color-adjust:none}}
+
+/* the line under the title breaks evenly on every phone */
+.standfirst{text-wrap:balance}
