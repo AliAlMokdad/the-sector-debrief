@@ -23,6 +23,8 @@
     return new Promise((res) => {
       const intro = document.querySelector('.intro');
       if (!intro) return res();
+      // so late that it has already lifted by itself: do not bring it back
+      if (getComputedStyle(intro).visibility === 'hidden') { intro.remove(); return res(); }
       let resolved = false;
       function finish() {
         if (resolved) return;

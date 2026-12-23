@@ -249,6 +249,7 @@
 .doc-foot-copy sup{font-size:.6em}
 @media(max-width:720px){
   .doc-foot-grid{grid-template-columns:1fr 1fr;gap:26px}
+  .doc-foot-grid > div:first-child{grid-column:1/-1}
   .doc-pager{grid-template-columns:1fr}
   .doc-host{grid-template-columns:1fr;gap:14px}
   .doc-host img{width:96px;height:96px}
@@ -296,7 +297,7 @@ main#doc-main{position:relative;z-index:1;overflow-x:clip}   /* the hero glow is
 .wall::after{right:0;background:linear-gradient(270deg,var(--plum-deep),rgba(24,13,28,0))}
 .wall-grid{display:flex;width:max-content;padding:26px 40px;margin:0;animation:wall-drift 110s linear infinite;will-change:transform}
 .wall:hover .wall-grid,.wall:focus-within .wall-grid{animation-play-state:paused}
-@keyframes wall-drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes wall-drift{from{transform:translateX(0)}to{transform:translateX(calc(-50% + 40px))}}
 .wall-tile{position:relative;flex:0 0 auto;width:236px;height:295px;margin-right:16px;overflow:hidden;border-radius:10px;background:#1a1016;border:0;padding:0;cursor:pointer;text-align:left;font:inherit;color:var(--gold);
   box-shadow:0 0 0 1px rgba(240,195,60,.18),0 24px 50px -28px rgba(0,0,0,.9);transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s;transform-origin:center;-webkit-tap-highlight-color:transparent}
 .wall-face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.42) saturate(.9);transform:scale(1.02);transition:filter .6s,transform .8s cubic-bezier(.2,.8,.2,1)}
@@ -363,6 +364,7 @@ main#doc-main{position:relative;z-index:1;overflow-x:clip}   /* the hero glow is
     <nav class="doc-links" aria-label="Primary">
       <a href="/">Home</a>
       <a href="/episodes/">Episodes</a>
+      <a href="/practicing-tomorrows-humanity/">Spotlight series</a>
       <a href="/blog/">Blog</a>
       <a href="/about/">About</a>
     </nav>
@@ -528,6 +530,15 @@ main#doc-main{position:relative;z-index:1;overflow-x:clip}   /* the hero glow is
     };
     requestAnimationFrame(frame);
   }
+
+  // the keyboard: bring the drifting wall back to its start, so the face in focus is on the screen
+  var wall = grid.parentElement;
+  grid.addEventListener('focusin', function (e) {
+    var t = e.target; if (!t.matches || !t.matches(':focus-visible')) return;
+    if (grid.getAnimations) grid.getAnimations().forEach(function (a) { a.currentTime = 0; });
+    t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
+  grid.addEventListener('focusout', function (e) { if (!grid.contains(e.relatedTarget)) wall.scrollLeft = 0; });
 
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     grid.addEventListener('mouseover', function (e) {

@@ -29,8 +29,8 @@ const ROOT = path.resolve(__dirname, '..');
 const { EPISODES, BLOG_POSTS, HOSTS, GUESTS, PLATFORMS, STATS, episodeOn } = require(path.join(ROOT, 'js', 'data.js'));
 
 const SITE = 'https://thesectordebrief.com';
-const ASSET_V = '2026-12-23a';
-const CHAIR_V = '2026-12-23a';                // cache-bust for the Fourth Chair widget on episode pages                 // cache-bust for /css and shared assets
+const ASSET_V = '2026-12-23c';
+const CHAIR_V = '2026-12-23b';                // cache-bust for the Fourth Chair widget on episode pages                 // cache-bust for /css and shared assets
 const TODAY = '2026-12-23';
 // the hand-built pages: the day their text last changed
 const HAND_BUILT = { '/100000-viewers-and-listeners/': '2026-09-13', '/practicing-tomorrows-humanity/': '2026-12-22', '/practicing-tomorrows-humanity/announcement/': '2026-12-22', '/painting/': '2026-12-22' };
@@ -50,7 +50,8 @@ const stripTags = (html) => String(html || '')
   .replace(/\s+/g, ' ').trim();
 
 // Google asks for the time zone too: noon in Copenhagen on the day it came out
-const atNoon = (d) => `${d}T12:00:00${/-(0[4-9]|10)-/.test(d.slice(4, 8)) ? '+02:00' : '+01:00'}`;
+const atNoon = (d) => `${d}T12:00:00` + new Intl.DateTimeFormat('en', { timeZone: 'Europe/Copenhagen', timeZoneName: 'longOffset' })
+  .formatToParts(new Date(d + 'T11:00:00Z')).find(p => p.type === 'timeZoneName').value.slice(3);
 // long titles are cut in the results, and Google shows the site's name on its own line: only short ones carry it here
 const pageTitle = (t) => { const full = `${t} | The Sector Debrief`; return full.length > 70 ? t : full; };
 
@@ -757,7 +758,7 @@ function buildEpisodePage(ep) {
     url, name: ep.title, episodeNumber: ep.n, datePublished: ep.date,
     inLanguage: 'en-GB',
     // adding a transcript is a material content change, so the page reports when it changed
-    ...(tr ? { dateModified: known[url] || TODAY } : {}),
+    ...(tr ? { dateModified: lastmod[url] || TODAY } : {}),
     duration: isoDuration(ep.duration), description: stripTags(ep.description),
     image: ytThumb(ep.id),
     partOfSeries: { '@type': 'PodcastSeries', name: 'The Sector Debrief', '@id': SITE + '/#series' },
@@ -1133,7 +1134,11 @@ function writeFile(rel, content) {
 })();
 
 const written = [];
-EPISODES.forEach(ep => written.push(writeFile(`episodes/${ep.slug}/index.html`, buildEpisodePage(ep))));
+EPISODES.forEach(ep => {
+  const rel = `episodes/${ep.slug}/index.html`;
+  noteChange(rel, buildEpisodePage(ep));   // first the date, then the page that carries it
+  written.push(writeFile(rel, buildEpisodePage(ep)));
+});
 BLOG_POSTS.forEach(p => written.push(writeFile(`blog/${p.slug}/index.html`, buildBlogPage(p))));
 written.push(writeFile('episodes/index.html', buildEpisodesHub()));
 written.push(writeFile('blog/index.html', buildBlogHub()));

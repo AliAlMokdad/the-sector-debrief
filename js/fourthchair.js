@@ -42,12 +42,14 @@
   var active = null;      // the AbortController of the reply on its way, if any
   var focusTimer = null;
   var els = {};
+  var lastRaw = null;     // the conversation as this tab last read or wrote it
 
   // ---------- storage ----------
   function load() {
     try { localStorage.removeItem(OLD_KEY); } catch (e) {}
     try {
       var raw = localStorage.getItem(STORE_KEY);
+      lastRaw = raw;
       if (!raw) return;
       var s = JSON.parse(raw);
       if (s && Array.isArray(s.history)) history = s.history.filter(validTurn).map(cleanTurn).slice(-MAX_TURNS);
@@ -57,7 +59,21 @@
     } catch (e) { history = []; focus = null; }
   }
   function save() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify({ history: history.slice(-MAX_TURNS), focus: focus })); } catch (e) {}
+    var raw = JSON.stringify({ history: history.slice(-MAX_TURNS), focus: focus });
+    try { localStorage.setItem(STORE_KEY, raw); lastRaw = raw; } catch (e) {}
+  }
+  // While this tab waited for its reply another tab may have moved the conversation on: take that over first, so
+  // neither tab wipes out the other. Returns "same", "joined" or "gone" (forgotten, or moved to another episode).
+  function catchUp(question) {
+    var raw;
+    try { raw = localStorage.getItem(STORE_KEY); } catch (e) { return "same"; }
+    if (raw === lastRaw) return "same";
+    var slug = focus ? focus.slug : "";
+    history = []; focus = null;
+    load();
+    if (!history.length || (focus ? focus.slug : "") !== slug) return "gone";
+    if (!history.some(function (m) { return m.role === "user" && m.content === question; })) history.push({ role: "user", content: question });
+    return "joined";
   }
   function validTurn(m) {
     return m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.length <= 4000;
@@ -311,10 +327,13 @@
 
     var episodes = data ? cleanEpisodes(data.episodes) : [];
 
-    showFrom(addMsg("assistant", reply, sources, episodes));
+    var others = catchUp(text);
+    if (others === "gone") { renderHistory(); return; }
     history.push({ role: "assistant", content: reply, sig: sig, sources: sources, episodes: episodes });
     history = history.slice(-MAX_TURNS);
     save();
+    if (others === "joined") { renderHistory(); showFrom(els.log.querySelector(".fc-msg:last-of-type") || els.log.lastElementChild); }
+    else showFrom(addMsg("assistant", reply, sources, episodes));
 
     if (els.panel.classList.contains("fc-open") && !covered()) els.input.focus();
   }

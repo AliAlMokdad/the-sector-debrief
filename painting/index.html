@@ -46,7 +46,7 @@ canvas:focus-visible{outline:3px solid #f0c57c;outline-offset:-7px}
 #say span{display:block}
 #say .who{font-size:.74em;letter-spacing:.03em;color:#f0c57c;margin-bottom:.1em}
 /* for keyboards and screen readers: out of sight until they are focused */
-.look{position:absolute;left:0;bottom:0;padding:20px;display:flex;gap:10px;pointer-events:none}
+.look{position:absolute;left:0;bottom:0;padding:20px;display:flex;flex-wrap:wrap;gap:10px;pointer-events:none}
 .look button{font:600 16px/1 Georgia,serif;color:#1a0f08;background:#e6d9c4;border:0;border-radius:2px;padding:14px 18px;min-height:44px;opacity:0;pointer-events:none}
 .look button:focus-visible{opacity:1;pointer-events:auto;outline:3px solid #fff;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){canvas,#still{transition:none}#say{transform:none;transition:opacity .2s}}
@@ -105,6 +105,6 @@ canvas:focus-visible{outline:3px solid #f0c57c;outline-offset:-7px}
 <div class="sr"><h2>The story of the painting, from episode 1</h2><p>Kim: This is an artistic masterpiece. My three-year-old made it, and he made it when he was in preschool. And you guys were looking at it one day and were like, “Oh, the modern art.” And I’m like, no, he was very insistent at the time that it was a giraffe, obviously. Thomas: If he wants it to be a giraffe, it’s a giraffe.</p></div>
 <noscript><style>#still{opacity:1}canvas,.look,#say,#leave{display:none}</style></noscript>
 <script>setTimeout(function(){var c=document.documentElement.classList;if(!c.contains('ready'))c.add('slow')},5000)</script>
-<script src="room.js?v=7" onerror="document.documentElement.classList.add('slow')"></script>
+<script src="room.js?v=8" onerror="document.documentElement.classList.add('slow')"></script>
 </body>
 </html>

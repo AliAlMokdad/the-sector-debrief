@@ -3209,3 +3209,21 @@ a.plain-link { color: inherit; text-decoration: inherit; }
 .ep-card:not(.film-card), .ep-feat-body { cursor: pointer; }
 /* until the first page is on, the footer would be painted at the top and then jump away */
 body:not(:has(.page.active)):has(.page) .footer { display: none; }
+
+/* a long guest name goes to the next line instead of off the screen */
+.modal-meta, .blog-modal-body .blog-card-meta { flex-wrap: wrap; }
+/* a phone held sideways: the whole player fits in its window */
+@media (orientation: landscape) and (max-height: 500px) { .modal-video { aspect-ratio: auto; height: calc(90vh - 4px); } }
+/* /#ali-al-mokdad and the others stop below the bar at the top */
+.host { scroll-margin-top: 90px; }
+/* the moving quotes stand still while the keyboard is among them */
+.quotes-track:has(:focus-visible) { animation: none; }
+
+@media print {
+  .ep-card, .blog-card, .quote-card, .host, .film-feature, .ep-featured { break-inside: avoid; }
+  .nav, .skip-link, .mini-player, #fc-root, .modal-close { display: none !important; }
+  body.scroll-lock { position: static !important; overflow: visible !important; }
+  body.scroll-lock > *:not(.modal-backdrop.active) { display: none !important; }
+  .modal-backdrop.active { position: static; display: block; padding: 0; background: none; }
+  .modal-backdrop.active .modal { max-height: none; max-width: none; overflow: visible; border: 0; transform: none; }
+}

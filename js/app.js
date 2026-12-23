@@ -84,12 +84,47 @@ function askAudienceFrame() {
   if (!audienceTarget || !f || !f.getAttribute('src') || !f.contentWindow) return;
   try { f.contentWindow.postMessage({ type: 'sd-audience-where', what: audienceTarget }, 'https://alialmokdad.github.io'); } catch (e) {}
 }
+// ─── EVERY STEP KEEPS ITS PLACE ───
+// Back and Forward return to where the visitor was on that page. Browsers try to do this themselves, but here the
+// page they left is hidden, so they measure against the wrong one. Each step has a number; its place is kept here.
+const places = (() => { try { return JSON.parse(sessionStorage.getItem('sd-places')) || {}; } catch (_) { return {}; } })();
+let stepNow = history.state?.k || 0;
+function step(method, st, url) {
+  if (method === 'pushState' || !history.state?.k) places.last = (places.last || 0) + 1;
+  st.k = method === 'pushState' || !history.state?.k ? places.last : history.state.k;
+  if (method === 'pushState') Object.keys(places).forEach(k => { if (+k >= st.k) delete places[k]; });
+  history[method](st, '', url);
+  stepNow = st.k;
+}
+let placeT = 0;
+addEventListener('scroll', () => {
+  // Safari moves the page before it tells us which step it went to: that movement belongs to neither
+  if (!stepNow || history.state?.k !== stepNow || document.body.classList.contains('scroll-lock')) return;
+  places[stepNow] = Math.round(window.scrollY);
+  clearTimeout(placeT);
+  placeT = setTimeout(savePlaces, 200);
+}, { passive: true });
+function savePlaces() { try { sessionStorage.setItem('sd-places', JSON.stringify(places)); } catch (_) {} }
+addEventListener('pagehide', savePlaces);
+function backToPlace() {
+  stepNow = history.state?.k || 0;
+  const y = places[stepNow], at = stepNow, page = state.page;
+  if (y === undefined || history.state.win) return;
+  const go = () => { if (stepNow === at && state.page === page && !document.body.classList.contains('scroll-lock')) window.scrollTo({ top: y, behavior: 'instant' }); };
+  go(); requestAnimationFrame(go); setTimeout(go, 60);
+}
 function _doNavigate(page, opts) {
   opts = opts || {};
   const PHONE_FRAME = matchMedia('(max-width: 640px)').matches;
   if (page === 'audience') {
     const f = document.getElementById('audience-frame');
-    if (f && !f.getAttribute('src')) { f.setAttribute('src', PHONE_FRAME ? f.dataset.src.replace('#all', '?standalone=1#all') : f.dataset.src); f.addEventListener('load', () => { setTimeout(askAudienceFrame, 120); setTimeout(askAudienceFrame, 900); }, { once: true }); }
+    if (f && !f.getAttribute('src')) {
+      // a new frame with its address already in place: a frame that is sent somewhere later becomes a step in the history
+      const c = f.cloneNode(false);
+      c.setAttribute('src', PHONE_FRAME ? f.dataset.src.replace('#all', '?standalone=1#all') : f.dataset.src);
+      c.addEventListener('load', () => { setTimeout(askAudienceFrame, 120); setTimeout(askAudienceFrame, 900); }, { once: true });
+      f.replaceWith(c);
+    }
     else setTimeout(askAudienceFrame, 80);
   } else {
     audienceTarget = null;
@@ -104,7 +139,6 @@ function _doNavigate(page, opts) {
     if (searchDebounce) { clearTimeout(searchDebounce); searchDebounce = null; }
     // the grid has to be rebuilt too, or coming back shows an empty box over a filtered list
     renderEpisodes();
-    syncSearchAddress();
   }
   state.page = page;
   document.title = PAGE_TITLES[page] || PAGE_TITLES.home;
@@ -125,12 +159,15 @@ function _doNavigate(page, opts) {
     if (p.tagName !== 'MAIN') { if (isActive) p.setAttribute('role', 'main'); else p.removeAttribute('role'); }
   });
   $$('.nav-links a').forEach(a => { const on = a.dataset.nav === page; a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  if (!opts.preserveScroll) {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }
   if (!opts.fromHashChange && location.hash !== '#' + page) {
     const method = history.state?.page && !history.state.win ? 'pushState' : 'replaceState';
-    history[method]({ page }, '', '#' + page);
+    const to = new URL(location.href);
+    to.searchParams.delete('search');   // the search stays with the list it belongs to, so Back finds it again
+    to.hash = page;
+    step(method, { page }, to.href);
+  }
+  if (!opts.preserveScroll) {
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }
   // Update skip-link target so "Skip to content" jumps to the active page landmark
   const skipLink = document.getElementById('skip-link');
@@ -256,21 +293,17 @@ function bindEpCards(scope) {
 }
 
 // ─── EPISODES PAGE ───
+// the same words however they are typed: capitals, accents, curly apostrophes, spaces around them
+const plainText = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
 function renderEpisodes() {
   const featured = $('#ep-featured');
   const grid = $('#episodes-grid');
   if (!grid) return;
 
-  const filtered = EPISODES.filter(ep => {
-    if (!state.search) return true;
-    const q = state.search.toLowerCase();
-    return ep.title.toLowerCase().includes(q)
-        || ep.description.toLowerCase().includes(q)
-        || (ep.guest || '').toLowerCase().includes(q)
-        || ep.themes.some(t => t.toLowerCase().includes(q));
-  });
+  const q = plainText(state.search);
+  const filtered = EPISODES.filter(ep => !q || [ep.title, ep.description, ep.guest || '', ...ep.themes].some(t => plainText(t).includes(q)));
 
-  const isFiltering = !!state.search;
+  const isFiltering = !!q;
   const filmHit = isFiltering && typeof FILM !== 'undefined' && filmMatches(state.search);
   if (featured) featured.style.display = isFiltering ? 'none' : '';
   const film = $('#film-feature');
@@ -353,7 +386,7 @@ function renderFeaturedEpisode(ep) {
   const altTitle = escAttr(ep.title);
   return `
     <div class="ep-feat-thumb" data-ep="${ep.id}" role="button" tabindex="0" aria-label="Open featured episode: ${altTitle}">
-      <img src="https://i.ytimg.com/vi/${ep.id}/maxresdefault.jpg" alt="The Sector Debrief Episode ${ep.n}: ${altTitle}" loading="lazy" onerror="this.src='https://i.ytimg.com/vi/${ep.id}/hqdefault.jpg'"/>
+      <img src="https://i.ytimg.com/vi/${ep.id}/maxresdefault.jpg" alt="The Sector Debrief Episode ${ep.n}: ${altTitle}" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${ep.id}/hqdefault.jpg'"/>
       <div class="ep-feat-overlay">
         <div class="ep-feat-play"></div>
       </div>
@@ -631,6 +664,8 @@ function renderBlog() {
 // ─── QUOTES ───
 function renderQuotes() {
   const track = $('#quotes-track');
+  // after the keyboard has walked through the moving quotes, their heading comes back into view
+  track?.parentElement.addEventListener('focusout', e => { if (!track.contains(e.relatedTarget)) track.parentElement.scrollLeft = 0; });
   if (track) {
     const originals = QUOTES.map(q => quoteCard(q, false)).join('');
     const clones    = QUOTES.map(q => quoteCard(q, true)).join('');
@@ -789,6 +824,25 @@ function openHostAnchor(slug, opts) {
 // refreshed address opens the same episode or essay again.
 let leavingWindow = false;   // our own history.back() is on its way
 let reopening = false;       // the history step is there already: do not add another
+let placeUnder = 0;          // where the page stood when the window over it closed
+// Safari answers a step back to #ali-al-mokdad by scrolling to that card: put the page back where it was
+function holdPlace() {
+  const keep = () => { if (!$$('.modal-backdrop.active').length) window.scrollTo({ top: placeUnder, behavior: 'instant' }); };
+  requestAnimationFrame(keep);
+  setTimeout(keep, 50);
+}
+let nextWindow = null;       // asked for while the last one is still closing
+function afterClosing(open) {
+  if (!leavingWindow) return false;
+  nextWindow = open;
+  setTimeout(runNextWindow, 700);   // if the browser never answers
+  return true;
+}
+function runNextWindow() {
+  leavingWindow = false;
+  const f = nextWindow; nextWindow = null;
+  if (f) f();
+}
 function parseWindow(raw) {
   const m = /^(episodes|blog)\/([a-z0-9-]+)$/.exec(raw || '');
   if (!m) return null;
@@ -797,11 +851,15 @@ function parseWindow(raw) {
 }
 function markWindow(page, slug) {
   if (reopening) return;
-  const step = { page: state.page, win: page + '/' + slug };
-  history[history.state?.win && !leavingWindow ? 'replaceState' : 'pushState'](step, '', '#' + page + '/' + slug);
+  step(history.state?.win ? 'replaceState' : 'pushState', { page: state.page, win: page + '/' + slug }, '#' + page + '/' + slug);
 }
-function openWindow(w, there) {
-  reopening = !!there;
+// Came straight to the window from a link: it has no step of its own under it. Closing it turns the address into
+// the page's, and Back returns to where the visitor came from.
+function markDirect(w) {
+  if (!history.state?.win) step('replaceState', { page: w.page, win: w.page + '/' + w.slug, direct: true }, '#' + w.page + '/' + w.slug);
+}
+function openWindow(w) {
+  reopening = true;
   try { w.page === 'blog' ? openBlog(w.slug) : openEpisode(EPISODES.find(e => e.slug === w.slug)); }
   finally { reopening = false; }
 }
@@ -809,20 +867,25 @@ function openWindow(w, there) {
 // ─── WHERE THE VISITOR STOPPED WATCHING ───
 // The player tells us its time while it runs, so the bar at the bottom can continue from there.
 const watched = {};
+let playerNow = -1;
 addEventListener('message', e => {
   if (e.origin !== 'https://www.youtube.com' || typeof e.data !== 'string') return;
   const f = $('#modal-episode iframe');
   if (!f || e.source !== f.contentWindow) return;
   try {
     const i = JSON.parse(e.data).info;
-    if (i && i.playerState === 0) delete watched[f.dataset.ep];
-    else if (i && i.currentTime > 5) watched[f.dataset.ep] = Math.floor(i.currentTime);
+    if (!i) return;
+    if (typeof i.playerState === 'number') playerNow = i.playerState;
+    if (playerNow === 0) delete watched[f.dataset.ep];                       // seen to the end
+    else if (i.currentTime > 5) watched[f.dataset.ep] = Math.floor(i.currentTime);
+    else if (i.currentTime > 0 && (playerNow === 1 || playerNow === 2)) delete watched[f.dataset.ep];   // went back to the start
   } catch (_) {}
 });
 const askPlayer = (f, msg) => { try { f.contentWindow.postMessage(JSON.stringify(msg), 'https://www.youtube.com'); } catch (_) {} };
 
 // ─── EPISODE MODAL ───
 function openEpisode(ep, play) {
+  if (afterClosing(() => openEpisode(ep, play))) return;
   markWindow('episodes', ep.slug);
   const m = $('#modal-episode');
   // The modal carries the `hidden` attribute by default for a11y (keeps it
@@ -854,6 +917,7 @@ function openEpisode(ep, play) {
     </div>
   `;
   const player = m.querySelector('iframe');
+  playerNow = -1;
   player.addEventListener('load', () => askPlayer(player, { event: 'listening', id: ep.id, channel: 'widget' }));
   // one sound at a time: opening it somewhere else pauses it here
   m.querySelector('.modal-actions').addEventListener('click', e => { if (e.target.closest('a')) askPlayer(player, { event: 'command', func: 'pauseVideo', args: [] }); });
@@ -874,7 +938,7 @@ function openEpisode(ep, play) {
 // ─── BLOG MODAL ───
 function openBlog(slug) {
   const post = BLOG_POSTS.find(p => p.slug === slug);
-  if (!post) return;
+  if (!post || afterClosing(() => openBlog(slug))) return;
   markWindow('blog', slug);
   const ep = post.epId ? EPISODES.find(e => e.id === post.epId) : null;
   const m = $('#modal-blog');
@@ -1033,13 +1097,17 @@ window.closeModal = function(quiet) {   // quiet: the history is already being t
       document.body.style.position = '';
       document.body.style.width = '';
       delete document.body.dataset.scrollLockY;
+      placeUnder = lockedY;
       window.scrollTo({ top: lockedY, behavior: 'instant' });   // the page glides by default: from the top, down to here, every time
     }
     if (state.lastTrigger && typeof state.lastTrigger.focus === 'function') {
       try { state.lastTrigger.focus({ preventScroll: true }); } catch (_) {}
       state.lastTrigger = null;
     }
-    if (quiet !== true && history.state?.win) { leavingWindow = true; history.back(); }
+    if (quiet !== true && history.state?.win) {
+      if (history.state.direct) step('replaceState', { page: state.page }, '#' + state.page);
+      else { leavingWindow = true; history.back(); }
+    }
   } else {
     // Re-mark the new top modal so it sits above the one below
     const stillOpen = $$('.modal-backdrop.active');
@@ -1048,7 +1116,9 @@ window.closeModal = function(quiet) {   // quiet: the history is already being t
 };
 
 // Lock scroll on iOS (which ignores body { overflow: hidden }) by pinning the body.
+let windowSince = 0;         // when the last window opened
 function lockBodyScroll() {
+  windowSince = performance.now();
   if (document.body.classList.contains('scroll-lock')) return;
   const y = window.scrollY || window.pageYOffset || 0;
   document.body.dataset.scrollLockY = String(y);
@@ -1169,6 +1239,8 @@ function bindContactForm() {
     box.style.display = 'block';
     box.classList.toggle('is-error', !!isError);
     box.textContent = text;
+    const seen = box.getBoundingClientRect(), low = innerHeight - ($('#mini-player.active')?.offsetHeight || 0);
+    if (seen.bottom > low || seen.top < 70) box.scrollIntoView({ block: 'center' });
     hideMessage = setTimeout(() => { box.style.display = 'none'; box.classList.remove('is-error'); }, ms);
   }
 
@@ -1261,6 +1333,14 @@ function syncSearchAddress() {
   const u = new URL(location.href);
   if (state.search) u.searchParams.set('search', state.search); else u.searchParams.delete('search');
   if (u.href !== location.href) history.replaceState(history.state, '', u.href);
+}
+function searchFromAddress() {
+  const q = new URLSearchParams(location.search).get('search') || '';
+  if (state.page !== 'episodes' || q === state.search) return;
+  state.search = q;
+  const input = $('#search-input');
+  if (input) input.value = q;
+  renderEpisodes();
 }
 // ─── SEARCH (120ms debounce so we don't re-render on every keystroke) ───
 function bindSearch() {
@@ -1437,7 +1517,7 @@ function initEssayRotor() {
     rotor.style.width = now; fit(WORDS[i]); void rotor.offsetWidth; rotor.style.transition = tr;
   };
   if (para && window.ResizeObserver) {
-    new ResizeObserver(() => { if (para.clientWidth !== paraW) holdHeight(); }).observe(para);
+    new ResizeObserver(() => { if (para.clientWidth !== paraW) requestAnimationFrame(holdHeight); }).observe(para);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(holdHeight);
   }
   // Re-measure once webfonts land and whenever the fluid font-size changes.
@@ -1488,14 +1568,16 @@ document.addEventListener('DOMContentLoaded', () => {
     // that path doesn't pass fromHashChange and would rewrite the hash.
     openHostAnchor(initial, { coldLoad: true });
   } else {
-    const w = parseWindow(initial), back = w && history.state?.win;
-    if (w && !back) history.replaceState({ page: w.page }, '', '#' + w.page);
-    if (w) { _doNavigate((back && history.state.page) || w.page, { fromHashChange: true }); openWindow(w, back); }
+    const w = parseWindow(initial);
+    if (w) { markDirect(w); _doNavigate(history.state.page || w.page, { fromHashChange: true }); openWindow(w); }
     else navigate(['home','episodes','audience','blog','about','contact'].includes(initial.split('/')[0]) ? initial.split('/')[0] : 'home');
   }
 
   // a cold load leaves history.state empty, so the first click would replace this entry and Back would leave the site
-  if (!history.state || !history.state.page) history.replaceState({ page: state.page }, '', location.href);
+  if (!history.state || !history.state.page) step('replaceState', { page: state.page }, location.href);
+  // came back from another page of the site, or refreshed: the place on this one too
+  const how = performance.getEntriesByType('navigation')[0]?.type;
+  if (how === 'back_forward' || how === 'reload') { backToPlace(); addEventListener('load', () => backToPlace(), { once: true }); }
 
   $$('[data-nav]').forEach(el => {
     el.addEventListener('click', e => {
@@ -1506,9 +1588,9 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   $$('.modal-backdrop').forEach(b => {
-    b.addEventListener('click', e => {
-      if (e.target === b) closeModal();
-    });
+    let pressed = null;
+    b.addEventListener('mousedown', e => { pressed = performance.now() - windowSince > 500 ? e.target : null; });
+    b.addEventListener('click', e => { if (e.target === b && pressed === b) closeModal(); });
   });
 
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
@@ -1524,24 +1606,25 @@ document.addEventListener('DOMContentLoaded', () => {
     const hostSlugs = HOSTS.map(h => h.slug);
     let raw = (location.hash || '#home').slice(1);
     lastHashHandled = location.hash;
-    if (leavingWindow) {   // closed with the ×, Esc or beside it: the page is already as it was
-      leavingWindow = false;
-      if (raw === state.page) return;
-    }
     const w = parseWindow(raw);
-    const under = w ? (history.state?.page || w.page) : raw;
+    const under = w ? (history.state?.page || w.page) : hostSlugs.includes(raw) ? 'about' : raw;
+    const wasOpen = $$('.modal-backdrop.active').length > 0;
+    if (leavingWindow) {   // closed with the ×, Esc or beside it: the page is already as it was
+      runNextWindow();
+      if (!w && under === state.page) { holdPlace(); return; }
+    }
     // the window closes and the page under it stays: give the focus back to the card that opened it
     if (under !== state.page) state.lastTrigger = null;
     for (let i = 0; i < 5 && $$('.modal-backdrop.active').length; i++) closeModal(true);
     if (w) {
-      const there = !!history.state?.win;
-      if (!there) history.replaceState({ page: w.page }, '', '#' + w.page);
+      markDirect(w);
       if (under !== state.page) _doNavigate(under, { preserveScroll: true, fromHashChange: true });
-      openWindow(w, there);
+      openWindow(w);
       lastHashHandled = location.hash;
       return;
     }
-    if (raw.includes('/') && valid.includes(raw.split('/')[0])) { raw = raw.split('/')[0]; history.replaceState({ page: raw }, '', '#' + raw); }
+    if (wasOpen && under === state.page) { holdPlace(); return; }   // Back closed the window: stay where the visitor was
+    if (raw.includes('/') && valid.includes(raw.split('/')[0])) { raw = raw.split('/')[0]; step('replaceState', { page: raw }, '#' + raw); }
     if (hostSlugs.includes(raw)) {
       // Pass opts through so popstate-driven host-anchor navigations preserve
       // the browser's restored scroll position (no jolt-to-top before scroll).
@@ -1552,7 +1635,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (raw.startsWith('main-') && valid.includes(raw.slice(5))) {
       // "Skip to content" points at the active page landmark: stay on that page and focus it.
       const pg = raw.slice(5);
-      history.replaceState({ page: pg }, '', '#' + pg);
+      step('replaceState', { page: pg }, '#' + pg);
       if (pg !== state.page) _doNavigate(pg, opts);
       document.getElementById(raw)?.focus();
       lastHashHandled = location.hash;
@@ -1560,15 +1643,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (valid.includes(raw)) {
       if (raw !== state.page) _doNavigate(raw, opts);
-      if (!history.state?.page) history.replaceState({ page: raw }, '', location.href);
+      if (!history.state?.page) step('replaceState', { page: raw }, location.href);
     } else {
-      history.replaceState({ page: 'home' }, '', '#home');
+      step('replaceState', { page: 'home' }, '#home');
       if (state.page !== 'home') _doNavigate('home', opts);
     }
     lastHashHandled = location.hash;
   }
   // a step we made ourselves keeps its place on the page; a link inside the text (#audience) opens the page at its top
-  addEventListener('popstate', () => handleHashRoute({ preserveScroll: !!history.state, fromHashChange: true }));
+  addEventListener('popstate', () => { handleHashRoute({ preserveScroll: !!history.state, fromHashChange: true }); searchFromAddress(); backToPlace(); });
+
   addEventListener('hashchange', () => {
     if (lastHashHandled === location.hash) return; // already handled by popstate
     handleHashRoute({ fromHashChange: true });
@@ -1601,7 +1685,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const navH = () => { const n = document.querySelector('.nav'); if (n && !n.classList.contains('scrolled')) document.documentElement.style.setProperty('--nav-h', Math.round(n.getBoundingClientRect().height) + 'px'); };
   navH(); addEventListener('load', navH); if (document.fonts && document.fonts.ready) document.fonts.ready.then(navH);
   const navEl = document.querySelector('.nav'); if (navEl && window.ResizeObserver) new ResizeObserver(navH).observe(navEl);
-  addEventListener('resize', () => { clearTimeout(audienceRt); audienceRt = setTimeout(() => { navH(); const now = matchMedia('(max-width: 640px)').matches; if (now === audienceMode) return; audienceMode = now; const f = document.getElementById('audience-frame'); if (f && f.getAttribute('src')) { f.style.height = ''; const url = now ? f.dataset.src.replace('#all', '?standalone=1#all') : f.dataset.src; try { f.contentWindow.location.replace(url); } catch (err) { const c = f.cloneNode(false); c.removeAttribute('style'); c.setAttribute('src', url); f.replaceWith(c); } } }, 150); });
+  addEventListener('resize', () => { clearTimeout(audienceRt); audienceRt = setTimeout(() => { navH(); const now = matchMedia('(max-width: 640px)').matches; if (now === audienceMode) return; audienceMode = now; const f = document.getElementById('audience-frame'); if (f && f.getAttribute('src')) { f.style.height = ''; const url = now ? f.dataset.src.replace('#all', '?standalone=1#all') : f.dataset.src; const c = f.cloneNode(false); c.removeAttribute('style'); c.setAttribute('src', url); f.replaceWith(c); } }, 150); });
 
   bindContactForm();
   bindSearch();

@@ -439,3 +439,10 @@ html:not(.js) .field .b2{left:28%}
 .js:not(.ran) .hero h1{line-height:1.029}
 .dive-on .stage:not(.live) .feature,.dive-on .stage:not(.live) .feature *{visibility:hidden}
 .dive-on .stage:not(.live) .feature .vh,.dive-on .stage:not(.live) .feature .go{visibility:visible}
+
+/* Chrome cut a straight line through the shape beside the round window at some sizes */
+.dive-on .window{opacity:.999}
+/* the statement can be selected and copied once it is all there */
+.dive-on .ended .note h2{pointer-events:auto}
+/* a film that cannot load says so on the film, not below the screen */
+@media(min-width:901px){.cinema .film{position:relative}.cinema .film-lost{position:absolute;left:0;right:0;bottom:24px}}

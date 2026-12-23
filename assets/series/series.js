@@ -710,7 +710,7 @@
       if (!fill) {
         fill = document.createElement('video');
         fill.className = 'fill'; fill.muted = true; fill.loop = true; fill.playsInline = true; fill.preload = 'metadata';
-        fill.setAttribute('muted', ''); fill.setAttribute('playsinline', ''); fill.setAttribute('aria-hidden', 'true');
+        fill.setAttribute('muted', ''); fill.setAttribute('playsinline', ''); fill.setAttribute('aria-hidden', 'true'); fill.tabIndex = -1;
         fill.setAttribute('poster', FILLP); fill.setAttribute('src', FILL);
         fill.addEventListener('loadeddata', function () { ask(); });
         fill.addEventListener('loadedmetadata', function () { if (on) { sizeVideos(); ask(); } });
@@ -736,8 +736,9 @@
     } catch (err) { disable(); }
   }
 
+  var printing = false;
   function wanted() {
-    return !!(stage && hero && lede && wrap && win && vid && h2 && note) && !reduce.matches && !forced.matches && heights().s >= 520 &&
+    return !printing && !!(stage && hero && lede && wrap && win && vid && h2 && note) && !reduce.matches && !forced.matches && heights().s >= 520 &&
       window.CSS && CSS.supports && CSS.supports('clip-path', 'inset(1px round 1px)') && CSS.supports('mix-blend-mode', 'screen');
   }
 
@@ -851,6 +852,9 @@
     }
     refit(true);
   }
+  // on paper nothing can be scrolled: print the page laid out in full
+  window.addEventListener('beforeprint', function () { printing = true; disable(); html.classList.remove('line-on'); });
+  window.addEventListener('afterprint', function () { printing = false; if (lineOn) html.classList.add('line-on'); refit(true); });
   if (reduce.addEventListener) reduce.addEventListener('change', motion);
   if (forced.addEventListener) forced.addEventListener('change', function () { refit(true); });
   if (go) go.addEventListener('focus', function () {
