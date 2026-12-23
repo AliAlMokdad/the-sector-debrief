@@ -1,0 +1,13 @@
+/* living logo: the round cover plays, then becomes the logo again */
+.ll-disc>video,.ll-disc>canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;display:block;object-fit:cover}
+.ll-disc>video{opacity:0}
+.ll-disc>video.on{opacity:1}
+.ll-disc>canvas{pointer-events:none;opacity:0}
+.ll-disc>canvas.on{opacity:1}
+.ll-glow{position:absolute;inset:-22%;border-radius:50%;pointer-events:none;z-index:-1;opacity:0;transition:opacity .6s ease;will-change:opacity}
+.ll-glow.on{opacity:.6}
+.ll-rim{position:absolute;inset:-4%;width:108%;height:108%;pointer-events:none;z-index:0}
+@media (max-width:760px){.ll-glow{inset:-12%}}
+@media (prefers-reduced-motion:reduce){.ll-glow,.ll-rim{display:none}}
+.ll-pause{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ll-pause:focus-visible{width:auto;height:auto;margin:0;padding:10px 16px;overflow:visible;clip-path:none;z-index:20;background:#1A1614;color:#FAF6EA;font-family:inherit;font-size:14px;font-weight:600;line-height:1.3;border-radius:6px;outline:3px solid #E8B82C;outline-offset:2px}

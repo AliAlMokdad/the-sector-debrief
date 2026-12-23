@@ -1832,6 +1832,7 @@ const HOSTS = [
     initial: 'A',
     name: 'Ali Al Mokdad',
     slug: 'ali-al-mokdad',
+    live: '#23457F', // plays /assets/living/people/<slug>.mp4 over <slug>.jpg on the About pages
     role: 'Co-Host',
     bio: 'Senior Strategic Leader in Global Impact Operations, Governance Reform, and Humanitarian Diplomacy. Author of Quantum Humanitarian. Held multiple senior leadership roles in country operations across some of the hardest displacement contexts of the last decade, moving between field offices and headquarters. Writes openly about the operational pressure most leaders feel but rarely say out loud, and about the distance between what the sector announces and what it actually does.',
     linkedin: 'https://www.linkedin.com/in/ali-al-mokdad/',
@@ -1843,6 +1844,7 @@ const HOSTS = [
     initial: 'K',
     name: 'Kim Kucinskas',
     slug: 'kim-kucinskas',
+    live: '#9E3527', // plays /assets/living/people/<slug>.mp4 over <slug>.jpg on the About pages
     role: 'Co-Host',
     bio: 'Systems thinker connecting strategy and implementation. Based at Humentum in Washington, working on operational change in international development. Spends her time in the messy middle of organisational change. Interested in the difference between strategy on paper and strategy that actually moves a building. Cares about what equitable, locally-led work looks like once the slides are turned off and someone has to choose. A practitioner who keeps asking who the system is currently designed for.',
     linkedin: 'https://www.linkedin.com/in/kim-kucinskas/',
@@ -1854,6 +1856,7 @@ const HOSTS = [
     initial: 'T',
     name: 'Thomas Jepson-Lay',
     slug: 'thomas-jepson-lay',
+    live: '#B98516', // plays /assets/living/people/<slug>.mp4 over <slug>.jpg on the About pages
     role: 'Co-Host',
     bio: 'Independent leadership coach for the humanitarian sector. Former senior operational lead across multiple international NGOs. Eighteen years of senior leadership across some of the most demanding humanitarian environments on earth. Now coaches the people who carry that kind of weight. Brings a calm, irreverent, and structural read on what leadership under pressure actually costs, and what it can still do when most of the certainty has left the room.',
     linkedin: 'https://www.linkedin.com/in/thomas-jepson-lay-1588211b4/',
@@ -1932,6 +1935,7 @@ const GUESTS = [
   {
     name: 'Ahmed Ibrahim',
     slug: 'ahmed-ibrahim',
+    live: '#2B5140', // plays /assets/living/people/<slug>.mp4 over <slug>.jpg on the About pages
     role: 'Twenty years in the NGO sector in East Africa',
     bio: 'Has worked in the NGO sector in East Africa for close to twenty years, across the UN, international organisations, consultancies, universities and government work as a consultant. On the show he described leading through the cuts from the place where decisions made at headquarters meet the work in the field, named justification fatigue, and argued that trust is expensive.',
     linkedin: 'https://www.linkedin.com/in/ahmed-ibrahim-23a60718/',
@@ -1941,6 +1945,7 @@ const GUESTS = [
   {
     name: 'Yuriy Boyechko',
     slug: 'yuriy-boyechko',
+    live: '#6B4A6D', // plays /assets/living/people/<slug>.mp4 over <slug>.jpg on the About pages
     role: 'Founder and CEO, Hope for Ukraine',
     bio: 'Leads a humanitarian organisation that has worked on the ground in Ukraine since 2016, and is the author of the forthcoming book Defiant Hope: Ordinary Lives, Extraordinary Courage, and the Fight for Ukraine. On the show he described an organisation run through operations, volunteers and its own technology, and told the story of a woman who works with them in Kherson and whose answer is always: if not us, then who?',
     linkedin: 'https://www.linkedin.com/in/yuriy-boyechko/',

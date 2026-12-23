@@ -30,6 +30,7 @@ const { EPISODES, BLOG_POSTS, HOSTS, GUESTS, PLATFORMS, STATS, episodeOn } = req
 
 const SITE = 'https://thesectordebrief.com';
 const ASSET_V = '2026-12-23h';
+const LIVE_V = '1'; // living portraits on /about/ (js, css, clips)
 const CHAIR_V = '2026-12-23e';                // cache-bust for the Fourth Chair widget on episode pages                 // cache-bust for /css and shared assets
 const TODAY = '2026-12-23';
 // the hand-built pages: the day their text last changed
@@ -968,8 +969,8 @@ function buildAboutPage() {
   const url = SITE + '/about/';
   const crumbs = [{ name: 'Home', path: '/', url: SITE + '/' }, { name: 'About', path: '/about/', url }];
   const hosts = HOSTS.map(h => `
-    <article class="doc-host" id="${esc(h.slug)}">
-      <img src="/${esc(h.photo)}" alt="${esc(h.name)}" width="${h.photoW || 600}" height="${h.photoH || 600}" loading="lazy"/>
+    <article class="doc-host" id="${esc(h.slug)}"${h.live ? ` data-live="${esc(h.live)}"` : ''}>
+      <img src="/${esc(h.live ? `assets/living/people/${h.slug}.jpg?v=${LIVE_V}` : h.photo)}" alt="${esc(h.name)}" width="${h.live ? 480 : h.photoW || 600}" height="${h.live ? 480 : h.photoH || 600}" loading="lazy"/>
       <div>
         <h2>${esc(h.name)}</h2>
         <div class="role">${esc(h.role)}</div>
@@ -986,8 +987,8 @@ function buildAboutPage() {
   // jobTitle or knowsAbout for people who are not the site owners would assert more about them
   // than this page has any business asserting.
   const guests = (GUESTS || []).map(g => `
-    <article class="doc-host doc-guest" id="${esc(g.slug)}">
-      <img src="/${esc(g.photo)}" alt="${esc(g.name)}" width="${g.photoW || 440}" height="${g.photoH || 440}" loading="lazy"/>
+    <article class="doc-host doc-guest" id="${esc(g.slug)}"${g.live ? ` data-live="${esc(g.live)}"` : ''}>
+      <img src="/${esc(g.live ? `assets/living/people/${g.slug}.jpg?v=${LIVE_V}` : g.photo)}" alt="${esc(g.name)}" width="${g.live ? 480 : g.photoW || 440}" height="${g.live ? 480 : g.photoH || 440}" loading="lazy"/>
       <div>
         <h2>${esc(g.name)}</h2>
         <div class="role">${esc(g.role)}</div>
@@ -1030,7 +1031,9 @@ function buildAboutPage() {
 </div>
 ${guests ? `<div class="doc-guests-band">
 <div class="doc-guests-head"><h2>Guests</h2><p><em>Leaders who joined a conversation</em></p></div>
-<div class="doc-hosts doc-guests">${guests}</div></div>` : ''}`;
+<div class="doc-hosts doc-guests">${guests}</div></div>` : ''}
+<link rel="stylesheet" href="/css/living-portraits.css?v=${LIVE_V}"/>
+<script src="/js/living-portraits.js?v=${LIVE_V}" defer></script>`;
   return shell({
     title: 'About the hosts | The Sector Debrief',
     desc: 'Meet the hosts of The Sector Debrief: Ali Al Mokdad, Kim Kucinskas, and Thomas Jepson-Lay. Honest conversations on humanitarian and development leadership.',

@@ -772,9 +772,9 @@ function renderAbout() {
   const grid = $('#hosts-grid');
   if (!grid) return;
   grid.innerHTML = HOSTS.map(h => `
-    <article class="host" id="${escAttr(h.slug)}" data-accent="${escAttr(h.accent)}">
+    <article class="host" id="${escAttr(h.slug)}" data-accent="${escAttr(h.accent)}"${h.live ? ` data-live="${escAttr(h.live)}"` : ''}>
       <div class="host-avatar host-avatar-photo">
-        <img src="${escAttr(h.photo)}" alt="${escAttr(h.name)}" width="${h.photoW || 600}" height="${h.photoH || 600}" decoding="async"/>
+        <img src="${escAttr(h.live ? `assets/living/people/${h.slug}.jpg?v=1` : h.photo)}" alt="${escAttr(h.name)}" width="${h.live ? 480 : h.photoW || 600}" height="${h.live ? 480 : h.photoH || 600}" decoding="async"/>
       </div>
       <h3 class="host-name">${escAttr(h.name)}</h3>
       <div class="host-role">${escAttr(h.role)}</div>
@@ -794,9 +794,9 @@ function renderAbout() {
   const gGrid = $('#guests-grid');
   if (gGrid && typeof GUESTS !== 'undefined') {
     gGrid.innerHTML = GUESTS.map(g => `
-    <article class="host guest" id="${escAttr(g.slug)}">
+    <article class="host guest" id="${escAttr(g.slug)}"${g.live ? ` data-live="${escAttr(g.live)}"` : ''}>
       <div class="host-avatar host-avatar-photo">
-        <img src="${escAttr(g.photo)}" alt="${escAttr(g.name)}" width="${g.photoW || 440}" height="${g.photoH || 440}" decoding="async" loading="lazy"/>
+        <img src="${escAttr(g.live ? `assets/living/people/${g.slug}.jpg?v=1` : g.photo)}" alt="${escAttr(g.name)}" width="${g.live ? 480 : g.photoW || 440}" height="${g.live ? 480 : g.photoH || 440}" decoding="async" loading="lazy"/>
       </div>
       <h3 class="host-name">${escAttr(g.name)}</h3>
       <div class="host-role">${escAttr(g.role)}</div>
