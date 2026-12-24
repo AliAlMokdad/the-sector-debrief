@@ -349,6 +349,14 @@
     if (reducedMotion || isTouch) return;
     const els = document.querySelectorAll('.brush');
     if (!els.length) return;
+    // A stroke may drift down as the page scrolls, but it stays inside the hero:
+    // further down it would run through the numbers and the headline.
+    const room = el => {
+      const now = parseFloat((el.style.translate || '').split(' ')[1]) || 0;
+      return Math.max(0, el.closest('.hero').getBoundingClientRect().bottom - el.getBoundingClientRect().bottom + now - 6);
+    };
+    let rooms = [];
+    addEventListener('resize', () => { rooms = []; }, { passive: true });
     let pending = false;
     addEventListener('scroll', () => {
       if (pending) return;
@@ -357,8 +365,9 @@
         pending = false;
         const y = scrollY;
         els.forEach((el, i) => {
-          if (el.offsetParent === null) return;
-          el.style.translate = `0 ${y * (i + 1) * 0.08}px`;
+          if (!el.getClientRects().length) return;
+          rooms[i] ??= room(el);
+          el.style.translate = `0 ${Math.min(rooms[i], y * (i + 1) * 0.08)}px`;
         });
       });
     }, { passive: true });
