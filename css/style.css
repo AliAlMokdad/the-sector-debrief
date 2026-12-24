@@ -1142,6 +1142,7 @@ section { padding: 100px 32px; max-width: var(--max-w); margin: 0 auto; }
 .page-brush-a { top: 60px; right: 2%;  width: 200px; opacity: 0.4; }
 .page-brush-b { top: 280px; left: min(-40px, calc(50vw - 804px)); width: 200px; }   /* ends before the text begins */
 .page-brush-c { bottom: 8%; right: max(0px, calc(50vw - 684px));  width: 240px; }   /* comes out from behind the form */
+@media (max-width: 1339px) { .page-brush-c { display: none; } }   /* no room beside the form: only a stub would show */
 .page-brush-d { top: 55%;   left: 6%;   width: 220px; }
 /* draw-in on entry */
 .page-brush path {

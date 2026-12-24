@@ -366,7 +366,7 @@
         const y = scrollY;
         els.forEach((el, i) => {
           if (!el.getClientRects().length) return;
-          rooms[i] ??= room(el);
+          if (rooms[i] === undefined) rooms[i] = room(el);
           el.style.translate = `0 ${Math.min(rooms[i], y * (i + 1) * 0.08)}px`;
         });
       });
