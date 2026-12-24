@@ -2,13 +2,12 @@
 <html lang="en-GB">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
   <title>Episodes | The Sector Debrief</title>
   <meta name="description" content="All 15 episodes of The Sector Debrief, the honest humanitarian and development podcast hosted by Ali Al Mokdad, Kim Kucinskas, and Thomas Jepson-Lay."/>
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"/>
   <link rel="canonical" href="https://thesectordebrief.com/episodes/"/>
-  <meta name="theme-color" content="#EFE8D6" media="(prefers-color-scheme: light)"/>
-  <meta name="theme-color" content="#1A1614" media="(prefers-color-scheme: dark)"/>
+  <meta name="theme-color" content="#160A1C"/>
   <link rel="icon" href="/favicon.ico" sizes="32x32"/>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"/>
@@ -29,428 +28,99 @@
   <meta name="twitter:image:alt" content="Episodes | The Sector Debrief"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/></noscript>
-  <link rel="stylesheet" href="/css/style.css?v=2026-12-23h"/>
-  <style>
-:root{--cream:#EFE8D6;--cream-soft:#F5F0E2;--cream-deep:#E5DCC3;--paper:#FAF6EA;--ink:#1A1614;--ink-soft:#2C2622;--ink-mute:#524A42;--cobalt:#2C5BAA;--cobalt-deep:#1A3866;--crimson:#B83A2A;--crimson-deep:#8B2818;--mustard:#E8B82C;--forest:#2A4530;--rust:#A0531F;--fd:'Fraunces',Georgia,serif;--fb:'Inter',-apple-system,BlinkMacSystemFont,sans-serif}
-.doc-body{visibility:visible!important;opacity:1!important;margin:0;background:var(--cream);color:var(--ink);font-family:var(--fb);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-.doc-body *{box-sizing:border-box}
-.doc-body img{max-width:100%;height:auto;display:block}
-.doc-body a{color:var(--cobalt-deep);text-decoration-thickness:1px;text-underline-offset:2px}
-.doc-skip{position:absolute;left:-999px;top:0;background:var(--ink);color:var(--cream);padding:10px 16px;border-radius:4px;z-index:100}
-.doc-skip:focus{left:12px;top:12px}
-/* .doc-body a (one class plus an element) outranks a single-class rule, so these links took its
-   navy: the Listen button read navy on red, the footer platform icons navy on near-black, and the
-   skip link navy on ink. Scoping them under .doc-body restores their own colours. */
-.doc-body .doc-cta,.doc-body .doc-skip{color:var(--cream)}
-.doc-body .doc-orb{color:var(--cream-soft)}
-/* nav */
-.doc-nav{position:sticky;top:0;z-index:40;background:var(--cream);backdrop-filter:saturate(1.1);border-bottom:1px solid var(--cream-deep)}
-.doc-nav-in{max-width:1160px;margin:0 auto;display:flex;align-items:center;gap:20px;padding:14px 24px}
-.doc-brand{display:flex;align-items:center;gap:9px;font-family:var(--fd);font-weight:700;font-size:19px;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
-.doc-brand sup{font-size:.5em;opacity:.6}
-.doc-brand-mark{width:26px;height:26px;display:grid;place-items:center;background:var(--crimson);border-radius:6px;color:var(--cream);flex:0 0 auto}
-.doc-brand-mark svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
-.doc-links{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
-.doc-links a{font-size:14px;font-weight:500;color:var(--ink-soft);text-decoration:none;padding:7px 12px;border-radius:6px;transition:background .15s,color .15s}
-.doc-links a:hover{background:var(--cream-deep)}
-.doc-links a[aria-current=page]{color:var(--crimson);font-weight:600}
-.doc-cta{display:inline-flex;align-items:center;gap:6px;background:var(--crimson);color:var(--cream);font-weight:600;font-size:13.5px;padding:8px 15px;border-radius:7px;text-decoration:none;flex:0 0 auto}
-.doc-cta:hover{background:var(--crimson-deep)}
-/* On a phone the four links used to wrap into a column beside a three-line logo, a 189px
-   sticky header. Here the brand and Listen share the first row and the links take one row
-   below them, which keeps the header near 100px. */
-@media(max-width:640px){
-  .doc-nav-in{flex-wrap:wrap;gap:6px 12px;padding:10px 24px 8px}
-  .doc-brand{font-size:17px}
-  .doc-cta{margin-left:auto;padding:7px 13px;font-size:13px}
-  .doc-links{order:3;flex:1 0 100%;flex-wrap:nowrap;justify-content:space-between;margin:0 -6px;gap:0}
-  .doc-links a{padding:8px 6px;white-space:nowrap}
-}
-@media(max-width:360px){.doc-nav-in{padding-left:16px;padding-right:16px}.doc-brand{font-size:15px;gap:7px}.doc-cta{padding:7px 10px}.doc-links a{padding:8px 4px;font-size:13px}}
-/* a tablet held upright: the same two rows, instead of a broken line and one word alone */
-@media(min-width:641px) and (max-width:809px){.doc-nav-in{flex-wrap:wrap;gap:6px 12px;padding:10px 24px 8px}.doc-cta{margin-left:auto}.doc-links{order:3;flex:1 0 100%;flex-wrap:nowrap;justify-content:space-between;margin:0 -6px;gap:0}.doc-links a{padding:8px 6px;white-space:nowrap}:target{scroll-margin-top:116px!important}}
-/* layout */
-.doc-wrap{max-width:760px;margin:0 auto;padding:0 24px}
-.doc-wide{max-width:1080px;margin:0 auto;padding:0 24px}
-.doc-crumbs{max-width:1080px;margin:0 auto;padding:20px 24px 0;font-size:13px;color:var(--ink-mute)}
-.doc-crumbs a{color:var(--ink-mute)}
-.doc-crumbs span{margin:0 7px}.doc-crumbs span[aria-hidden]{opacity:.5}
-/* article */
-.doc-article{padding-top:16px;padding-bottom:72px}
-.doc-eyebrow{font-family:var(--fb);font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--crimson);margin:14px 0 14px}
-.doc-h1{font-family:var(--fd);font-weight:700;font-size:clamp(30px,5.4vw,52px);line-height:1.08;letter-spacing:-.02em;margin:0 0 18px;color:var(--ink)}
-.doc-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13.5px;color:var(--ink-mute);margin-bottom:26px}
-.doc-meta .dot{opacity:.4}
-@media(max-width:640px){.doc-meta .dot-guest{display:none}.doc-meta .doc-guest{flex-basis:100%}}
-.doc-byline{font-size:14.5px;color:var(--ink-mute);margin:-12px 0 26px}
-.doc-byline a{color:var(--cobalt-deep);font-weight:500;text-decoration:none}
-.doc-byline a:hover{text-decoration:underline}
-.doc-lede{font-size:20px;line-height:1.55;color:var(--ink-soft);margin:0 0 30px}
-/* video */
-.doc-video{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;margin:0 0 26px;box-shadow:0 20px 50px -24px rgba(26,22,20,.5)}
-.doc-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-/* prose */
-.doc-prose{font-size:18px;line-height:1.72;color:var(--ink-soft)}
-.doc-prose p{margin:0 0 20px}
-.doc-prose h2{font-family:var(--fd);font-weight:600;font-size:26px;line-height:1.2;letter-spacing:-.01em;color:var(--ink);margin:40px 0 14px}
-.doc-prose blockquote{margin:28px 0;padding:4px 0 4px 22px;border-left:3px solid var(--crimson);font-family:var(--fd);font-style:italic;font-size:22px;line-height:1.4;color:var(--ink)}
-.doc-prose em{font-style:italic}
-.doc-prose strong{font-weight:600;color:var(--ink)}
-.doc-prose a{color:var(--cobalt-deep)}
-.doc-cover{width:100%;aspect-ratio:8/5;border-radius:12px;overflow:hidden;margin:0 0 30px;background:#000;box-shadow:0 20px 50px -24px rgba(26,22,20,.5)}
-.doc-cover svg,.doc-cover img{width:100%;height:100%;display:block;object-fit:cover}
-.doc-cover-caption{font-size:13px;color:var(--ink-mute);margin:-20px 0 26px;letter-spacing:.2px}
-.doc-prose .doc-divider{display:flex;justify-content:center;margin:44px 0 36px;color:var(--dv,var(--ink))}
-.doc-prose .doc-divider span{font-family:'Fraunces',Georgia,serif;font-size:22px;font-weight:600;letter-spacing:2px;line-height:1}
-/* chips + buttons */
-.doc-chips{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0}
-.doc-chip{font-size:12.5px;font-weight:600;letter-spacing:.02em;color:var(--ink-soft);background:var(--cream-deep);border-radius:20px;padding:6px 13px}
-.doc-actions{display:flex;flex-wrap:wrap;gap:10px;margin:30px 0}
-.doc-btn{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:14px;padding:11px 18px;border-radius:8px;text-decoration:none;border:1.5px solid var(--ink);color:var(--ink);background:transparent;transition:transform .12s,background .15s,color .15s}
-.doc-btn:hover{transform:translateY(-1px)}
-.doc-btn.primary{background:var(--crimson);border-color:var(--crimson);color:var(--cream)}
-.doc-btn.primary:hover{background:var(--crimson-deep);border-color:var(--crimson-deep)}
-.doc-btn.yt:hover{background:var(--ink);color:var(--cream)}
-/* The Fourth Chair button: shown only once the widget exists on a laptop (fourthchair.js sets html.fc-ready) */
-.fc-episode-cta{display:none}
-html.fc-ready .fc-episode-cta{display:inline-flex;cursor:pointer;font-family:inherit;background:var(--ink);border-color:var(--ink);color:var(--cream)}
-html.fc-ready .fc-episode-cta:hover{background:var(--crimson);border-color:var(--crimson)}
-@media not all and (min-width:900px),(hover:none),(pointer:coarse){.fc-episode-cta{display:none!important}}
-/* callout / next steps */
-.doc-rule{height:2px;background:var(--ink);opacity:.12;margin:44px 0}
-.doc-next{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;padding:26px;background:var(--paper);border:1px solid var(--cream-deep);border-radius:12px;margin:34px 0}
-.doc-next .lbl{font-size:13px;letter-spacing:.03em;color:var(--ink-mute)}
-.doc-next .ttl{font-family:var(--fd);font-weight:600;font-size:19px;color:var(--ink);margin-top:3px;max-width:46ch}
-/* reflections */
-.doc-reflect{margin:40px 0 0;padding:28px;background:var(--ink);color:var(--cream-soft);border-radius:14px}
-.doc-reflect h2{font-family:var(--fd);font-size:22px;color:var(--cream-soft);margin:0 0 4px}
-.doc-reflect .sub{font-size:13px;color:rgba(245,240,226,.6);margin:0 0 18px}
-.doc-reflect ol{margin:0;padding-left:22px;display:grid;gap:14px}
-.doc-reflect li{font-size:16.5px;line-height:1.55;padding-left:4px}
-.doc-reflect li::marker{color:var(--mustard);font-weight:700}
-/* transcript. reads as an interview in a magazine, not a chat log.
-   The speaker's name is the structure, which is what earns the spacing: a wide gap between
-   speakers and a small one between paragraphs of the same speaker, so the shape of the
-   conversation is legible before a word is read. An earlier version set every paragraph the
-   same distance apart behind a hairline, and with nothing grouping them it read as one
-   undifferentiated column.
-   The measure is capped near 68 characters. The doc column is wide enough to run past 90,
-   which is well beyond comfortable reading and was the real reason the block felt heavy.
-   scroll-margin-top clears the fixed header: without it a jump to #transcript hides the
-   heading behind the nav, which a real mobile render made obvious. */
-.doc-transcript{margin:56px 0 0;padding:38px 0 0;border-top:2px solid rgba(26,22,20,.12);
-  scroll-margin-top:83px}
-.doc-transcript h2{font-family:var(--fd);font-weight:600;font-size:26px;letter-spacing:-.01em;color:var(--ink);margin:0 0 12px}
-.tr-note{font-size:13.5px;line-height:1.7;color:var(--ink-mute);margin:0;max-width:44rem}
-.tr-note a{color:var(--crimson)}
-.tr-body{font-size:17px;line-height:1.72;color:var(--ink-soft);max-width:44rem;padding-top:36px}
-.tr-cold{margin:0 0 10px;padding:2px 0 6px 26px;border-left:2px solid var(--cream-deep)}
-.tr-cold-h{font-family:var(--fb);font-size:11.5px;font-weight:600;
-  letter-spacing:.09em;text-transform:uppercase;color:var(--ink-mute);margin:0}
-.tr-cold .tr-turn{margin-top:20px}
-.tr-turn{margin:38px 0 0}
-.tr-turn:first-child{margin-top:0}
-.tr-turn p{margin:0 0 13px}
-.tr-turn p:last-child{margin-bottom:0}
-/* the name line: an editorial credit, quiet in size but carrying the speaker's accent so a
-   reader can follow one voice down a fifty-minute page without reading every name */
-.tr-who{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 9px}
-/* Scoped as .tr-who .tr-name rather than .tr-name alone: the transcript sits inside
-   .doc-body, and that shell's link rule (class plus element) outranks a lone class, so the
-   first version lost every speaker tint to the generic link navy and all three names rendered
-   in the same colour. Reading the COMPUTED colour is what exposed it, since both the markup
-   and the rule looked correct. Note also: no backticks in comments inside this template
-   literal, because a backtick ends the string. */
-.tr-who .tr-name{font-family:var(--fb);font-weight:600;font-size:12.5px;
-  letter-spacing:.075em;text-transform:uppercase;color:var(--sp);text-decoration:none;
-  border-bottom:1px solid transparent}
-.tr-who a.tr-name:hover,.tr-who a.tr-name:focus-visible{border-bottom-color:currentColor}
-.tr-who .tr-name.tr-anon{color:var(--ink-mute);font-style:italic;text-transform:none;letter-spacing:.01em;font-weight:500;font-size:13px}
-.tr-ts{font-family:var(--fm,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:11.5px;
-  letter-spacing:.02em;color:var(--ink-mute);text-decoration:none;
-  border-bottom:1px dotted rgba(26,22,20,.28)}
-.tr-ts:hover,.tr-ts:focus-visible{color:var(--crimson);border-bottom-color:var(--crimson)}
-/* topic headings inside the transcript, and the jump list built from them. The heading is a
-   real h3 under the transcript h2, so the page has a correct outline rather than one flat block.
-   scroll-margin-top matches the sticky nav so following a jump link does not park the heading
-   underneath it, the same fix the transcript section itself needed. */
-.tr-sec{font-family:var(--fd,Georgia,serif);font-weight:600;font-size:22px;line-height:1.2;
-  letter-spacing:-.01em;color:var(--ink);margin:54px 0 6px;padding-top:18px;
-  border-top:1px solid rgba(26,22,20,.16);scroll-margin-top:96px}
-.tr-sec:first-of-type{border-top:none;padding-top:0;margin-top:34px}
-.tr-jump{margin:22px 0 34px;padding:18px 20px;background:rgba(26,22,20,.035);
-  border-left:2px solid var(--crimson);border-radius:2px}
-.tr-jump-h{font-family:var(--fb);font-size:11px;font-weight:700;letter-spacing:.14em;
-  text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
-.tr-jump ol{margin:0;padding-left:20px;columns:2;column-gap:28px}
-.tr-jump li{margin:0 0 6px;font-size:14.5px;line-height:1.4;break-inside:avoid}
-.tr-jump a{color:var(--ink-soft);text-decoration:none;border-bottom:1px solid transparent}
-.tr-jump a:hover,.tr-jump a:focus-visible{color:var(--crimson);border-bottom-color:var(--crimson)}
-@media(max-width:640px){
-  .tr-body{font-size:16.5px}
-  .tr-turn{margin-top:32px}
-  .doc-transcript{scroll-margin-top:116px}
-  .tr-sec{font-size:19px;margin-top:44px;scroll-margin-top:116px}
-  .tr-jump ol{columns:1}
-}
-/* prev / next episode */
-.doc-pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:36px 0 0}
-.doc-pager a{display:block;padding:18px 20px;background:var(--paper);border:1px solid var(--cream-deep);border-radius:12px;text-decoration:none;color:var(--ink)}
-.doc-pager a:hover{border-color:var(--crimson)}
-.doc-pager .k{font-size:12px;letter-spacing:.04em;color:var(--ink-mute);text-transform:uppercase}
-.doc-pager .t{font-family:var(--fd);font-weight:600;font-size:16px;margin-top:6px;line-height:1.25}
-.doc-pager .nx{text-align:right}
-/* hub */
-.doc-hub-head{max-width:1080px;margin:0 auto;padding:34px 24px 8px}
-.doc-hub-head h1{font-family:var(--fd);font-weight:700;font-size:clamp(32px,5vw,50px);line-height:1.12;letter-spacing:-.02em;margin:8px 0 16px}
-.doc-hub-head p{text-wrap:pretty;font-size:18px;color:var(--ink-soft);max-width:60ch;margin:0}
-.doc-grid{max-width:1080px;margin:0 auto;padding:28px 24px 72px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:22px}
-.doc-card{display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--cream-deep);border-radius:14px;overflow:hidden;text-decoration:none;color:var(--ink);transition:transform .14s,box-shadow .18s,border-color .15s}
-.doc-card:hover{transform:translateY(-3px);box-shadow:0 18px 40px -26px rgba(26,22,20,.55);border-color:var(--cream-deep)}
-.doc-card-thumb{aspect-ratio:16/9;background:#000;position:relative;overflow:hidden}
-.doc-card-thumb img,.doc-card-thumb svg{width:100%;height:100%;object-fit:cover;display:block}
-.doc-card-body{padding:18px 20px 22px;display:flex;flex-direction:column;flex:1}
-.doc-card-k{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--crimson);margin-bottom:9px}
-.doc-card-t{font-family:var(--fd);font-weight:600;font-size:20px;line-height:1.2;margin:0 0 10px;color:var(--ink)}
-.doc-card-d{font-size:14.5px;line-height:1.55;color:var(--ink-mute);margin:0;flex:1}
-.doc-card-m{font-size:12.5px;color:var(--ink-mute);margin-top:14px;letter-spacing:.02em}
-/* about */
-.doc-hosts{max-width:900px;margin:0 auto;padding:20px 24px 72px;display:grid;gap:26px}
-.doc-host{display:grid;grid-template-columns:120px 1fr;gap:22px;align-items:start;padding:24px;background:var(--paper);border:1px solid var(--cream-deep);border-radius:14px}
-.doc-host img{width:120px;height:120px;object-fit:cover;border-radius:10px}
-.doc-host h2{font-family:var(--fd);font-size:23px;margin:0 0 3px}
-.doc-host .role{font-size:12.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--crimson);margin-bottom:11px}
-.doc-host p{font-size:15.5px;line-height:1.62;color:var(--ink-soft);margin:0 0 14px}
-.doc-host a{font-weight:600;font-size:14px;color:var(--cobalt-deep);text-decoration:none}
-.doc-host a + a{margin-left:16px}
-/* The band gives the guests their own ground using the site's existing devices rather than a new
-   visual language: a warm paper tint with two soft radial blooms, hairlines instead of a hard
-   edge, the 32x2 crimson bar that marks a section elsewhere, and the display serif paired with an
-   italic accent. */
-.doc-guests-band{position:relative;margin-top:26px;padding:6px 0 22px;
-  background:radial-gradient(52% 46% at 18% 12%,rgba(44,91,170,.07),transparent 70%),
-             radial-gradient(48% 44% at 84% 78%,rgba(232,184,44,.10),transparent 72%),
-             linear-gradient(180deg,rgba(26,22,20,.028),rgba(26,22,20,.012))}
-.doc-guests-band::before,.doc-guests-band::after{content:'';position:absolute;left:0;right:0;height:1px;background:rgba(26,22,20,.10)}
-.doc-guests-band::before{top:0}
-.doc-guests-band::after{bottom:0}
-.doc-guests-head{max-width:900px;margin:40px auto 0;padding:0 24px;text-align:center}
-.doc-guests-head::before{content:'';display:block;width:32px;height:2px;background:var(--crimson);margin:0 auto 16px}
-.doc-guests-head h2{font-family:var(--fd);font-weight:600;font-size:clamp(32px,4.2vw,50px);line-height:1.03;letter-spacing:-.7px;margin:0 0 6px;color:var(--ink)}
-.doc-guests-head p{margin:0}
-.doc-guests-head p em{font-family:var(--fd);font-style:italic;font-weight:500;font-size:clamp(17px,2vw,23px);line-height:1.25;letter-spacing:-.2px;color:var(--cobalt)}
-.doc-guests{padding-top:18px}
-.doc-host a:hover{text-decoration:underline}
-:target{scroll-margin-top:83px}
-/* The sticky .doc-nav MEASURES 67px at 1440 and 768 but 100px at 375 to 390, where the links
-   take a second row (189px before the phone header rule of 17 Oct 2026), so one flat offset
-   cannot clear it at both. The old single 90px value
-   left any anchored heading buried behind the nav on a phone. This is not only a
-   transcript problem: it applies to every in-page anchor on these generated pages,
-   including the host profiles on the about page that the transcript speaker names now
-   link to, so a reader tapping a name would have landed under the nav. The :target rule is
-   what actually governs an anchor jump, and it sits later in this sheet than the section rule,
-   which is why setting scroll-margin-top on .doc-transcript alone did nothing.
-   (Second time a backtick in a comment inside this template literal broke the build.
-   Plain prose only in here: a backtick ends the string.) */
-@media(max-width:640px){:target{scroll-margin-top:116px}}
-/* footer */
-.doc-foot{background:var(--ink);color:var(--cream-soft);margin-top:20px}
-.doc-foot-in{max-width:1080px;margin:0 auto;padding:52px 24px 30px}
-.doc-foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px}
-.doc-foot-brand{display:flex;align-items:center;gap:9px;font-family:var(--fd);font-weight:700;font-size:19px}
-.doc-foot-brand sup{font-size:.5em;opacity:.6}
-.doc-foot-tag{font-family:var(--fd);font-style:italic;font-size:15px;color:rgba(245,240,226,.72);margin:14px 0 0;max-width:34ch}
-.doc-foot-mail{margin:12px 0 0;font-size:14.5px}.doc-foot-mail a{color:var(--cream-soft);text-decoration:underline;text-decoration-color:rgba(245,240,226,.4);text-underline-offset:3px}.doc-foot-mail a:hover{color:var(--mustard)}
-.doc-foot h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:rgba(245,240,226,.55);margin:0 0 14px;font-weight:600}
-.doc-foot ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
-.doc-foot ul a{color:var(--cream-soft);text-decoration:none;font-size:14.5px}
-.doc-foot ul a:hover{color:var(--mustard)}
-.doc-orbs{display:flex;gap:10px}
-.doc-orb{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(245,240,226,.1);color:var(--cream-soft);transition:background .15s,transform .12s}
-.doc-orb:hover{transform:translateY(-2px)}
-.doc-orb svg{width:18px;height:18px}
-.doc-orb.yt:hover{background:#FF0000;color:#fff}.doc-orb.sp:hover{background:#1DB954;color:#fff}.doc-orb.ap:hover{background:#A855C9;color:#fff}.doc-orb.ih:hover{background:#C6002B;color:#fff}
-.doc-foot-copy{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:40px;padding-top:22px;border-top:1px solid rgba(245,240,226,.14);font-size:12.5px;color:rgba(245,240,226,.55)}
-.doc-foot-copy sup{font-size:.6em}
-@media(max-width:720px){
-  .doc-foot-grid{grid-template-columns:1fr 1fr;gap:26px}
-  .doc-foot-grid > div:first-child{grid-column:1/-1}
-  .doc-pager{grid-template-columns:1fr}
-  .doc-host{grid-template-columns:1fr;gap:14px}
-  .doc-host img{width:96px;height:96px}
-  .doc-body{font-size:16px}
-}
-@media(prefers-reduced-motion:reduce){.doc-body *{transition:none!important;animation:none!important}}
-</style>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,400&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600&display=swap"/>
+  <link rel="stylesheet" href="/css/episodes.css?v=1"/>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Episodes | The Sector Debrief","url":"https://thesectordebrief.com/episodes/","mainEntity":{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":1,"url":"https://thesectordebrief.com/episodes/a-year-of-the-sector-debrief/","name":"A Year of The Sector Debrief"},{"@type":"ListItem","position":2,"url":"https://thesectordebrief.com/episodes/a-moral-story/","name":"A Moral Story"},{"@type":"ListItem","position":3,"url":"https://thesectordebrief.com/episodes/the-justification-fatigue/","name":"The Justification Fatigue"},{"@type":"ListItem","position":4,"url":"https://thesectordebrief.com/episodes/acting-or-acting/","name":"Acting, or Acting?"},{"@type":"ListItem","position":5,"url":"https://thesectordebrief.com/episodes/collaboration-over-control/","name":"The Joy of Collaboration Over Control"},{"@type":"ListItem","position":6,"url":"https://thesectordebrief.com/episodes/inside-the-impact-alliance/","name":"Inside the Impact Alliance"},{"@type":"ListItem","position":7,"url":"https://thesectordebrief.com/episodes/what-do-you-tell-the-next-generation/","name":"What Do You Tell the Next Generation?"},{"@type":"ListItem","position":8,"url":"https://thesectordebrief.com/episodes/rethinking-risk-management/","name":"Rethinking Risk Management in the Humanitarian and Development Sector"},{"@type":"ListItem","position":9,"url":"https://thesectordebrief.com/episodes/donations-collaboration-and-ai/","name":"Donations, Collaboration, and AI in the Room"},{"@type":"ListItem","position":10,"url":"https://thesectordebrief.com/episodes/making-sense-of-the-sector/","name":"The Sector Is Changing. How Do You Make Sense Of It?"},{"@type":"ListItem","position":11,"url":"https://thesectordebrief.com/episodes/identity-and-positionality/","name":"Who Are You in the Room, Identity vs Positionality, and Leadership in Times of Disruption"},{"@type":"ListItem","position":12,"url":"https://thesectordebrief.com/episodes/ceo-perspective-urgent-patience/","name":"The CEO Perspective, Urgent Patience, and Why Idealism Is Not Naivety"},{"@type":"ListItem","position":13,"url":"https://thesectordebrief.com/episodes/leadership-under-pressure/","name":"Humanitarian Leadership Under Pressure, Identity vs Strategy, and What Comes Next"},{"@type":"ListItem","position":14,"url":"https://thesectordebrief.com/episodes/what-does-sector-mean/","name":"What Does Sector Mean, Leadership Tension, and Change"},{"@type":"ListItem","position":15,"url":"https://thesectordebrief.com/episodes/what-this-space-is-about/","name":"What This Space Is About, Leadership and Reflections"}]}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://thesectordebrief.com/"},{"@type":"ListItem","position":2,"name":"Episodes","item":"https://thesectordebrief.com/episodes/"}]}</script>
+  <script>document.documentElement.className = 'wait'</script>
 </head>
-<body class="doc-body">
-<a class="doc-skip" href="#doc-main">Skip to content</a>
-<header class="doc-nav"><div class="doc-nav-in">
-    <a class="doc-brand" href="/"><span class="doc-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 10.5v1.5a6.5 6.5 0 0 0 13 0v-1.5"/><line x1="12" y1="18.5" x2="12" y2="21.5"/><line x1="8.5" y1="21.5" x2="15.5" y2="21.5"/></svg></span><span>The Sector Debrief<sup>&trade;</sup></span></a>
-    <nav class="doc-links" aria-label="Primary">
-      <a href="/">Home</a>
-      <a href="/episodes/" aria-current="page">Episodes</a>
-      <a href="/practicing-tomorrows-humanity/">Spotlight series</a>
-      <a href="/blog/">Blog</a>
-      <a href="/about/">About</a>
-    </nav>
-    <a class="doc-cta" href="https://youtube.com/playlist?list=PLOGUm1NuLP3RWdEXeMca2w3aU6tMoEI7L" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width="11" height="11"><path d="M5 3.5v17l15-8.5z"/></svg> Listen</a>
-  </div></header>
-<main id="doc-main">
-<nav class="doc-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">&rsaquo;</span><span style="color:var(--ink-soft)">Episodes</span></nav>
-<div class="doc-hub-head"><div class="doc-eyebrow">All episodes</div><h1>Every conversation, in one place</h1>
-<p>Honest talk about humanitarian and development work, hosted by Ali Al Mokdad, Kim Kucinskas, and Thomas Jepson-Lay. 15 episodes and counting.</p></div>
-<div class="doc-grid"><a class="doc-card" href="/episodes/a-year-of-the-sector-debrief/">
-      <div class="doc-card-thumb"><img src="https://i.ytimg.com/vi/19RviZF5_pU/hqdefault.jpg" alt="A Year of The Sector Debrief" loading="lazy" width="480" height="360"/></div>
-      <div class="doc-card-body">
-        <div class="doc-card-k">Episode 15</div>
-        <h2 class="doc-card-t">A Year of The Sector Debrief</h2>
-        <div class="doc-card-d">In this episode, the last of 2026, Kim Kucinskas, Thomas Jepson-Lay and Ali Al Mokdad look back on a year of The Sector Debrief…</div>
-        <div class="doc-card-m">16 December 2026 &middot; 52 min &middot; essay available</div>
-      </div></a><a class="doc-card" href="/episodes/a-moral-story/">
-      <div class="doc-card-thumb"><img src="https://i.ytimg.com/vi/UUnDc94T1bk/hqdefault.jpg" alt="A Moral Story" loading="lazy" width="480" height="360"/></div>
-      <div class="doc-card-body">
-        <div class="doc-card-k">Episode 14 &middot; Yuriy Boyechko</div>
-        <h2 class="doc-card-t">A Moral Story</h2>
-        <div class="doc-card-d">Yuriy Boyechko, founder and CEO of Hope for Ukraine and author of the forthcoming book Defiant Hope, joins Kim Kucinskas, Thomas…</div>
-        <div class="doc-card-m">26 November 2026 &middot; 70 min &middot; essay available</div>
-      </div></a><a class="doc-card" href="/episodes/the-justification-fatigue/">
-      <div class="doc-card-thumb"><img src="https://i.ytimg.com/vi/sYCLKcam7aM/hqdefault.jpg" alt="The Justification Fatigue" loading="lazy" width="480" height="360"/></div>
-      <div class="doc-card-body">
-        <div class="doc-card-k">Episode 13 &middot; Ahmed Ibrahim</div>
-        <h2 class="doc-card-t">The Justification Fatigue</h2>
-        <div class="doc-card-d">Ahmed Ibrahim, twenty years in the NGO sector in East Africa, joins Kim Kucinskas and Thomas Jepson-Lay. He puts trust at the…</div>
-        <div class="doc-card-m">5 November 2026 &middot; 57 min &middot; essay available</div>
-      </div></a><a class="doc-card" href="/episodes/acting-or-acting/">
-      <div class="doc-card-thumb"><img src="https://i.ytimg.com/vi/GVBXQai3grM/hqdefault.jpg" alt="Acting, or Acting?" loading="lazy" width="480" height="360"/></div>
-      <div class="doc-card-body">
-        <div class="doc-card-k">Episode 12</div>
-        <h2 class="doc-card-t">Acting, or Acting?</h2>
-        <div class="doc-card-d">Kim Kucinskas comes back from three conferences in two weeks, the UNGA side events in New York, the WINGS Forum in Montreal and…</div>
-        <div class="doc-card-m">17 October 2026 &middot; 52 min &middot; essay available</div>
-      </div></a><a class="doc-card" href="/episodes/collaboration-over-control/">
-      <div class="doc-card-thumb"><img src="https://i.ytimg.com/vi/QYzV7tKraLI/hqdefault.jpg" alt="The Joy of Collaboration Over Control" loading="lazy" width="480" height="360"/></div>
-      <div class="doc-card-body">
-        <div class="doc-card-k">Episode 11 &middot; Susan le Jeune d&#39;Allegeershecque</div>
-        <h2 class="doc-card-t">The Joy of Collaboration Over Control</h2>
-        <div class="doc-card-d">A conversation with Susan le Jeune d&#39;Allegeershecque, Secretary General of St John International, the federation of independent…</div>
-        <div class="doc-card-m">20 September 2026 &middot; 66 min &middot; essay available</div>
-      </div></a><a class="doc-card" href="/episodes/inside-the-impact-alliance/">
-      <div class="doc-card-thumb"><img src="https://i.ytimg.com/vi/zr4ZHoHXXrg/hqdefault.jpg" alt="Inside the Impact Alliance" loading="lazy" width="480" height="360"/></div>
-      <div class="doc-card-body">
-        <div class="doc-card-k">Episode 10 &middot; Vanessa Self</div>
-        <h2 class="doc-card-t">Inside the Impact Alliance</h2>
-        <div class="doc-card-d">A conversation with Vanessa Self, Project Director of the Impact Alliance, the collaboration between CARE, Mercy Corps, and Save…</div>
-        <div class="doc-card-m">28 August 2026 &middot; 64 min &middot; essay available</div>
-      </div></a><a class="doc-card" href="/episodes/what-do-you-tell-the-next-generation/">
-      <div class="doc-card-thumb"><img src="https://i.ytimg.com/vi/KPgZ2FhQpb4/hqdefault.jpg" alt="What Do You Tell the Next Generation?" loading="lazy" width="480" height="360"/></div>
-      <div class="doc-card-body">
-        <div class="doc-card-k">Episode 9</div>
-        <h2 class="doc-card-t">What Do You Tell the Next Generation?</h2>
-        <div class="doc-card-d">Kim Kucinskas, Thomas Jepson-Lay, and Ali Al Mokdad work through a question all three keep getting asked, from students, emerging…</div>
-        <div class="doc-card-m">10 July 2026 &middot; 50 min &middot; essay available</div>
-      </div></a><a class="doc-card" href="/episodes/rethinking-risk-management/">
-      <div class="doc-card-thumb"><img src="https://i.ytimg.com/vi/m8wvagMeDQs/hqdefault.jpg" alt="Rethinking Risk Management in the Humanitarian and Development Sector" loading="lazy" width="480" height="360"/></div>
-      <div class="doc-card-body">
-        <div class="doc-card-k">Episode 8 &middot; Sabrina Segal</div>
-        <h2 class="doc-card-t">Rethinking Risk Management in the Humanitarian and Development Sector</h2>
-        <div class="doc-card-d">A conversation with Sabrina Segal, Director of The Risk Collaborative, on what risk actually is once you stop treating it as…</div>
-        <div class="doc-card-m">9 June 2026 &middot; 55 min &middot; essay available</div>
-      </div></a><a class="doc-card" href="/episodes/donations-collaboration-and-ai/">
-      <div class="doc-card-thumb"><img src="https://i.ytimg.com/vi/vPJAWTb2dPI/hqdefault.jpg" alt="Donations, Collaboration, and AI in the Room" loading="lazy" width="480" height="360"/></div>
-      <div class="doc-card-body">
-        <div class="doc-card-k">Episode 7</div>
-        <h2 class="doc-card-t">Donations, Collaboration, and AI in the Room</h2>
-        <div class="doc-card-d">Ali Al Mokdad opens with a Sunday morning at his door. A family with two children, collecting donations for an NGO, and his…</div>
-        <div class="doc-card-m">27 May 2026 &middot; 54 min &middot; essay available</div>
-      </div></a><a class="doc-card" href="/episodes/making-sense-of-the-sector/">
-      <div class="doc-card-thumb"><img src="https://i.ytimg.com/vi/7w_FXEcBzs4/hqdefault.jpg" alt="The Sector Is Changing. How Do You Make Sense Of It?" loading="lazy" width="480" height="360"/></div>
-      <div class="doc-card-body">
-        <div class="doc-card-k">Episode 6</div>
-        <h2 class="doc-card-t">The Sector Is Changing. How Do You Make Sense Of It?</h2>
-        <div class="doc-card-d">Kim Kucinskas returns from a month on the road and needs to think out loud. Ali Al Mokdad, Kim, and Thomas Jepson-Lay work…</div>
-        <div class="doc-card-m">7 May 2026 &middot; 51 min &middot; essay available</div>
-      </div></a><a class="doc-card" href="/episodes/identity-and-positionality/">
-      <div class="doc-card-thumb"><img src="https://i.ytimg.com/vi/bv47XLE50hw/hqdefault.jpg" alt="Who Are You in the Room, Identity vs Positionality, and Leadership in Times of Disruption" loading="lazy" width="480" height="360"/></div>
-      <div class="doc-card-body">
-        <div class="doc-card-k">Episode 5 &middot; Aisha Tambajang</div>
-        <h2 class="doc-card-t">Who Are You in the Room, Identity vs Positionality, and Leadership in Times of Disruption</h2>
-        <div class="doc-card-d">A conversation with humanitarian leader Aisha Tambajang on identity and positionality, and how individuals present themselves in…</div>
-        <div class="doc-card-m">29 March 2026 &middot; 52 min &middot; essay available</div>
-      </div></a><a class="doc-card" href="/episodes/ceo-perspective-urgent-patience/">
-      <div class="doc-card-thumb"><img src="https://i.ytimg.com/vi/qNM0NWeZ4fA/hqdefault.jpg" alt="The CEO Perspective, Urgent Patience, and Why Idealism Is Not Naivety" loading="lazy" width="480" height="360"/></div>
-      <div class="doc-card-body">
-        <div class="doc-card-k">Episode 4 &middot; Sofia Sprechmann Sineiro</div>
-        <h2 class="doc-card-t">The CEO Perspective, Urgent Patience, and Why Idealism Is Not Naivety</h2>
-        <div class="doc-card-d">Featuring Sofia Sprechmann Sineiro, former Secretary General of CARE International and locally led development advocate. Three…</div>
-        <div class="doc-card-m">7 March 2026 &middot; 58 min &middot; essay available</div>
-      </div></a><a class="doc-card" href="/episodes/leadership-under-pressure/">
-      <div class="doc-card-thumb"><img src="https://i.ytimg.com/vi/nQpnWvOoEio/hqdefault.jpg" alt="Humanitarian Leadership Under Pressure, Identity vs Strategy, and What Comes Next" loading="lazy" width="480" height="360"/></div>
-      <div class="doc-card-body">
-        <div class="doc-card-k">Episode 3</div>
-        <h2 class="doc-card-t">Humanitarian Leadership Under Pressure, Identity vs Strategy, and What Comes Next</h2>
-        <div class="doc-card-d">Leadership within pressurised humanitarian systems. The hosts contrast grassroots innovation with large institutional survival…</div>
-        <div class="doc-card-m">7 February 2026 &middot; 46 min &middot; essay available</div>
-      </div></a><a class="doc-card" href="/episodes/what-does-sector-mean/">
-      <div class="doc-card-thumb"><img src="https://i.ytimg.com/vi/VVe2TM2z5UI/hqdefault.jpg" alt="What Does Sector Mean, Leadership Tension, and Change" loading="lazy" width="480" height="360"/></div>
-      <div class="doc-card-body">
-        <div class="doc-card-k">Episode 2</div>
-        <h2 class="doc-card-t">What Does Sector Mean, Leadership Tension, and Change</h2>
-        <div class="doc-card-d">Responding to listener feedback by examining what &quot;sector&quot; terminology actually encompasses and whether it still holds relevance…</div>
-        <div class="doc-card-m">19 January 2026 &middot; 49 min &middot; essay available</div>
-      </div></a><a class="doc-card" href="/episodes/what-this-space-is-about/">
-      <div class="doc-card-thumb"><img src="https://i.ytimg.com/vi/FqxeBin5bbQ/hqdefault.jpg" alt="What This Space Is About, Leadership and Reflections" loading="lazy" width="480" height="360"/></div>
-      <div class="doc-card-body">
-        <div class="doc-card-k">Episode 1</div>
-        <h2 class="doc-card-t">What This Space Is About, Leadership and Reflections</h2>
-        <div class="doc-card-d">The inaugural episode introduces the programme&#39;s purpose. Hosts Kim Kucinskas, Thomas Jepson-Lay, and Ali Al Mokdad introduce…</div>
-        <div class="doc-card-m">13 December 2025 &middot; 38 min &middot; essay available</div>
-      </div></a></div>
+<body>
+<div class="room" id="room" aria-hidden="true"></div>
+
+<header class="top" id="top">
+  <a class="mark" href="/"><img src="/assets/episodes/mark.webp" alt="" width="34" height="34"/><span>The Sector Debrief<sup aria-hidden="true">&trade;</sup></span></a>
+  <nav aria-label="Main" id="nav">
+    <a href="/">Home</a>
+    <a href="/episodes/" aria-current="page">Episodes</a>
+    <a href="/practicing-tomorrows-humanity/">Spotlight Series</a>
+    <a href="/#audience">Audience Reach</a>
+    <a href="/#blog">Blog</a>
+    <a href="/#about">About</a>
+    <a href="/#contact">Contact</a>
+    <a href="https://youtube.com/playlist?list=PLOGUm1NuLP3RWdEXeMca2w3aU6tMoEI7L" target="_blank" rel="noopener noreferrer">Listen</a>
+  </nav>
+  <button class="find-open" id="findOpen" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Find</span></button>
+  <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+</header>
+
+<main id="main">
+  <h1 class="sr">Episodes</h1>
+  <noscript><style>.stage,.deck,.bill,.find-open,.menu{display:none!important}.top{position:static!important;height:auto!important;flex-wrap:wrap;padding-top:16px!important}.top::before{display:none}.top nav{position:static!important;flex-flow:row wrap!important;gap:0 22px!important;padding:0!important;background:none!important;box-shadow:none!important;visibility:visible!important;opacity:1!important;transform:none!important;font-size:16px!important}.plain{padding-top:22px!important}</style><ul class="plain">
+<li><a href="/episodes/a-year-of-the-sector-debrief/">A Year of The Sector Debrief</a><p>Episode 15, 16 December 2026, 52 min</p></li>
+<li><a href="/episodes/a-moral-story/">A Moral Story</a><p>Episode 14 with Yuriy Boyechko, 26 November 2026, 70 min</p></li>
+<li><a href="/episodes/the-justification-fatigue/">The Justification Fatigue</a><p>Episode 13 with Ahmed Ibrahim, 5 November 2026, 57 min</p></li>
+<li><a href="/episodes/acting-or-acting/">Acting, or Acting?</a><p>Episode 12, 17 October 2026, 52 min</p></li>
+<li><a href="/episodes/collaboration-over-control/">The Joy of Collaboration Over Control</a><p>Episode 11 with Susan le Jeune d&#39;Allegeershecque, 20 September 2026, 66 min</p></li>
+<li><a href="/episodes/inside-the-impact-alliance/">Inside the Impact Alliance</a><p>Episode 10 with Vanessa Self, 28 August 2026, 64 min</p></li>
+<li><a href="/episodes/what-do-you-tell-the-next-generation/">What Do You Tell the Next Generation?</a><p>Episode 9, 10 July 2026, 50 min</p></li>
+<li><a href="/episodes/rethinking-risk-management/">Rethinking Risk Management in the Humanitarian and Development Sector</a><p>Episode 8 with Sabrina Segal, 9 June 2026, 55 min</p></li>
+<li><a href="/episodes/donations-collaboration-and-ai/">Donations, Collaboration, and AI in the Room</a><p>Episode 7, 27 May 2026, 54 min</p></li>
+<li><a href="/episodes/making-sense-of-the-sector/">The Sector Is Changing. How Do You Make Sense Of It?</a><p>Episode 6, 7 May 2026, 51 min</p></li>
+<li><a href="/episodes/identity-and-positionality/">Who Are You in the Room, Identity vs Positionality, and Leadership in Times of Disruption</a><p>Episode 5 with Aisha Tambajang, 29 March 2026, 52 min</p></li>
+<li><a href="/episodes/ceo-perspective-urgent-patience/">The CEO Perspective, Urgent Patience, and Why Idealism Is Not Naivety</a><p>Episode 4 with Sofia Sprechmann Sineiro, 7 March 2026, 58 min</p></li>
+<li><a href="/episodes/leadership-under-pressure/">Humanitarian Leadership Under Pressure, Identity vs Strategy, and What Comes Next</a><p>Episode 3, 7 February 2026, 46 min</p></li>
+<li><a href="/episodes/what-does-sector-mean/">What Does Sector Mean, Leadership Tension, and Change</a><p>Episode 2, 19 January 2026, 49 min</p></li>
+<li><a href="/episodes/what-this-space-is-about/">What This Space Is About, Leadership and Reflections</a><p>Episode 1, 13 December 2025, 38 min</p></li>
+</ul></noscript>
+
+  <section class="stage" id="stage" aria-label="The chosen episode">
+    <div class="scenes" id="scenes"></div>
+    <div class="say" id="say">
+      <div class="words" id="words"></div>
+      <div class="acts">
+        <button class="watch" id="stWatch" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2v15.6L20 12z"/></svg>Watch</button>
+        <button class="about" id="stAbout" type="button">More</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="deck" id="deck" aria-label="All episodes">
+    <div class="run" id="run"></div>
+    <button class="frame" id="frame" type="button"><span class="win"><span class="gate"><span class="keep" id="win"></span></span></span><span class="edge a"></span><span class="edge b"><i></i></span></button>
+    <div class="under" id="under"></div>
+    <button class="nudge l can" id="prev" type="button" aria-label="Earlier along the row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button>
+    <button class="nudge r can" id="next" type="button" aria-label="Further along the row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button>
+  </section>
+
+  <section class="bill" id="bill" aria-label="The latest episode">
+    <button class="face" id="billPic" type="button" tabindex="-1" aria-hidden="true"></button>
+    <div class="tell"><div id="billWords"></div>
+      <div class="acts">
+        <button class="watch" id="hdWatch" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2v15.6L20 12z"/></svg>Watch</button>
+        <button class="about" id="hdAbout" type="button">More</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="rows" id="rows"></div>
 </main>
-<footer class="doc-foot"><div class="doc-foot-in">
-    <div class="doc-foot-grid">
-      <div>
-        <div class="doc-foot-brand"><span class="doc-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 10.5v1.5a6.5 6.5 0 0 0 13 0v-1.5"/><line x1="12" y1="18.5" x2="12" y2="21.5"/><line x1="8.5" y1="21.5" x2="15.5" y2="21.5"/></svg></span><span>The Sector Debrief<sup>&trade;</sup></span></div>
-        <p class="doc-foot-tag">&ldquo;The conversations that happen when the microphones are off.&rdquo;</p>
-        <p class="doc-foot-mail"><a href="mailto:hello@thesectordebrief.com">hello@thesectordebrief.com</a></p>
-      </div>
-      <div>
-        <h2>Navigate</h2>
-        <ul>
-          <li><a href="/">Home</a></li>
-          <li><a href="/episodes/">Episodes</a></li>
-          <li><a href="/blog/">Blog</a></li>
-          <li><a href="/about/">About</a></li>
-          <li><a href="/#contact">Contact</a></li>
-        </ul>
-      </div>
-      <div>
-        <h2>The Hosts</h2>
-        <ul>
-          <li><a href="/about/#ali-al-mokdad">Ali Al Mokdad</a></li>
-          <li><a href="/about/#kim-kucinskas">Kim Kucinskas</a></li>
-          <li><a href="/about/#thomas-jepson-lay">Thomas Jepson-Lay</a></li>
-        </ul>
-      </div>
-      <div>
-        <h2>Listen on</h2>
-        <div class="doc-orbs">
-          <a class="doc-orb yt" href="https://www.youtube.com/@TheSectorDebrief" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg></a>
-          <a class="doc-orb sp" href="https://open.spotify.com/show/1igMsRaLcEY9DN64GBDKbW" target="_blank" rel="noopener noreferrer" aria-label="Spotify"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.7 0 12 0zm5.5 17.3a.75.75 0 0 1-1 .25c-2.8-1.7-6.4-2.1-10.6-1.1a.75.75 0 1 1-.4-1.4c4.6-1 8.5-.6 11.7 1.3a.75.75 0 0 1 .3 1zm1.5-3.3a1 1 0 0 1-1.3.3c-3.3-2-8.3-2.6-12.2-1.4a1 1 0 0 1-.6-2c4.4-1.3 9.9-.7 13.7 1.7.5.3.6 1 .4 1.4zm.1-3.4C15.2 8.3 8.4 8 4.5 9.2a1.2 1.2 0 1 1-.7-2.3c4.5-1.4 12-1 16.7 1.8a1.2 1.2 0 0 1-1.4 2z"/></svg></a>
-          <a class="doc-orb ap" href="https://podcasts.apple.com/podcast/id1861790994" target="_blank" rel="noopener noreferrer" aria-label="Apple Podcasts"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.7 0 12 0zm0 4.7a4.6 4.6 0 1 1 0 9.2 4.6 4.6 0 0 1 0-9.2zm-2.2 13c0-.7.6-1.3 1.3-1.3h1.7c.8 0 1.4.6 1.4 1.3l-.7 4.5c-.1.6-.6 1-1.2 1h-.6c-.6 0-1.1-.4-1.2-1l-.7-4.5z"/></svg></a>
-          <a class="doc-orb ih" href="https://iheart.com/podcast/1333-the-sector-debrief-313409566" target="_blank" rel="noopener noreferrer" aria-label="iHeart"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.6s-7.5-4.5-9.5-9.4C1 8.4 3.4 4.4 7 4.4c2.2 0 3.7 1.3 5 3 1.3-1.7 2.8-3 5-3 3.6 0 6 4 4.5 7.8C19.5 17 12 21.6 12 21.6z"/></svg></a>
-        </div>
-      </div>
-    </div>
-    <div class="doc-foot-copy">
-      <span>&copy; 2026 The Sector Debrief<sup>&trade;</sup>. All rights reserved.</span>
-      <span>Conversations that shape the future</span>
-    </div>
-  </div></footer>
+
+<footer class="end">
+  <img src="/assets/paint/braid.webp" alt="" loading="lazy" width="1800" height="387"/>
+  <p>The Sector Debrief, with Kim Kucinskas, Thomas Jepson-Lay and Ali Al Mokdad.</p>
+  <p class="listen"><a href="https://www.youtube.com/@TheSectorDebrief" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://open.spotify.com/show/1igMsRaLcEY9DN64GBDKbW" target="_blank" rel="noopener noreferrer">Spotify</a><a href="https://podcasts.apple.com/podcast/id1861790994" target="_blank" rel="noopener noreferrer">Apple Podcasts</a></p>
+</footer>
+
+<div class="veil" id="veil" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" hidden></div>
+<div class="finder" id="finder" role="dialog" aria-modal="true" aria-label="Find an episode" hidden></div>
+<div class="cinema" id="cinema" role="dialog" aria-modal="true" aria-label="Watch" hidden></div>
+<p class="sr" id="live" aria-live="polite"></p>
+
+<script>window.EP = [{"n":15,"youtube":"19RviZF5_pU","slug":"a-year-of-the-sector-debrief","title":"A Year of The Sector Debrief","guest":null,"role":null,"date":"2026-12-16","duration":"52 min","description":"In this episode, the last of 2026, Kim Kucinskas, Thomas Jepson-Lay and Ali Al Mokdad look back on a year of The Sector Debrief, with no guest and no plan. Thomas on feeling calmer than a year ago, on why the questions need to get bigger, on what value a big Global North INGO or the United Nations still has in selling its model when AI is going to let every local organisation access the same level of technical expertise, and on the role humanitarian organisations could play in helping communities through the transition ahead. Kim on discernment, the value of pausing, civil society, and values as the spine. Ali on the show as an experiment rather than just a podcast, and on the difference between the time teller and the clock builder.","themes":["Reflection","Leadership","Values"],"spotify":"6l3PX41bnFnScgmdV0c7le","apple":"1000807867689","transcript":true},{"n":14,"youtube":"UUnDc94T1bk","slug":"a-moral-story","title":"A Moral Story","guest":"Yuriy Boyechko","role":"Founder and CEO, Hope for Ukraine","date":"2026-11-26","duration":"70 min","description":"Yuriy Boyechko, founder and CEO of Hope for Ukraine and author of the forthcoming book Defiant Hope, joins Kim Kucinskas, Thomas Jepson-Lay and Ali Al Mokdad. Ali starts with the numbers: about $5 million in revenue, around 90% of it going to programmes, and millions of people reached. Yuriy's answer is operations: around 1,500 volunteers on the ground, vendors reassessed every week, food bought from Ukrainian producers, and an app his team built, \"DoorDash for humanitarian aid\", that tracks aid from the warehouse to the distribution. He talks about 2023, when revenue dropped 75% in one year, and the decision to innovate, with programming built around what is needed most on the ground, from a solar energy programme that began with one generator bought at Costco to rescuing abandoned pets. He also tells the story of Natalia in Kherson, whose answer to every suggestion to leave is the same: if not us, then who? Thomas on how the international system rolled into Ukraine with the same model it uses everywhere else, and on the difference between scale and replicability. Kim on the intersection between impact and operations, and on whether everything needs to scale. Ali on energy as humanitarian assistance, a type of programming the sector still does not fully embrace.","themes":["Operations","Innovation","Hope"],"spotify":"54DKKEG9m916CkJCYQmZLM","apple":"1000804150800","transcript":true},{"n":13,"youtube":"sYCLKcam7aM","slug":"the-justification-fatigue","title":"The Justification Fatigue","guest":"Ahmed Ibrahim","role":"Twenty years in the NGO sector in East Africa","date":"2026-11-05","duration":"57 min","description":"Ahmed Ibrahim, twenty years in the NGO sector in East Africa, joins Kim Kucinskas and Thomas Jepson-Lay. He puts trust at the centre of leading through cuts, and names the gap between the people who set the strategy and the operations, finance and HR teams who have to carry it. He describes a region where the money has fallen to a fraction of what it was while displacement has gone from half a million people to more than three million, and organisations that cut from the bottom up. Donor fatigue is the popular word; what he lives with is justification fatigue and change fatigue. His rule: when you ask me to do more, tell me also what to stop. Thomas on why everyone agrees something has to drop until it is their thing, why the funding cuts were the trigger and not the cause, and why leaders who know the language of change still have to back it up with what they do. Kim on the moment money gets scarce and the mission and your own people end up at odds. It lands on trust, and on why trust is expensive.","themes":["Trust","Change","Leadership"],"spotify":"1RL8I6SmnY2RVWkwoq2iN3","apple":"1000799810480","transcript":true},{"n":12,"youtube":"GVBXQai3grM","slug":"acting-or-acting","title":"Acting, or Acting?","guest":null,"role":null,"date":"2026-10-17","duration":"52 min","description":"Kim Kucinskas comes back from three conferences in two weeks, the UNGA side events in New York, the WINGS Forum in Montreal and the InterAction annual conference in Washington, with a notebook full of the same words: trust, solidarity, collaboration, humility. One line from the WINGS opening stuck with her: act, as a verb, has two meanings. You can take action, or you can be an actor in a performance. Kim Kucinskas, Thomas Jepson-Lay and Ali Al Mokdad work through what those words are doing, and whether the sector is walking the talk or performing a part it thinks it is supposed to play. Ali Al Mokdad hears the same talking points recycled in Brussels, watches them lose their meaning in translation, and asks whether an NGO class has grown up that lives in the abstract while everything real happens outside it. Thomas Jepson-Lay asks whether this season will look like a pivot in hindsight, and brings a pole and a group of people holding it, attuned to one person's breathing, to show how collaboration works and how small things become scale. For him, the leaders thriving now are the ones stepping out of familiar discomforts into unknown ones. Kim Kucinskas argues that collaboration is a discipline rather than a sentiment, that there is no risk-free choice at a crucible moment, and that the hopeful shift is towards relational and moral language. It closes where these conversations tend to land: on leadership, with moral purpose at the centre of it.","themes":["Collaboration","Language","Leadership"],"spotify":"0HgP1GF8szASRzmvXNjUrl","apple":"1000796828461","transcript":true},{"n":11,"youtube":"QYzV7tKraLI","slug":"collaboration-over-control","title":"The Joy of Collaboration Over Control","guest":"Susan le Jeune d'Allegeershecque","role":"Secretary General, St John International","date":"2026-09-20","duration":"66 min","description":"A conversation with Susan le Jeune d'Allegeershecque, Secretary General of St John International, the federation of independent St John charities present in 44 countries and territories, more than 900 years after it began caring for pilgrims in the Holy Land. St John never had to localise, because it was locally led by design, and Susan is candid about what that costs: in a loose federation, oversight is exercised by cooperation, not coercion. She walks through what the centre is for, the relationship agreement that all but three of the smaller establishments welcomed, the tough decisions on leaders who no longer live the values, and the joy of leading without control. Kim Kucinskas asks about the people who do not make it across the bridge, Thomas Jepson-Lay asks how expensive values are to live, and Ali Al Mokdad explains why the electric light did not come from improving the candles. Then the microphones stay on for a hosts-only Hot Debrief: is the sector's problem psychological or structural?","themes":["Localisation","Leadership","Federations"],"spotify":"0G13EFNnp9etOluDCAQAAB","apple":"1000790830169","transcript":true},{"n":10,"youtube":"zr4ZHoHXXrg","slug":"inside-the-impact-alliance","title":"Inside the Impact Alliance","guest":"Vanessa Self","role":"Project Director, the Impact Alliance","date":"2026-08-28","duration":"64 min","description":"A conversation with Vanessa Self, Project Director of the Impact Alliance, the collaboration between CARE, Mercy Corps, and Save the Children created when three CEOs, Michelle Nunn of CARE, Tjada D'Oyen McKenna of Mercy Corps, and Janti Soeripto of Save the Children, came together aiming for deeper collaboration and efficiency. Vanessa Self is honest about the initiative: collaboration is slower, harder, and less intuitive than the slogans suggest. And honest about what it opened: while the sector talked about what to cut, this became a space for what could be. She walks through the three workstreams that survived the testing of 81 possibilities: collaborative procurement, with potential savings she puts at around ten million dollars over the coming year, a community insights engine she calls accountability, but not as you know it, and scale works, which takes interventions that already have an evidence base and helps governments scale them. Along the way, partnership mapping revealed the organisations share only around 2% of their partners. Ali Al Mokdad draws the line between efficiency and transformation, Kim Kucinskas presses on how change happens in a system designed to keep organisations fragmented, and Thomas Jepson-Lay calls the Alliance a canary in the coal mine. And when the conversation ends, the microphones stay on: Kim, Thomas, and Ali stay behind for a Hot Debrief on what the Impact Alliance really signals about how willing the sector is to change.","themes":["Collaboration","INGOs","Transformation"],"spotify":"0IvEBmb5qiBegImcgjOdyt","apple":"1000786466211","transcript":true},{"n":9,"youtube":"KPgZ2FhQpb4","slug":"what-do-you-tell-the-next-generation","title":"What Do You Tell the Next Generation?","guest":null,"role":null,"date":"2026-07-10","duration":"50 min","description":"Kim Kucinskas, Thomas Jepson-Lay, and Ali Al Mokdad work through a question all three keep getting asked, from students, emerging leaders, and colleagues who lost their jobs: what do you tell someone about a career in humanitarian and development work now that the old pathway in has broken? The conversation moves from motivation versus identity, the job is only the vehicle for the values you enact, to Ali Al Mokdad's distinction between purpose and task, the task is disappearing into AI while the purpose of a role, building judgement and learning how an organisation actually works, must not. Kim Kucinskas presses on where the next generation earns hard-won judgement if the entry-level work is automated away. It gets honest about private truths and public lies, the sector fracturing, and humanitarian diplomacy as the work of keeping the door open, and closes on the strange advantage emerging leaders have: they do not need to unlearn a version of leadership built for a world that no longer exists.","themes":["Next Generation","AI","Leadership"],"spotify":"0jU46ZXjnlXPsbBbFrfint","apple":"1000776296972","transcript":true},{"n":8,"youtube":"m8wvagMeDQs","slug":"rethinking-risk-management","title":"Rethinking Risk Management in the Humanitarian and Development Sector","guest":"Sabrina Segal","role":"Director, The Risk Collaborative","date":"2026-06-09","duration":"55 min","description":"A conversation with Sabrina Segal, Director of The Risk Collaborative, on what risk actually is once you stop treating it as compliance. Sabrina, Kim Kucinskas, Thomas Jepson-Lay, and Ali Al Mokdad work through risk as the effect of uncertainty on objectives, which means threats and opportunities, not a register of bad things that gets dusted off once a quarter for the trustees. The conversation moves from why so much of the sector still does risk as a tick-box exercise, to risk sharing instead of risk transfer (a woven rope, not a chain where the weakest, least-resourced link is the one expected to break), to using the language of risk as a Trojan horse to get localization and power-balancing into the rooms where funders actually sit. It closes on what Ali Al Mokdad calls the generational fight: clearing out the outdated governance and process so the sector can focus on the problems that matter.","themes":["Risk","Risk Sharing","Localization"],"spotify":"27YS2XImPg97PKeQRwEd9S","apple":"1000771818174","transcript":true},{"n":7,"youtube":"vPJAWTb2dPI","slug":"donations-collaboration-and-ai","title":"Donations, Collaboration, and AI in the Room","guest":null,"role":null,"date":"2026-05-27","duration":"54 min","description":"Ali Al Mokdad opens with a Sunday morning at his door. A family with two children, collecting donations for an NGO, and his trained brain immediately runs through overhead, restricted funds, disallowed costs. Then it stops. Kim Kucinskas, Thomas Jepson-Lay, and Ali Al Mokdad sit with what just happened: this is not only a funding problem, it is a social contract problem. The conversation widens into AI in the workplace (productivity gains that get clawed back, atrophy, agents that do not collaborate with each other) and collaboration as a discipline rather than a slogan.","themes":["Donations","Collaboration","AI"],"spotify":"4o54hnAjlcdYuT6QoFe32j","apple":"1000769882994","transcript":true},{"n":6,"youtube":"7w_FXEcBzs4","slug":"making-sense-of-the-sector","title":"The Sector Is Changing. How Do You Make Sense Of It?","guest":null,"role":null,"date":"2026-05-07","duration":"51 min","description":"Kim Kucinskas returns from a month on the road and needs to think out loud. Ali Al Mokdad, Kim, and Thomas Jepson-Lay work through what it means to make sense of a sector in transition. What is civil society for, and why are people no longer experiencing it as a public good? Not just a funding problem. A social contract problem.","themes":["Civil Society","Transition","Sense-Making"],"spotify":"4Ejd8obB9EnjGZYmXe0A4E","apple":"1000766617149","transcript":true},{"n":5,"youtube":"bv47XLE50hw","slug":"identity-and-positionality","title":"Who Are You in the Room, Identity vs Positionality, and Leadership in Times of Disruption","guest":"Aisha Tambajang","role":"Humanitarian and development practitioner","date":"2026-03-29","duration":"52 min","description":"A conversation with humanitarian leader Aisha Tambajang on identity and positionality, and how individuals present themselves in different spaces across geography and power structures. The hosts examine ancestral responsibility, values-based leadership, and the distinction between \"rushing to fix\" versus \"curiosity to solve.\" Reflections on institutional tensions between headquarters and field operations, and what unscripted, honest dialogue about sector challenges actually looks like.","themes":["Identity","Leadership","Power"],"spotify":"0FVkSPE4Boskkc9EI7npnW","apple":"1000758057302","transcript":true},{"n":4,"youtube":"qNM0NWeZ4fA","slug":"ceo-perspective-urgent-patience","title":"The CEO Perspective, Urgent Patience, and Why Idealism Is Not Naivety","guest":"Sofia Sprechmann Sineiro","role":"Former Secretary General, CARE International","date":"2026-03-07","duration":"58 min","description":"Featuring Sofia Sprechmann Sineiro, former Secretary General of CARE International and locally led development advocate. Three decades of experience distilled into a conversation on balancing authenticity with institutional survival. Topics include pragmatic optimism, values integrity during crises, and what locally led development truly means beyond terminology. Ali Al Mokdad shares personal crisis management techniques.","themes":["CEO Insight","Localization","Idealism"],"spotify":"6lvk4kBR5tsPUJGyAzsOnL","apple":"1000753768696","transcript":true},{"n":3,"youtube":"nQpnWvOoEio","slug":"leadership-under-pressure","title":"Humanitarian Leadership Under Pressure, Identity vs Strategy, and What Comes Next","guest":null,"role":null,"date":"2026-02-07","duration":"46 min","description":"Leadership within pressurised humanitarian systems. The hosts contrast grassroots innovation with large institutional survival modes. Discussion addresses values under stress, reputational risks, and organisational sustainability during transformation. A focus on systems breaking down and emerging alternatives, and the uncomfortable but necessary changes the sector keeps deferring.","themes":["Pressure","Strategy","Transformation"],"spotify":"1v1acR3i1iPtznFznDGCAd","apple":"1000748656621","transcript":true},{"n":2,"youtube":"VVe2TM2z5UI","slug":"what-does-sector-mean","title":"What Does Sector Mean, Leadership Tension, and Change","guest":null,"role":null,"date":"2026-01-19","duration":"49 min","description":"Responding to listener feedback by examining what \"sector\" terminology actually encompasses and whether it still holds relevance. Addresses humanitarian diplomacy, escalating leadership friction, and reputational challenges. A discussion of systemic breakdown and emerging alternatives, considering transition damages and the necessity of abandoning outdated approaches.","themes":["Terminology","Diplomacy","Change"],"spotify":"4a9XnwMbX5MrgA2fvONekL","apple":"1000745878483","transcript":true},{"n":1,"youtube":"FqxeBin5bbQ","slug":"what-this-space-is-about","title":"What This Space Is About, Leadership and Reflections","guest":null,"role":null,"date":"2025-12-13","duration":"38 min","description":"The inaugural episode introduces the programme's purpose. Hosts Kim Kucinskas, Thomas Jepson-Lay, and Ali Al Mokdad introduce their leadership perspectives and the personal reflection methodologies they use to think systematically about sector challenges. The opening note: this won't be a polished podcast. It will be honest.","themes":["Origins","Reflection","Leadership"],"spotify":"7pW2MHu6LQOKrd0AnN1zaP","apple":"1000741523685","transcript":true}];
+/* if the page's script never arrives or cannot run, the plain list takes its place */
+window.plain = function () { var h = document.documentElement, n = document.querySelector('noscript'); if (n && h.className.indexOf('wait') > -1) { h.className = ''; n.outerHTML = n.textContent; } };
+setTimeout(window.plain, 9000);</script>
+<script src="/js/episodes.js?v=1" onerror="plain()"></script>
 </body>
 </html>

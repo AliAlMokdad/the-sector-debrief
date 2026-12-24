@@ -3,6 +3,23 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <!-- The episodes have their own page, /episodes/. Every older address still arrives there: #episodes, #episodes/<slug>
+       and ?search=<words>. A window that is open over the home page keeps its address and stays here.
+       Coming back from there, or by the Back button, the opening curtain is skipped. -->
+  <style>.gone,.gone body{background:#160A1C}.gone body>*{display:none!important}.quick .intro{display:none!important}</style>
+  <script>
+    (function () {
+      var h = location.hash.slice(1), s = history.state, q = new URLSearchParams(location.search).get('search'), m = /^episodes(?:\/([a-z0-9-]+)?)?$/.exec(h), d = document.documentElement;
+      if (m && m[1] && s && s.win && s.page !== 'episodes') m = q = null;
+      if (m || (q && (!h || h === 'home'))) {
+        window.goneToEpisodes = true; d.className += ' gone';
+        location.replace('/episodes/' + (q ? '?search=' + encodeURIComponent(q) : m && m[1] ? '#' + m[1] : ''));
+        return;
+      }
+      var way = (performance.getEntriesByType('navigation')[0] || {}).type;
+      if (way === 'back_forward' || document.referrer.indexOf(location.origin + '/episodes/') === 0) d.className += ' quick';
+    })();
+  </script>
   <title>The Sector Debrief · Honest Humanitarian &amp; Development Podcast</title>
   <meta name="description" content="Honest podcast on humanitarian and development leadership and reform. Real conversations on aid, power, localization, and the future of crisis response."/>
 
@@ -126,7 +143,7 @@
       "@type": "SearchAction",
       "target": {
         "@type": "EntryPoint",
-        "urlTemplate": "https://thesectordebrief.com/?search={search_term_string}#episodes"
+        "urlTemplate": "https://thesectordebrief.com/episodes/?search={search_term_string}"
       },
       "query-input": "required name=search_term_string"
     }
@@ -1624,7 +1641,7 @@
     </a>
     <ul class="nav-links" id="primary-nav">
       <li><a data-nav="home"     href="#home">Home</a></li>
-      <li><a data-nav="episodes" href="#episodes">Episodes</a></li>
+      <li><a href="/episodes/">Episodes</a></li>
       <li><a href="/practicing-tomorrows-humanity/">Spotlight series</a></li>
       <li><a data-nav="audience" href="#audience">Audience reach</a></li>
       <li><a data-nav="blog"     href="#blog">Blog</a></li>
@@ -1706,7 +1723,7 @@
   <div class="stats">
     <div class="stats-grid stats-grid-3 reveal-stagger">
       <div class="stat">
-        <a class="stat-link" data-nav="episodes" href="#episodes" aria-label="15 episodes released, open Episodes"><div class="stat-num" id="stat-episodes">15</div></a>
+        <a class="stat-link" href="/episodes/" aria-label="15 episodes released, open Episodes"><div class="stat-num" id="stat-episodes">15</div></a>
         <div class="stat-label">Episodes Released</div>
       </div>
       <div class="stat">
@@ -1727,7 +1744,7 @@
         <div class="section-eyebrow">Latest Episodes</div>
         <h2 class="section-title" data-split>Fresh from <em>the table</em></h2>
       </div>
-      <a class="section-link" data-nav="episodes" href="#episodes">All Episodes →</a>
+      <a class="section-link" href="/episodes/">All Episodes →</a>
     </div>
     <div class="episodes-grid reveal-stagger" id="home-episodes"></div>
 
@@ -1801,50 +1818,6 @@
   </div>
 
 </main>
-
-<!-- ═══════ EPISODES PAGE ═══════ -->
-<div class="page" data-page="episodes" id="main-episodes" tabindex="-1">
-  <!-- decorative page brushes -->
-  <svg class="page-brush page-brush-a" viewBox="0 0 200 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <path d="M5,40 Q50,5 100,40 T195,40" stroke="#1E3D7A" stroke-width="14" fill="none" stroke-linecap="round" opacity="0.5"/>
-  </svg>
-  <svg class="page-brush page-brush-b" viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <path d="M10,50 Q80,5 140,55 T230,40" stroke="#B83A2A" stroke-width="13" fill="none" stroke-linecap="round" opacity="0.45"/>
-  </svg>
-  <svg class="page-brush page-brush-c" viewBox="0 0 220 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <path d="M5,30 L210,30" stroke="#E8B82C" stroke-width="20" fill="none" stroke-linecap="round" opacity="0.55"/>
-  </svg>
-  <svg class="page-brush page-brush-d" viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <path d="M10 50 Q80 5 140 55 T230 40" stroke="#2A4530" stroke-width="11" fill="none" stroke-linecap="round" opacity="0.4"/>
-  </svg>
-
-  <section style="padding-top: 140px;">
-    <h1 class="visually-hidden">Every episode of The Sector Debrief</h1>
-    <div class="section-head reveal">
-      <div>
-        <div class="section-eyebrow">Every Episode</div>
-        <h2 class="section-title" data-split>The full <em>archive</em></h2>
-      </div>
-      <a class="section-link" href="https://youtube.com/playlist?list=PLOGUm1NuLP3RWdEXeMca2w3aU6tMoEI7L" target="_blank" rel="noopener noreferrer">YouTube Playlist ↗</a>
-    </div>
-
-    <!-- The First Ten: the milestone film, its own feature above the archive -->
-    <div class="film-feature reveal" id="film-feature"></div>
-
-    <!-- Featured (latest) episode -->
-    <div class="ep-featured reveal" id="ep-featured"></div>
-
-    <!-- Search bar -->
-    <div class="filter-bar reveal">
-      <div class="search-box">
-        <label for="search-input" class="visually-hidden">Search episodes</label>
-        <input type="search" id="search-input" name="search" autocomplete="off" autocorrect="off" autocapitalize="off" inputmode="search" enterkeyhint="search" aria-label="Search episodes by title, theme, guest, or topic" placeholder="Search by title, theme, guest, or topic..."/>
-      </div>
-    </div>
-
-    <div class="episodes-grid reveal-stagger" id="episodes-grid"></div>
-  </section>
-</div>
 
 <!-- ═══════ AUDIENCE REACH PAGE (laptop only) ═══════ -->
 <div class="page" data-page="audience" id="main-audience" tabindex="-1">
@@ -2185,7 +2158,7 @@
         <h2 class="footer-heading">Navigate</h2>
         <ul class="footer-links">
           <li><a data-nav="home"     href="/">Home</a></li>
-          <li><a data-nav="episodes" href="/episodes/">Episodes</a></li>
+          <li><a href="/episodes/">Episodes</a></li>
           <li><a data-nav="blog"     href="/blog/">Blog</a></li>
           <li><a data-nav="about"    href="/about/">About</a></li>
           <li><a data-nav="contact"  href="#contact">Contact</a></li>
@@ -2270,8 +2243,8 @@
 <!-- if the scripts below never arrive, the first page shows anyway when the curtain lifts -->
 <script>setTimeout(function(){if(!document.querySelector('.page.active'))document.getElementById('main-home').classList.add('active')},12000)</script>
 <script src="js/data.js?v=2026-12-23n"></script>
-<script src="js/motion.js?v=2026-12-23b"></script>
-<script src="js/app.js?v=2026-12-23n"></script>
+<script src="js/motion.js?v=2026-12-24a"></script>
+<script src="js/app.js?v=2026-12-24a"></script>
 <script src="js/fourthchair.js?v=2026-12-23e"></script>
 <script>window.LL_V="4";window.LL={film:"film",idle:["together"],cuts:[[0.28, "yellow", 0], [1.4, "red", 0], [2.6, "blue", 0], [3.72, "orange", 0], [4.8, "plum", 0], [5.88, "red", 0], [7.0, "plum", 0], [9.08, "yellow", 1]]};</script>
 <script src="js/living-logo.js?v=4"></script>

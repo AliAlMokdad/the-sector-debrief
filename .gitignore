@@ -17,3 +17,5 @@ node_modules/
 
 # the eleven short clips behind /the-first-ten/ are deliberate (about 0.9 MB in total)
 !assets/wall/*.mp4
+# the short films of the Episodes page (cards, big pictures, the coming series), about 45 MB
+!assets/episodes/*.mp4

@@ -31,9 +31,10 @@ const { EPISODES, BLOG_POSTS, HOSTS, GUESTS, PLATFORMS, STATS, episodeOn } = req
 const SITE = 'https://thesectordebrief.com';
 const ASSET_V = '2026-12-23h';
 const PAINT_V = '2'; // the painted strokes on /blog/ and /about/ (css/paint.css, js/paint.js, assets/paint)
+const EPS_V = '1'; // the Episodes page (css/episodes.css, js/episodes.js); its pictures and films carry their own number inside js/episodes.js
 const LIVE_V = '4'; // living portraits on /about/ (js, css, clips)
 const CHAIR_V = '2026-12-23e';                // cache-bust for the Fourth Chair widget on episode pages                 // cache-bust for /css and shared assets
-const TODAY = '2026-12-23';
+const TODAY = '2026-12-24';
 // the hand-built pages: the day their text last changed
 const HAND_BUILT = { '/100000-viewers-and-listeners/': '2026-09-13', '/practicing-tomorrows-humanity/': '2026-12-22', '/practicing-tomorrows-humanity/announcement/': '2026-12-22', '/painting/': '2026-12-22' };
                      // build date (Date.now is avoided for reproducibility)
@@ -904,32 +905,135 @@ function buildBlogPage(post) {
 function buildEpisodesHub() {
   const url = SITE + '/episodes/';
   const crumbs = [{ name: 'Home', path: '/', url: SITE + '/' }, { name: 'Episodes', path: '/episodes/', url }];
-  const cards = EPISODES.map(ep => {
-    const essay = BLOG_POSTS.find(p => p.epId === ep.id);
-    return `<a class="doc-card" href="/episodes/${ep.slug}/">
-      <div class="doc-card-thumb"><img src="${ytThumb(ep.id)}" alt="${esc(ep.title)}" loading="lazy" width="480" height="360"/></div>
-      <div class="doc-card-body">
-        <div class="doc-card-k">Episode ${ep.n}${ep.guest ? ' &middot; ' + esc(ep.guest) : ''}</div>
-        <h2 class="doc-card-t">${esc(ep.title)}</h2>
-        <div class="doc-card-d">${esc(clip(ep.description, 130))}</div>
-        <div class="doc-card-m">${fmtDate(ep.date)} &middot; ${esc(ep.duration)}${essay ? ' &middot; essay available' : ''}</div>
-      </div></a>`;
-  }).join('');
+  const title = 'Episodes | The Sector Debrief';
+  const desc = `All ${EPISODES.length} episodes of The Sector Debrief, the honest humanitarian and development podcast hosted by Ali Al Mokdad, Kim Kucinskas, and Thomas Jepson-Lay.`;
   const itemList = {
     '@context': 'https://schema.org', '@type': 'CollectionPage',
-    name: 'Episodes | The Sector Debrief', url,
+    name: title, url,
     mainEntity: { '@type': 'ItemList', itemListElement: EPISODES.map((ep, i) => ({
       '@type': 'ListItem', position: i + 1, url: episodeUrl(ep), name: ep.title })) },
   };
-  const body = `${crumbHtml(crumbs)}
-<div class="doc-hub-head"><div class="doc-eyebrow">All episodes</div><h1>Every conversation, in one place</h1>
-<p>Honest talk about humanitarian and development work, hosted by Ali Al Mokdad, Kim Kucinskas, and Thomas Jepson-Lay. ${EPISODES.length} episodes and counting.</p></div>
-<div class="doc-grid">${cards}</div>`;
-  return shell({
-    title: 'Episodes | The Sector Debrief',
-    desc: `All ${EPISODES.length} episodes of The Sector Debrief, the honest humanitarian and development podcast hosted by Ali Al Mokdad, Kim Kucinskas, and Thomas Jepson-Lay.`,
-    canonical: url, ogType: 'website', active: 'episodes', jsonld: [itemList, crumbLD(crumbs)], body,
-  });
+  // what js/episodes.js builds the page from
+  const data = EPISODES.map(ep => ({
+    n: ep.n, youtube: ep.id, slug: ep.slug, title: ep.title, guest: ep.guest || null,
+    role: ((GUESTS.find(g => g.epN === ep.n) || {}).role) || null,
+    date: ep.date, duration: ep.duration, description: ep.description, themes: ep.themes,
+    spotify: ep.spotify, apple: ep.apple, transcript: !!ep.transcript }));
+  const play = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2v15.6L20 12z"/></svg>';
+  const list = EPISODES.map(ep => `<li><a href="/episodes/${ep.slug}/">${esc(ep.title)}</a><p>Episode ${ep.n}${ep.guest ? ' with ' + esc(ep.guest) : ''}, ${fmtDate(ep.date)}, ${esc(ep.duration)}</p></li>`).join('\n');
+  return `<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(desc)}"/>
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"/>
+  <link rel="canonical" href="${url}"/>
+  <meta name="theme-color" content="#160A1C"/>
+  <link rel="icon" href="/favicon.ico" sizes="32x32"/>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"/>
+  <link rel="manifest" href="/site.webmanifest"/>
+  <link rel="alternate" type="application/rss+xml" title="The Sector Debrief" href="https://anchor.fm/s/10c257648/podcast/rss"/>
+  <meta property="og:title" content="${esc(title)}"/>
+  <meta property="og:description" content="${esc(desc)}"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:url" content="${url}"/>
+  <meta property="og:site_name" content="The Sector Debrief"/>
+  <meta property="og:image" content="${OG_DEFAULT}"/>
+  <meta property="og:image:alt" content="${esc(title)}"/>
+  <meta property="og:locale" content="en_GB"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:title" content="${esc(title)}"/>
+  <meta name="twitter:description" content="${esc(desc)}"/>
+  <meta name="twitter:image" content="${OG_DEFAULT}"/>
+  <meta name="twitter:image:alt" content="${esc(title)}"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,400&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600&display=swap"/>
+  <link rel="stylesheet" href="/css/episodes.css?v=${EPS_V}"/>
+  <script type="application/ld+json">${ldJson(itemList)}</script>
+  <script type="application/ld+json">${ldJson(crumbLD(crumbs))}</script>
+  <script>document.documentElement.className = 'wait'</script>
+</head>
+<body>
+<div class="room" id="room" aria-hidden="true"></div>
+
+<header class="top" id="top">
+  <a class="mark" href="/"><img src="/assets/episodes/mark.webp" alt="" width="34" height="34"/><span>The Sector Debrief<sup aria-hidden="true">&trade;</sup></span></a>
+  <nav aria-label="Main" id="nav">
+    <a href="/">Home</a>
+    <a href="/episodes/" aria-current="page">Episodes</a>
+    <a href="/practicing-tomorrows-humanity/">Spotlight Series</a>
+    <a href="/#audience">Audience Reach</a>
+    <a href="/#blog">Blog</a>
+    <a href="/#about">About</a>
+    <a href="/#contact">Contact</a>
+    <a href="https://youtube.com/playlist?list=PLOGUm1NuLP3RWdEXeMca2w3aU6tMoEI7L" target="_blank" rel="noopener noreferrer">Listen</a>
+  </nav>
+  <button class="find-open" id="findOpen" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Find</span></button>
+  <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+</header>
+
+<main id="main">
+  <h1 class="sr">Episodes</h1>
+  <noscript><style>.stage,.deck,.bill,.find-open,.menu{display:none!important}.top{position:static!important;height:auto!important;flex-wrap:wrap;padding-top:16px!important}.top::before{display:none}.top nav{position:static!important;flex-flow:row wrap!important;gap:0 22px!important;padding:0!important;background:none!important;box-shadow:none!important;visibility:visible!important;opacity:1!important;transform:none!important;font-size:16px!important}.plain{padding-top:22px!important}</style><ul class="plain">
+${list}
+</ul></noscript>
+
+  <section class="stage" id="stage" aria-label="The chosen episode">
+    <div class="scenes" id="scenes"></div>
+    <div class="say" id="say">
+      <div class="words" id="words"></div>
+      <div class="acts">
+        <button class="watch" id="stWatch" type="button">${play}Watch</button>
+        <button class="about" id="stAbout" type="button">More</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="deck" id="deck" aria-label="All episodes">
+    <div class="run" id="run"></div>
+    <button class="frame" id="frame" type="button"><span class="win"><span class="gate"><span class="keep" id="win"></span></span></span><span class="edge a"></span><span class="edge b"><i></i></span></button>
+    <div class="under" id="under"></div>
+    <button class="nudge l can" id="prev" type="button" aria-label="Earlier along the row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button>
+    <button class="nudge r can" id="next" type="button" aria-label="Further along the row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button>
+  </section>
+
+  <section class="bill" id="bill" aria-label="The latest episode">
+    <button class="face" id="billPic" type="button" tabindex="-1" aria-hidden="true"></button>
+    <div class="tell"><div id="billWords"></div>
+      <div class="acts">
+        <button class="watch" id="hdWatch" type="button">${play}Watch</button>
+        <button class="about" id="hdAbout" type="button">More</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="rows" id="rows"></div>
+</main>
+
+<footer class="end">
+  <img src="/assets/paint/braid.webp" alt="" loading="lazy" width="1800" height="387"/>
+  <p>The Sector Debrief, with Kim Kucinskas, Thomas Jepson-Lay and Ali Al Mokdad.</p>
+  <p class="listen"><a href="https://www.youtube.com/@TheSectorDebrief" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://open.spotify.com/show/1igMsRaLcEY9DN64GBDKbW" target="_blank" rel="noopener noreferrer">Spotify</a><a href="https://podcasts.apple.com/podcast/id1861790994" target="_blank" rel="noopener noreferrer">Apple Podcasts</a></p>
+</footer>
+
+<div class="veil" id="veil" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" hidden></div>
+<div class="finder" id="finder" role="dialog" aria-modal="true" aria-label="Find an episode" hidden></div>
+<div class="cinema" id="cinema" role="dialog" aria-modal="true" aria-label="Watch" hidden></div>
+<p class="sr" id="live" aria-live="polite"></p>
+
+<script>window.EP = ${ldJson(data)};
+/* if the page's script never arrives or cannot run, the plain list takes its place */
+window.plain = function () { var h = document.documentElement, n = document.querySelector('noscript'); if (n && h.className.indexOf('wait') > -1) { h.className = ''; n.outerHTML = n.textContent; } };
+setTimeout(window.plain, 9000);</script>
+<script src="/js/episodes.js?v=${EPS_V}" onerror="plain()"></script>
+</body>
+</html>
+`;
 }
 
 // ─── blog hub ──────────────────────────────────────────────────

@@ -16,7 +16,8 @@
 
   // ─── INTRO LOADER ───
   function startIntro() {
-    if (reducedMotion) {
+    // no curtain for reduced motion, nor on the way back from the episodes (the head of index.html says so)
+    if (reducedMotion || document.documentElement.classList.contains('quick')) {
       document.querySelector('.intro')?.remove();
       return Promise.resolve();
     }
@@ -387,7 +388,7 @@
     let rafId = null;
     new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
-      // Sized while the home page was hidden (a visit that starts on #episodes), the canvas
+      // Sized while the home page was hidden (a visit that starts on #blog), the canvas
       // has a 0x0 buffer and stays blank. Size it the first time it is actually seen.
       if (visible && !c.width) resize();
       if (visible && !rafId) rafId = requestAnimationFrame(draw);

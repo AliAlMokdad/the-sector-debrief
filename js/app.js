@@ -44,7 +44,6 @@ function safeUrl(u) {
 
 const state = {
   page: 'home',
-  search: '',
   theme: null,
   player: { active: false, ep: null },
   lastTrigger: null  // element to restore focus to when a modal closes
@@ -65,16 +64,13 @@ function _showRevealsIn(scope) {
 // and screen-reader page-load announcements.
 const PAGE_TITLES = {
   home:     'The Sector Debrief · Honest Humanitarian & Development Podcast',
-  episodes: 'Episodes · The Sector Debrief',
   audience: 'Audience reach · The Sector Debrief',
   blog:     'Essays · The Sector Debrief',
   about:    'About · The Sector Debrief',
   contact:  'Contact · The Sector Debrief',
 };
-// Search debounce handle · module-level so _doNavigate can cancel a pending
-// renderEpisodes when the user navigates away mid-debounce (otherwise the
-// stale timer re-renders the now-hidden grid 120ms after leaving the page).
-let searchDebounce = null;
+// The episodes have their own page, built by js/episodes.js.
+const EPISODES_PAGE = '/episodes/';
 const LAPTOP = () => matchMedia('(min-width: 961px)').matches;
 let audienceTarget = null; // a part of the framed dashboard to scroll to once it can tell us where it is
 let audienceSettle = 0; // after the first reply the target lives on briefly so a following height report can correct the landing
@@ -148,22 +144,11 @@ function _doNavigate(page, opts) {
   } else {
     audienceTarget = null;
   }
-  // Reset the episode search when leaving the Episodes page so the input value
-  // and `state.search` don't desync — returning to Episodes would otherwise show
-  // a blank input but a filtered grid.
-  if (state.page === 'episodes' && page !== 'episodes' && state.search) {
-    state.search = '';
-    const searchInput = document.getElementById('search-input');
-    if (searchInput) searchInput.value = '';
-    if (searchDebounce) { clearTimeout(searchDebounce); searchDebounce = null; }
-    // the grid has to be rebuilt too, or coming back shows an empty box over a filtered list
-    renderEpisodes();
-  }
   state.page = page;
   document.title = PAGE_TITLES[page] || PAGE_TITLES.home;
   // Toggle both .active AND aria-hidden so screen readers don't expose the
   // hidden pages' h1s + landmarks. Without aria-hidden on inactive pages,
-  // SR users would hear the Home hero h1 announced even when on #episodes.
+  // SR users would hear the Home hero h1 announced even when on #about.
   $$('.page').forEach(p => {
     const isActive = p.dataset.page === page;
     p.classList.toggle('active', isActive);
@@ -174,14 +159,14 @@ function _doNavigate(page, opts) {
     // its focusable elements from being reached.
     p.toggleAttribute('inert', !isActive);
     // One main landmark at a time. Home is the <main>; every other page takes the role while it
-    // is shown, so screen readers find the content on #episodes, #blog and the rest too.
+    // is shown, so screen readers find the content on #blog, #about and the rest too.
     if (p.tagName !== 'MAIN') { if (isActive) p.setAttribute('role', 'main'); else p.removeAttribute('role'); }
   });
   $$('.nav-links a').forEach(a => { const on = a.dataset.nav === page; a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (!opts.fromHashChange && location.hash !== '#' + page) {
     const method = history.state?.page && !history.state.win ? 'pushState' : 'replaceState';
     const to = new URL(location.href);
-    to.searchParams.delete('search');   // the search stays with the list it belongs to, so Back finds it again
+    to.searchParams.delete('search');   // a search in the address belongs to the episodes, not to this page
     to.hash = page;
     step(method, { page }, to.href);
   }
@@ -205,6 +190,7 @@ function _doNavigate(page, opts) {
   }, 60);
 }
 function navigate(page) {
+  if (page === 'episodes') { location.assign(EPISODES_PAGE); return; }
   closeMobileNav();
   // If a modal is closing as part of this navigation, suppress closeModal's
   // focus-restoration: it would otherwise put focus back on the trigger that
@@ -309,124 +295,6 @@ function bindEpCards(scope) {
     e.preventDefault();
     openEpisode(ep);
   });
-}
-
-// ─── EPISODES PAGE ───
-// the same words however they are typed: capitals, accents, curly apostrophes, spaces around them
-const plainText = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
-function renderEpisodes() {
-  const featured = $('#ep-featured');
-  const grid = $('#episodes-grid');
-  if (!grid) return;
-
-  const q = plainText(state.search);
-  const filtered = EPISODES.filter(ep => !q || [ep.title, ep.description, ep.guest || '', ...ep.themes].some(t => plainText(t).includes(q)));
-
-  const isFiltering = !!q;
-  const filmHit = isFiltering && typeof FILM !== 'undefined' && filmMatches(state.search);
-  if (featured) featured.style.display = isFiltering ? 'none' : '';
-  const film = $('#film-feature');
-  if (film) {
-    film.style.display = isFiltering ? 'none' : '';
-    if (!isFiltering && !film.dataset.rendered && typeof FILM !== 'undefined') {
-      film.innerHTML = renderFilmFeature(FILM);
-      film.dataset.rendered = '1';
-    }
-  }
-
-  if (!filtered.length && !filmHit) {
-    const safeQuery = escAttr(state.search);
-    grid.innerHTML = `
-      <div class="ep-empty" style="grid-column:1/-1;">
-        <div class="ep-empty-icon" aria-hidden="true">⌕</div>
-        <h3 class="ep-empty-title">No episodes match &ldquo;${safeQuery}&rdquo;</h3>
-        <p class="ep-empty-sub">Try a different word, or browse them all.</p>
-        <button type="button" class="ep-empty-btn" id="ep-empty-clear">Clear search</button>
-      </div>`;
-    const clearBtn = document.getElementById('ep-empty-clear');
-    clearBtn?.addEventListener('click', () => {
-      const input = document.getElementById('search-input');
-      if (input) input.value = '';
-      state.search = '';
-      holdBox(input, renderEpisodes);
-      syncSearchAddress();
-      input?.focus();
-    });
-    return;
-  }
-
-  if (isFiltering) {
-    // the film answers to its own words (film, 100,000, the title) and leads the results when it does
-    grid.innerHTML = (filmHit ? homeFilmCard(FILM) : '') + filtered.map(epCard).join('');
-  } else {
-    if (featured) {
-      featured.innerHTML = renderFeaturedEpisode(filtered[0]);
-      bindEpCards(featured);
-    }
-    grid.innerHTML = filtered.slice(1).map(epCard).join('');
-  }
-  bindEpCards(grid);
-  if (window.applyTilt) {
-    window.applyTilt(grid);
-    if (featured) window.applyTilt(featured);
-  }
-}
-
-// ─── THE FIRST TEN: the milestone film ───
-function filmMatches(q) {
-  const s = q.toLowerCase().replace(/[.,\s]/g, '');
-  if (!s) return false;
-  const hay = [FILM.title, FILM.name, FILM.description, 'film', 'the first ten', '100,000', '100000', '100k',
-               'hundred thousand', 'milestone', 'viewers', 'listeners', 'one platform', 'ten episodes']
-    .join(' | ').toLowerCase().replace(/[.,\s]/g, '');
-  return hay.includes(s);
-}
-
-function renderFilmFeature(f) {
-  const t = escAttr(f.title);
-  return `
-    <a class="film-thumb" href="/100000-viewers-and-listeners/" aria-label="Open the film: ${t}">
-      <img src="${escAttr(f.thumb)}" alt="${escAttr(f.name)}: ${t}" loading="lazy" width="1280" height="720"/>
-      <div class="film-play" aria-hidden="true"></div>
-    </a>
-    <div class="film-body">
-      <div class="film-number" aria-hidden="true">${escAttr(f.milestone)}</div>
-      <h3 class="film-title">${t}</h3>
-      <div class="ep-actions">
-        <a class="ep-link primary" href="/100000-viewers-and-listeners/">▶ Watch the film</a>
-        <a class="ep-link film-link-yt" href="https://www.youtube.com/watch?v=${escAttr(f.id)}" target="_blank" rel="noopener noreferrer">Open in YouTube ↗</a>
-      </div>
-    </div>
-  `;
-}
-
-function renderFeaturedEpisode(ep) {
-  const themeChips = ep.themes.map(t => `<span class="theme-chip">${escAttr(t)}</span>`).join('');
-  const altTitle = escAttr(ep.title);
-  return `
-    <div class="ep-feat-thumb" data-ep="${ep.id}" role="button" tabindex="0" aria-label="Open featured episode: ${altTitle}">
-      <img src="https://i.ytimg.com/vi/${ep.id}/maxresdefault.jpg" alt="The Sector Debrief Episode ${ep.n}: ${altTitle}" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${ep.id}/hqdefault.jpg'"/>
-      <div class="ep-feat-overlay">
-        <div class="ep-feat-play"></div>
-      </div>
-    </div>
-    <div class="ep-feat-body">
-      <div class="ep-feat-tag">★ Latest Episode</div>
-      <h3 class="ep-feat-title" data-ep="${ep.id}"><a class="plain-link" href="/episodes/${ep.slug}/" tabindex="-1">${escAttr(ep.title)}</a></h3>
-      <div class="ep-feat-meta">
-        <span>${fmtDate(ep.date)}</span>
-        ${ep.duration ? `<span>·</span><span>${escAttr(ep.duration)}</span>` : ''}
-        ${ep.guest ? `<span class="ep-feat-sep-guest">·</span><span class="ep-feat-guest">w/ ${escAttr(ep.guest)}</span>` : ''}
-      </div>
-      <div class="ep-feat-themes">${themeChips}</div>
-      <p class="ep-feat-desc">${escAttr(ep.description)}</p>
-      <div class="ep-actions">
-        <a class="ep-link primary" href="https://www.youtube.com/watch?v=${ep.id}" target="_blank" rel="noopener noreferrer">▶ Watch on YouTube</a>
-        <a class="ep-link" href="${episodeOn(ep).spotify}" target="_blank" rel="noopener noreferrer">Spotify</a>
-        <a class="ep-link" href="${episodeOn(ep).apple}" target="_blank" rel="noopener noreferrer">Apple</a>
-      </div>
-    </div>
-  `;
 }
 
 // ─── BLOG COVER GENERATOR ─────────────────────────────────
@@ -1350,38 +1218,6 @@ function bindContactForm() {
   });
 }
 
-// The address follows the search box, so a refresh never brings back a search that was cleared.
-function syncSearchAddress() {
-  const u = new URL(location.href);
-  if (state.search) u.searchParams.set('search', state.search); else u.searchParams.delete('search');
-  if (u.href !== location.href) history.replaceState(history.state, '', u.href);
-}
-// the two large blocks above the box come and go with a search; the box stays where the visitor is typing (Safari does not hold it)
-function holdBox(input, change) {
-  const at = input ? input.getBoundingClientRect().top : 0;
-  change();
-  if (input) window.scrollBy({ top: input.getBoundingClientRect().top - at, behavior: 'instant' });
-}
-function searchFromAddress() {
-  const q = new URLSearchParams(location.search).get('search') || '';
-  if (state.page !== 'episodes' || q === state.search) return;
-  state.search = q;
-  const input = $('#search-input');
-  if (input) input.value = q;
-  renderEpisodes();
-}
-// ─── SEARCH (120ms debounce so we don't re-render on every keystroke) ───
-function bindSearch() {
-  const input = $('#search-input');
-  if (!input || input.dataset.bound) return;
-  input.dataset.bound = '1';
-  input.addEventListener('input', () => {
-    state.search = input.value;
-    if (searchDebounce) clearTimeout(searchDebounce);
-    searchDebounce = setTimeout(() => { holdBox(input, renderEpisodes); syncSearchAddress(); }, 120);
-  });
-}
-
 // ─── MOBILE NAV ───
 function bindMobileNav() {
   const toggle = $('#nav-toggle');
@@ -1579,8 +1415,8 @@ function initEssayRotor() {
 
 // ─── INIT ───
 document.addEventListener('DOMContentLoaded', () => {
+  if (window.goneToEpisodes) return;   // an older episodes address: the browser is on its way to the new page
   renderHome();
-  renderEpisodes();
   renderBlog();
   renderPauseHero();
   renderQuotes();
@@ -1602,7 +1438,7 @@ document.addEventListener('DOMContentLoaded', () => {
   } else {
     const w = parseWindow(initial);
     if (w) { markDirect(w); _doNavigate(history.state.page || w.page, { fromHashChange: true }); openWindow(w); }
-    else navigate(['home','episodes','audience','blog','about','contact'].includes(initial.split('/')[0]) ? initial.split('/')[0] : 'home');
+    else navigate(['home','audience','blog','about','contact'].includes(initial.split('/')[0]) ? initial.split('/')[0] : 'home');
   }
 
   // a cold load leaves history.state empty, so the first click would replace this entry and Back would leave the site
@@ -1638,11 +1474,13 @@ document.addEventListener('DOMContentLoaded', () => {
     // Browser back/forward should also close any open modal. Otherwise a
     // visitor who opens an episode modal then hits Back keeps the modal
     // up, only the underlying page changes. Mirrors navigate()'s pattern.
-    const valid = ['home','episodes','audience','blog','about','contact'];
+    const valid = ['home','audience','blog','about','contact'];
     const hostSlugs = HOSTS.map(h => h.slug);
     let raw = (location.hash || '#home').slice(1);
     lastHashHandled = location.hash;
     const w = parseWindow(raw);
+    // an older episodes address typed or followed while this page is open; a window over this page has its own step
+    if (/^episodes(\/|$)/.test(raw) && !(w && history.state?.win)) { location.replace(EPISODES_PAGE + (w ? '#' + w.slug : '')); return; }
     const under = w ? (history.state?.page || w.page) : hostSlugs.includes(raw) ? 'about' : raw;
     const wasOpen = $$('.modal-backdrop.active').length > 0;
     if (leavingWindow) {   // closed with the ×, Esc or beside it: the page is already as it was
@@ -1690,7 +1528,7 @@ document.addEventListener('DOMContentLoaded', () => {
     lastHashHandled = location.hash;
   }
   // a step we made ourselves keeps its place on the page; a link inside the text (#audience) opens the page at its top
-  addEventListener('popstate', () => { handleHashRoute({ preserveScroll: !!history.state, fromHashChange: true }); lastHashHandled = location.hash; searchFromAddress(); backToPlace(true); });
+  addEventListener('popstate', () => { handleHashRoute({ preserveScroll: !!history.state, fromHashChange: true }); lastHashHandled = location.hash; backToPlace(true); });
 
   addEventListener('hashchange', () => {
     if (lastHashHandled === location.hash) return; // already handled by popstate
@@ -1729,21 +1567,9 @@ document.addEventListener('DOMContentLoaded', () => {
   addEventListener('resize', () => { clearTimeout(audienceRt); audienceRt = setTimeout(() => { navH(); const now = matchMedia('(max-width: 640px)').matches; if (now === audienceMode) return; audienceMode = now; const f = document.getElementById('audience-frame'); if (f && f.getAttribute('src')) openAudienceFrame(f, now); }, 150); });
 
   bindContactForm();
-  bindSearch();
   bindMobileNav();
   bindMini();
   animateCounters();
-
-  // Deep-link search: the PodcastSeries SearchAction in the head advertises
-  // /?search={term}#episodes — honour it so the markup stays truthful and
-  // agents following it land on a working, pre-filtered episode list.
-  const deepSearch = new URLSearchParams(location.search).get('search');
-  if (deepSearch) {
-    state.search = deepSearch;
-    const dsInput = $('#search-input');
-    if (dsInput) dsInput.value = deepSearch;
-    renderEpisodes();
-  }
 
   setTimeout(() => {
     if (window.applyTilt)     window.applyTilt(document);
