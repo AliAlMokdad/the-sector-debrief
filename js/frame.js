@@ -3,6 +3,8 @@
 'use strict';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement;
 root.classList.add('framed');   /* from here on the letter window opens and closes by script */
+/* the browser puts a page back where it was. The Episodes page does that by hand, and the phone's menu would hand its setting on to the page that comes next (Safari: Back from an essay then led to the top of the Blog) */
+if (!window.ownPlace) try { history.scrollRestoration = 'auto'; } catch (e) {}
 const bar = $('#bar'), menu = $('#menu'), nav = $('#nav'), post = $('#contact');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, upright = matchMedia('(max-aspect-ratio: 1/1), (max-width: 760px) and (min-height: 471px), (max-width: 600px)');
 const tellAll = (name, detail) => dispatchEvent(new CustomEvent(name, { detail }));
@@ -83,7 +85,7 @@ if (matchMedia('(any-pointer: coarse)').matches) {
 const shutMenu = F.shutMenu = (back, then) => { if (!root.classList.contains('menu-open')) return; const home = back !== 'gone' && nav.contains(document.activeElement); if (back !== 'gone' && step()) { if (back === true) stepBack(then); else if (back === 'turn') turn = performance.now() + 400, setTimeout(() => { if (step() && !root.classList.contains('menu-open')) stepBack(); }, 150); else plain(); } root.classList.remove('menu-open'); menu.setAttribute('aria-expanded', 'false'); menu.textContent = 'Menu'; others().forEach(e => { e.inert = false; }); document.body.style.overflow = ''; if (home && menu.offsetParent && !$('dialog[open]')) menu.focus({ preventScroll: true }); tellAll('frame:menu'); };
 if (menu && nav) {
   $$('a', nav).forEach((a, i) => a.style.setProperty('--i', i));
-  const openMenu = keys => { mark(); try { history.pushState({ ...history.state, menu: 1 }, ''); } catch (e) {} bar.classList.remove('off'); root.classList.add('menu-open'); menu.setAttribute('aria-expanded', 'true'); menu.textContent = 'Close'; others().forEach(e => { e.inert = true; }); document.body.style.overflow = 'hidden'; tellAll('frame:menu'); if (keys) setTimeout(() => { if (root.classList.contains('menu-open')) nav.querySelector('a').focus(); }, 90); };
+  const openMenu = keys => { mark(); try { history.pushState({ ...history.state, menu: 1 }, ''); } catch (e) {} bar.classList.remove('off'); root.classList.add('had-menu', 'menu-open'); menu.setAttribute('aria-expanded', 'true'); menu.textContent = 'Close'; others().forEach(e => { e.inert = true; }); document.body.style.overflow = 'hidden'; tellAll('frame:menu'); if (keys) setTimeout(() => { if (root.classList.contains('menu-open')) nav.querySelector('a').focus(); }, 90); };
   menu.addEventListener('click', e => { if (root.classList.contains('menu-open')) shutMenu(true); else openMenu(!e.detail); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('menu-open')) { shutMenu(true); menu.focus(); } });
   nav.addEventListener('click', e => {
@@ -114,11 +116,11 @@ const openD = F.openD = d => {
   if (!root.classList.contains('menu-open')) mark(); shutMenu(); from = by || document.activeElement; by = null; d.live = true;
   $$('video,audio').forEach(m => { if (!m.paused && !m.muted) m.pause(); });      /* nobody talks on behind the window */
   $$('iframe[src*="enablejsapi=1"]').forEach(f => { try { f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*'); } catch (e) {} });
-  if (innerWidth > root.clientWidth) root.style.scrollbarGutter = 'stable'; root.style.overflow = 'hidden'; d.classList.remove('out'); if (old) d.setAttribute('open', ''); else d.showModal(); d.scrollTop = 0; tellAll('frame:open', d);
+  if (innerWidth > root.clientWidth) { root.style.scrollbarGutter = 'stable'; root.style.backgroundColor = '#1B0C24'; } root.style.overflow = 'hidden'; d.classList.remove('out'); if (old) d.setAttribute('open', ''); else d.showModal(); d.scrollTop = 0; tellAll('frame:open', d);
 };
 const end = d => {
   if (!d.live) return; d.live = false; clearTimeout(d.going); F.quiet = true; d.classList.remove('out'); if (old) d.removeAttribute('open'); else if (isOpen(d)) d.close();
-  root.style.overflow = ''; root.style.scrollbarGutter = ''; tellAll('frame:gone', d); if (from && from.isConnected) from.focus({ preventScroll: true }); F.quiet = false;
+  root.style.overflow = root.style.scrollbarGutter = root.style.backgroundColor = ''; tellAll('frame:gone', d); if (from && from.isConnected) from.focus({ preventScroll: true }); F.quiet = false;
 };
 const closeD = F.closeD = d => {
   if (!isOpen(d) || d.classList.contains('out')) return;

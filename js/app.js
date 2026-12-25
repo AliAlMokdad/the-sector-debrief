@@ -1183,10 +1183,6 @@ function bindContactForm() {
     const giveUp = new AbortController(), giveUpT = setTimeout(() => giveUp.abort(), 25000);
 
     try {
-      // Submit to our own PHP receiver on alialmokdadleadership.com (cPanel
-      // hosting, same Namecheap mail path as the Fluent Forms on the other
-      // sites — proven reliable delivery). FormSubmit's per-origin activation
-      // gymnastics were unreliable for our Gmail target; switched off.
       const fd = new FormData(form);
       const payload = {};
       for (const [k, v] of fd.entries()) payload[k] = v;

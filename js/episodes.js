@@ -16,6 +16,7 @@ const EP = window.EP, N = EP.length, by = n => EP.find(e => e.n === n);
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const phone = matchMedia('(max-width: 760px), (max-height: 500px) and (pointer: coarse)');
+const upright = matchMedia('(max-width: 760px) and (max-aspect-ratio: 1/1)'), bill = document.getElementById('bill'), billPic = document.getElementById('billPic');
 const mouse = matchMedia('(hover: hover) and (pointer: fine)');
 const keyed = el => { try { return el.matches(':focus-visible'); } catch (e) { return true; } };      // Safari before 15.4 does not know the word
 /* everything can be made to stand still, for those who need it; the choice holds for the visit, on every page */
@@ -45,9 +46,10 @@ const TONE = { 1: '#2e1733', 2: '#1f1840', 3: '#2f1338', 4: '#2d1c2c', 5: '#241c
 /* the painted grounds of the cards in the row of episodes (ground-0 to -7), and their colour until the picture is there. By the episode's number: warm and cool take turns, and a new episode has its ground by itself */
 const SHADES = ['#2d4b6f', '#72372c', '#485416', '#533674', '#085158', '#702940', '#333993', '#94400b'];
 /* The films, one line for each episode: a line taken out leaves that episode with its still picture.
-   cut: seconds where the picture moves to another person. face: where each of them sits, % of the width. */
+   cut: seconds where the picture moves to another person. face: where each of them sits, % of the width.
+   tall: the same seconds in the upright film NN-top.mp4, which opens the page on a phone; only the newest episode needs it. */
 const FILM = {
-  15: { cut: [4.6, 9.2], face: [50, 44, 47] },
+  15: { cut: [4.6, 9.2], face: [50, 44, 47], tall: [2.8, 5.8] },
   14: { cut: [4.4, 7.6, 10.8], face: [49, 54, 57, 50] },
   13: { cut: [4.4, 7.6], face: [45, 51, 52] },
   12: { cut: [4.4, 7.6], face: [56, 50, 54] },
@@ -67,7 +69,7 @@ const FILM = {
 const NEAR = { 15: [0.88, 0], 14: [0.66, 0.03], 13: [0.81, 0.13], 12: [0.77, 0.12], 11: [0.7, 0.08], 10: [0.66, 0], 9: [0.75, 0], 8: [0.73, 0], 7: [0.9, 0.05], 6: [0.88, 0], 5: [0.67, 0.02], 4: [0.67, 0], 3: [0.75, 0], 2: [0.68, 0], 1: [0.76, 0] };
 const OPEN = { 15: 2.44, 12: 1.48, 6: 8.08, 3: 1.92, 2: 1 };      // seconds: where a film begins, when its picture is not its first moment
 const faces = n => (FILM[n] || { face: [50] }).face, mean = n => faces(n).reduce((a, b) => a + b) / faces(n).length / 100;
-const part = (n, t) => ((FILM[n] || {}).cut || []).filter(c => t >= c - .02).length;
+const part = (n, t, of = 'cut') => ((FILM[n] || {})[of] || []).filter(c => t >= c - .02).length;
 function aim(n, k, box) {                       // which part of a wide picture a narrower window shows, so the face stays in the middle
   const f = faces(n), c = f[Math.min(k, f.length - 1)] / 100, v = box.clientWidth / box.clientHeight / (16 / 9);
   box.style.setProperty('--px', v < .99 ? Math.min(100, Math.max(0, (c - v / 2) / (1 - v) * 100)) + '%' : '50%');
@@ -99,7 +101,7 @@ function light(n, wait = 0, who = part(n, OPEN[n] || 0)) {
     });
   }, wait);
 }
-const follow = (n, t, box) => { const k = part(n, t); if (box._k === k) return; box._k = k; if (n === roomN) light(n, 0, k); if (phone.matches) aim(n, k, box); };
+const follow = (n, t, box, of) => { const k = part(n, t, of); if (box._k === k) return; box._k = k; if (n === roomN) light(n, 0, k); if (phone.matches && of === 'cut') aim(n, k, box); };
 
 /* ---------- one film at a time ---------- */
 function film(src) {
@@ -114,20 +116,20 @@ let on = null, left = { n: 0, t: 0, at: 0 };        // the film playing now, and
 let held = null;                                    // the film of the big picture: it stops where it is, and goes on from there
 const thin = () => { const c = navigator.connection; return c && (c.saveData ? 2 : /2g|3g/.test(c.effectiveType) ? 1 : 0); };
 function run(box, n, k) {
-  if (on && on.box === box) return;
+  const tall = k === '-top', of = tall ? 'tall' : 'cut'; if (on && on.box === box && on.k === k) return;
   hush(); if (held && held.box === box && !still.matches && !halted) { on = held; held = null; box._k = -1; on.v.play().catch(() => {}); return; }
-  const slow = thin(), series = n === 'series'; if (!box || halted || !series && !FILM[n] || still.matches || slow === 2 || series && slow) return;      // the still picture stays when a film cannot or should not play
-  const s = series ? `${BASE}series${k}.mp4${V}` : mv(n, slow ? '-s' : k), ready1 = kept && kept.s === s, v = ready1 ? kept.v : film(s); if (ready1) kept = null; on = { box, v, n }; box._k = -1; box.append(v);
-  const from = series ? 0 : left.n === n && performance.now() - left.at < 2600 ? left.t : OPEN[n] || 0; if (from) { const go = () => { v.currentTime = from; }; if (v.readyState) go(); else v.addEventListener('loadedmetadata', go, { once: true }); }
+  const slow = thin(), series = n === 'series'; if (!box || halted || !series && !FILM[n] || still.matches || slow === 2 || (series || tall) && slow || tall && !FILM[n].tall) return;      // the still picture stays when a film cannot or should not play
+  const s = series ? `${BASE}series${k}.mp4${V}` : mv(n, slow ? '-s' : k), ready1 = kept && kept.s === s, v = ready1 ? kept.v : film(s); if (ready1) kept = null; on = { box, v, n, k }; box._k = -1; if (tall) box.style.removeProperty('--px'); box.append(v);
+  const from = series || tall ? 0 : left.n === n && performance.now() - left.at < 2600 ? left.t : OPEN[n] || 0; if (from) { const go = () => { v.currentTime = from; }; if (v.readyState) go(); else v.addEventListener('loadedmetadata', go, { once: true }); }
   let there = !from;                              // the first picture shown is the one asked for
-  const mine = () => on && on.v === v, up = () => { if (!mine() || v.classList.contains('on')) return; v.classList.add('on'); if (box._a) setTimeout(() => { if (mine()) settle(box._a); }, 500); }, each = (_, f) => { if (!mine()) return; if (!there && Math.abs(f.mediaTime - from) > .4) return void v.requestVideoFrameCallback(each); there = true; up(); if (FILM[n] && FILM[n].cut) { follow(n, f.mediaTime, box); v.requestVideoFrameCallback(each); } };
+  const mine = () => on && on.v === v, up = () => { if (!mine() || v.classList.contains('on')) return; v.classList.add('on'); if (box._a) setTimeout(() => { if (mine()) settle(box._a); }, 500); }, each = (_, f) => { if (!mine()) return; if (!there && Math.abs(f.mediaTime - from) > .4) return void v.requestVideoFrameCallback(each); there = true; up(); if (FILM[n] && FILM[n][of]) { follow(n, f.mediaTime, box, of); v.requestVideoFrameCallback(each); } };
   if (v.requestVideoFrameCallback) { v.requestVideoFrameCallback(each); v.addEventListener('playing', () => setTimeout(up, 260), { once: true }); }   // shown once there is a picture to show
-  else { v.addEventListener('playing', () => setTimeout(up, 60), { once: true }); if (FILM[n] && FILM[n].cut) v.addEventListener('timeupdate', () => { if (mine()) follow(n, v.currentTime, box); }); }
+  else { v.addEventListener('playing', () => setTimeout(up, 60), { once: true }); if (FILM[n] && FILM[n][of]) v.addEventListener('timeupdate', () => { if (mine()) follow(n, v.currentTime, box, of); }); }
   v.play().catch(() => {});
 }
 const letGo = () => { if (held) drop(held.v); held = null; };
 function hush(hold) {                           // hold: the picture stops where it is and leaves with its card
-  if (!on) return; const { v, n, box } = on; left = { n, t: v.currentTime, at: performance.now() }; v.pause();
+  if (!on) return; const { v, n, k, box } = on; if (k !== '-top') left = { n, t: v.currentTime, at: performance.now() }; v.pause();
   if (stage.contains(box) && v.classList.contains('on') && !still.matches && !phone.matches) { held = on; on = null; return; } on = null;
   if (!hold) v.classList.remove('on'); setTimeout(() => drop(v), hold ? 520 : 440);
 }
@@ -148,7 +150,7 @@ function choose() {
   if (document.hidden || !cinema.hidden || !finder.hidden || laid()) return hush();
   if (!sheet.hidden) { const b = $('.hero .mv', sheet); return sheet.classList.contains('there') && seen(b, .35) ? run(b, shown, '') : hush(); }
   if (grown) return run($('.mv', grown), +grown.dataset.n, devicePixelRatio > 1.2 ? '' : '-s');
-  if (phone.matches) return teaser();
+  if (phone.matches) return seen(billPic, .3) ? thin() ? hush() : run($('.pan', billPic), EP[0].n, upright.matches ? '-top' : '') : teaser();
   if (seen(stage, .4)) return run($('.scene .mv', scenes), EP[0].n, '');
   teaser();
 }
@@ -258,20 +260,21 @@ function newest() {
   const e = EP[0], c = document.createElement('div'); c.className = 'scene'; c.innerHTML = scene(e.n); scenes.textContent = ''; scenes.append(c); c.offsetWidth; c.classList.add('on');
   say(wordsBox, words(e), 0); light(e.n); decide(300);
 }
-let wT; const place = () => { wT = 0; if (document.body.style.position) return; $('#bar').classList.toggle('over', scrollY <= (phone.matches ? 6 : 60)); };
+/* over the film the bar is clear; it gets its ground before the words of the film reach it */
+const film1 = () => { const h = $('h2', bill); return h ? Math.min(bill.offsetHeight * .5, bill.offsetHeight - (bill.getBoundingClientRect().bottom - h.getBoundingClientRect().top) - $('#bar').offsetHeight - 24) : 6; };
+let wT; const place = () => { wT = 0; if (document.body.style.position) return; $('#bar').classList.toggle('over', scrollY <= (phone.matches ? film1() : 60)); };
 addEventListener('scroll', () => { if (!wT) wT = requestAnimationFrame(place); }, { passive: true });
 $('#stAbout').addEventListener('click', () => open(EP[0].n, $('.scene .box', scenes)));
 $('#stWatch').addEventListener('click', () => watch(EP[0].n));
-/* ---------- the phone: one tall card, then rows under the thumb ---------- */
-const bill = $('#bill'), billPic = $('#billPic');
+/* ---------- the phone: the newest episode fills the screen, then rows under the thumb ---------- */
 { const e = EP[0]; bill.style.setProperty('--tone', tone(e.n));
-  billPic.innerHTML = `<img ${phone.matches ? 'fetchpriority="high"' : 'loading="lazy"'} src="${m(e.n, 'h')}" alt="" width="1080" height="1125">`; live(billPic, e.n, 'h');
+  billPic.innerHTML = `<span class="pan mv"><picture><source media="${upright.media}" srcset="${m(e.n, 'top')}"><img ${phone.matches ? 'fetchpriority="high"' : 'loading="lazy"'} src="${m(e.n, 'b')}" alt=""></picture></span>`;
   $('#billWords').innerHTML = `<h2 class="${size(e.title)}">${ttl(e.title)}</h2>${facts(e)}`; }
 $('#hdWatch').addEventListener('click', () => watch(EP[0].n));
 [billPic, $('#hdAbout')].forEach(b => b.addEventListener('click', () => open(EP[0].n, null)));
 
 /* ---------- what is coming ---------- */
-const upCard = matchMedia('(max-width: 760px) and (max-aspect-ratio: 1/1)'), soon = document.createElement('section');
+const upCard = upright, soon = document.createElement('section');
 soon.className = 'soon'; soon.setAttribute('aria-labelledby', 'soonT');
 soon.innerHTML = `<div class="reel mv"><img alt="" decoding="async"></div>
   <div class="tale"><p class="when">Coming late January 2027</p><h2 id="soonT">Practicing <em>Tomorrow\u2019s</em> Humanity</h2><p class="sub">Conversations with those building what comes next.</p></div><a class="whole" href="/practicing-tomorrows-humanity/" tabindex="-1" aria-hidden="true"></a>
@@ -403,7 +406,7 @@ function fill(n) {
         <div class="acts"><button class="watch" type="button">${PLAY}Watch</button><a class="about" href="/episodes/${e.slug}/${e.transcript ? '#transcript' : ''}">${e.transcript ? 'Read the transcript' : 'The episode page'}</a></div></div></div></div>
     <div class="body"><p class="tell">${esc(e.description.trim())}</p>
       <dl class="side">${e.guest ? `<dt>Guest</dt><dd>${esc(nice(e.guest))}${e.role ? '<br>' + esc(e.role) : ''}</dd>` : ''}<dt>Themes</dt><dd>${e.themes.map(t => `<button type="button" data-t="${esc(theme(t))}">${esc(theme(t))}</button>`).join('')}</dd><dt>Listen</dt><dd>${listen}</dd></dl></div>
-    <div class="others"><h3>Other episodes</h3><ol>${EP.filter(o => o.n !== n).map(o => `<li><button class="other" type="button" data-n="${o.n}"><img src="${m(o.n, 'g')}" alt="" loading="lazy" width="800" height="450"><div><strong>${ttl(o.title)}</strong><span>${esc(line(o))}</span><em>${o.guest ? esc(nice(o.guest)) + ', ' : ''}${esc(o.duration)}</em></div><em>${esc(o.duration)}</em></button></li>`).join('')}</ol></div>
+    <div class="others"><h3>Other episodes</h3><ol>${EP.filter(o => o.n !== n).map(o => `<li><button class="other" type="button" data-n="${o.n}"><img src="${m(o.n, 'g')}" alt="" loading="lazy" width="800" height="450"><div><strong>${ttl(o.title)}</strong><em${o.guest ? '' : ' class="solo"'}>${o.guest ? `${esc(nice(o.guest))}<i>, </i>` : ''}<i>${esc(o.duration)}</i></em><span>${esc(line(o))}</span></div><em>${esc(o.duration)}</em></button></li>`).join('')}</ol></div>
   </div>`;
   sheet.style.setProperty('--sbs', sheet.offsetWidth - sheet.clientWidth + 'px');
   $('.watch', sheet).onclick = () => watch(n); $('.shut', sheet).onclick = () => history.back();
@@ -549,7 +552,7 @@ function unfind() {
 $('#findOpen').addEventListener('click', () => find());
 
 /* ---------- back, escape, arrows ---------- */
-history.scrollRestoration = 'manual';                 // the page is put back by hand, exactly where it was
+history.scrollRestoration = 'manual'; window.ownPlace = true;                 // the page is put back by hand, exactly where it was; js/frame.js, which comes after, leaves it so
 const called = () => {                             // what an address asks for: #episode-9, #watch-9, #<the episode's name>, #find, ?search=words
   const m = /^(?:(episode|watch)-(\d+)|([a-z0-9-]+))$/.exec(location.hash.slice(1)), e = m && (m[2] ? by(+m[2]) : EP.find(o => o.slug === m[3])), w = (new URLSearchParams(location.search).get('search') || '').trim();
   return e ? { v: m[1] === 'watch' ? 'watch' : 'ep', n: e.n } : w || m && m[3] === 'find' ? { v: 'find', q: w } : null;

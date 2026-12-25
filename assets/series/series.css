@@ -46,6 +46,8 @@ p{text-wrap:pretty}
 /* the header of the site (css/frame.css): on these pages it keeps its place in the page, as their first line */
 #bar{position:sticky;z-index:40}
 main :is([id],a,button,summary){scroll-margin-top:4.25rem}
+main #film-video{scroll-margin-top:60px}
+@media (max-width:760px),(max-height:470px){main #film-video{scroll-margin-top:50px}}
 .brand{display:flex;align-items:center;gap:0.55rem;font-family:var(--serif);font-weight:600;font-size:1.15rem;color:var(--ink);text-decoration:none;white-space:nowrap}
 .brand sup{font-size:0.55em}
 .brand-mark{width:1.875rem;height:1.875rem;border-radius:50%;background:var(--ink);display:grid;place-items:center}

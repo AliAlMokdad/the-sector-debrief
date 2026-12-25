@@ -240,8 +240,8 @@ video.once.on{opacity:1}
 .other:hover{background:rgba(250,246,234,.07)}
 .other img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:9px;height:auto;background:#3a2145}
 .other strong{display:block;font-family:var(--fd);font-weight:500;font-size:clamp(17px,1.35vw,22px);line-height:1.22;letter-spacing:-.008em;text-wrap:balance}
-.other span{display:block;margin-top:5px;color:var(--lilac);font-size:14.5px;max-width:46em}
-.other em{font-style:normal;color:var(--lilac);font-size:14.5px;white-space:nowrap}
+.other div>span{display:block;margin-top:5px;color:var(--lilac);font-size:14.5px;max-width:46em}
+.other em,.other i{font-style:normal;color:var(--lilac);font-size:14.5px;white-space:nowrap}.other div em{display:block;margin-top:5px;color:var(--ink,#FAF6EA)}
 
 /* find */
 .finder{position:fixed;inset:0;z-index:46;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#2c1736,#1a0c21 90vh);padding:0 var(--g) 80px;opacity:0;transition:opacity var(--mid) linear}
@@ -310,23 +310,27 @@ video.once.on{opacity:1}
   :root{--g:max(clamp(20px,5.4vw,120px),env(safe-area-inset-left));--gap:9px;--top:54px}
   .stage{display:none}
   #bar{--g:max(clamp(20px,5.4vw,120px),env(safe-area-inset-left))}
-  #bar::after{display:none}
+  #bar::after{height:calc(112px + env(safe-area-inset-top))}
 
-  main{padding-top:calc(var(--top) + env(safe-area-inset-top) + 6px)}
-  .bill{display:block;position:relative;margin:0 var(--g);border-radius:16px;overflow:hidden;isolation:isolate;background:var(--tone);box-shadow:0 24px 60px -24px rgba(8,2,12,.9),0 0 0 1px rgba(250,246,234,.13)}
-  /* the picture of everyone is whole and as wide as the card; the words start in its dark foot, under every chin */
-  .bill .face{position:relative;display:block;width:100%;aspect-ratio:1080/1125;overflow:hidden}
-  .bill .face>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .bill .face::after{content:"";position:absolute;inset:auto 0 -1px;height:11%;background:linear-gradient(0deg,var(--tone) 0,color-mix(in srgb,var(--tone) 0%,transparent) 100%)}
-  .bill .tell{position:relative;padding:2px 18px 18px;z-index:2}
-  .bill h2{font-family:var(--fd);font-weight:500;font-size:clamp(30px,9.2vw,40px);line-height:1.03;letter-spacing:-.022em;text-wrap:balance}
-  .bill h2.l{font-size:clamp(25px,7.4vw,31px)}.bill h2.x{font-size:clamp(21px,6vw,26px);line-height:1.1}
-  .bill .facts{margin-top:9px;font-size:14px;gap:0 14px}
+  main{padding-top:0}
+  /* the newest episode opens the page like a film: it fills the screen from the upper edge and runs out into the room, the words stand in its dark foot, and the first row looks in below */
+  .bill{position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:calc(100svh - 102px);min-height:466px;max-height:916px;padding-bottom:16px;margin-bottom:-16px;overflow:hidden;overflow:clip;isolation:isolate}
+  .bill .face{position:absolute;z-index:-1;inset:0 0 auto;display:block;width:100%;height:82%;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 48%,rgba(0,0,0,.8) 62%,rgba(0,0,0,.3) 80%,transparent);mask-image:linear-gradient(180deg,#000 48%,rgba(0,0,0,.8) 62%,rgba(0,0,0,.3) 80%,transparent)}
+  .pan,.pan img,.pan video{position:absolute;inset:0;display:block;width:100%;height:100%}.pan img,.pan video{object-fit:cover;object-position:var(--px,50%) 0}
+  .bill .face::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(180deg,rgba(24,11,31,0),rgba(24,11,31,.5) 46%,rgba(24,11,31,.72))}
+  .bill .tell{position:relative;padding:0 var(--g);text-align:center}
+  .bill h2{font-family:var(--fd);font-weight:620;font-size:clamp(28px,9.9vw,54px);line-height:1;letter-spacing:-.03em;text-wrap:balance;text-shadow:0 1px 22px rgba(20,8,27,.5)}
+  .bill h2.l{font-size:clamp(26px,8.2vw,44px)}.bill h2.x{font-size:clamp(22px,6.7vw,36px);line-height:1.06}
+  .bill .facts{justify-content:center;margin-top:12px;font-size:14.5px;gap:2px 14px}
+  .bill .acts{margin-top:18px}
+  html:not(.wait) .pan{animation:near 2.4s cubic-bezier(.2,.7,.2,1) both}html:not(.wait) .bill .tell>*{animation:up .8s .22s var(--ease) both}html:not(.wait) .bill .tell>.acts{animation-delay:.32s}
+  /* going down, the film stays back and darkens, and the rows pass in front of it */
+  @supports (animation-timeline:scroll()){@media (prefers-reduced-motion:no-preference){.bill .face{animation:back linear both;animation-timeline:scroll(root);animation-range:0 88svh}}}
   .facts span span+span{margin-left:14px}
   .acts{gap:10px;margin-top:16px}
   .acts>*{flex:1;height:48px;padding:0 10px}
 
-  .rows{padding-top:26px}
+  .rows{padding-top:24px}
   .row{margin-bottom:18px}
   .row h2{font-size:21px;margin-bottom:11px}
   .track{padding:0 var(--g);margin:0;scroll-snap-type:x mandatory;pointer-events:auto}
@@ -369,8 +373,8 @@ video.once.on{opacity:1}
   .others ol{margin:0;gap:16px}
   .other{grid-template-columns:128px minmax(0,1fr);gap:14px;padding:0;border-radius:10px;align-items:center}
   .other strong{font-size:16.5px;line-height:1.2}
-  .other span{display:none}
-  .other div em{margin:5px 0 0;display:block;font-size:13.5px;white-space:normal}
+  .other div>span{display:none}
+  .other div em,.other div i{font-size:13.5px}.other div em{white-space:normal}.other div em{margin:5px 0 0;color:var(--lilac)}
   .other>em{display:none}
 
   .finder{padding:0 var(--g) calc(48px + env(safe-area-inset-bottom))}
@@ -407,19 +411,21 @@ video.once.on{opacity:1}
   .with{margin-top:20px}
   .marks{gap:14px}.marks img{height:42px}
 }
+/* a short phone: smaller words, so that they keep clear of the faces */
+@media (max-width:760px) and (max-height:600px) and (max-aspect-ratio:1/1){.bill h2{font-size:clamp(26px,8vw,34px)}.bill .facts{margin-top:9px}.bill .acts{margin-top:14px}.bill .acts>*{height:44px}.bill .face{-webkit-mask-image:linear-gradient(180deg,#000 62%,rgba(0,0,0,.78) 76%,rgba(0,0,0,.26) 90%,transparent);mask-image:linear-gradient(180deg,#000 62%,rgba(0,0,0,.78) 76%,rgba(0,0,0,.26) 90%,transparent)}.bill .face::after{inset:62% 0 0}}
 @media (max-width:415px){.soon .acts>*{padding:0 8px}}
 @media (max-width:389px){.soon .acts>*{font-size:14.5px}}
 @media (max-width:430px){.soon .acts{flex-direction:column}.soon .acts>*{flex:none}}
 
 /* a phone on its side */
 @media (max-height:500px) and (pointer:coarse) and (min-aspect-ratio:1/1){
-  .bill{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) auto;height:max(230px,calc(100svh - var(--top) - 34px))}
-  .bill .face{grid-area:1/2;width:auto;height:100%}
-  .bill .face::after{inset:0 auto 0 -1px;height:auto;width:16%;background:linear-gradient(90deg,var(--tone) 0,color-mix(in srgb,var(--tone) 0%,transparent) 100%)}
-  .bill .tell{grid-area:1/1;align-self:end;padding-right:6px}
+  .bill{height:max(270px,calc(100svh - 30px));min-height:0;padding-bottom:0;margin-bottom:0}
+  .bill .face{inset:0 0 0 auto;width:78%;height:100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 46%),linear-gradient(180deg,#000 62%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 46%),linear-gradient(180deg,#000 62%,transparent);mask-composite:intersect}
+  .bill .face::after{display:none}.pan img,.pan video{object-position:var(--px,50%) 22%}
+  .bill .tell{width:min(56%,460px);padding:0 0 10px var(--g);text-align:left}.bill h2{font-size:clamp(27px,4.7vw,42px)}.bill .facts{justify-content:flex-start}
   .card{width:30vw}.row.tall{--cw:29vw}
   .soon{height:auto;padding:56px var(--g) 44px;margin-top:0}.reel{left:34%}.soon h2{font-size:46px}.soon .acts>*{flex:none;padding:0 24px}
-  .hero{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+  .hero{display:grid;height:auto;grid-template-columns:1fr 1fr;align-items:start}
   .hero .scene{position:relative}
   .hero .scene .box{max-height:none}
   .hero .say{padding-right:64px}
@@ -429,8 +435,9 @@ video.once.on{opacity:1}
   .below{position:absolute;right:0;top:0;width:auto;padding:12px}
   .below p{display:none}
 }
-@media (min-width:761px){.other div em{display:none}}
+@media (min-width:761px){.other div i,.other div .solo{display:none}}
 
+@keyframes near{from{opacity:0;transform:scale(1.06)}}@keyframes up{from{opacity:0;transform:translateY(14px)}}@keyframes back{to{opacity:.16;transform:translate3d(0,30%,0)}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}
 }
@@ -441,12 +448,8 @@ video.once.on{opacity:1}
   .soon{height:clamp(440px,66vh,860px)}.soon h2{font-size:clamp(50px,5.9vw,130px)}.hero{--h:clamp(420px,68vh,820px)}
   .screen,.below{width:min(100%,calc((100vh - 146px)*1.7778))}
   .page::before{background:linear-gradient(180deg,var(--tone) 0,var(--tone) clamp(420px,68vh,820px),#1d0e25 1500px)}
-  @media (max-height:500px) and (pointer:coarse) and (min-aspect-ratio:1/1){.bill{height:max(230px,calc(100vh - var(--top) - 34px))}.screen{width:min(100%,calc((100vh - 32px)*1.7778))}}
-  @media (max-width:760px){.soon{height:auto}.soon h2{font-size:clamp(42px,13.4vw,58px)}.hero .scene .box{max-height:62vh}.screen,.below{width:100%}}
-}
-@supports not (color:color-mix(in srgb,red,blue)){
-  .bill .face::after{background:linear-gradient(0deg,var(--tone),transparent)}
-  @media (max-height:500px) and (pointer:coarse) and (min-aspect-ratio:1/1){.bill .face::after{background:linear-gradient(90deg,var(--tone),transparent)}}
+  @media (max-height:500px) and (pointer:coarse) and (min-aspect-ratio:1/1){.bill{height:max(270px,calc(100vh - 30px))}.screen{width:min(100%,calc((100vh - 32px)*1.7778))}}
+  @media (max-width:760px) and (max-aspect-ratio:1/1){.bill{height:calc(100vh - 102px)}}@media (max-width:760px){.soon{height:auto}.soon h2{font-size:clamp(42px,13.4vw,58px)}.hero .scene .box{max-height:62vh}.screen,.below{width:100%}}
 }
 /* on its way out: nothing stands between the hand and the page */
 .veil:not(.on),.sheet:not(.on),.finder:not(.on),.cinema:not(.on){pointer-events:none}
@@ -466,5 +469,5 @@ video.once.on{opacity:1}
 }
 @supports not (aspect-ratio:1/1){
   .scene .box{height:calc(var(--w)*.5625)}.screen{height:0;padding-bottom:56.25%}
-  @media (max-width:760px) and (max-aspect-ratio:1/1){.bill .face{height:0;padding-bottom:104.17%}.reel{height:0;padding-bottom:125%}}
+  @media (max-width:760px) and (max-aspect-ratio:1/1){.reel{height:0;padding-bottom:125%}}
 }

@@ -201,7 +201,7 @@ main .tr-ts{font-size:15.5px;font-feature-settings:"tnum";color:var(--soft);text
 .for-audience::before{display:none}
 #audience-frame{display:block;width:100%;height:1400px;border:0;background:#24112E}
 /* on a phone the dashboard has the screen to itself and scrolls on its own, so there is nothing below it */
-.one-screen,.one-screen body{height:100%;overflow:hidden}
+.one-screen,.one-screen body{height:100%;overflow:hidden}.one-screen{scrollbar-gutter:auto}
 .for-audience .plain{display:none;padding:130px var(--g) 90px;color:#FBF5E6}
 .no-board #audience-frame{display:none}.no-board .for-audience .plain{display:block}.for-audience .plain .big{margin-bottom:.3em}
 .one-screen .for-audience{padding-top:56px;height:100vh;height:100dvh;box-sizing:border-box}

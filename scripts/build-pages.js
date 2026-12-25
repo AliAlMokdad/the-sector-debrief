@@ -243,12 +243,7 @@ const HOST_ID = {
 const hostRefs = (names) => HOSTS.filter(h => !names || names.includes(h.name))
   .map(h => ({ '@type': 'Person', '@id': HOST_ID[h.name] || undefined, name: h.name, url: `${SITE}/about/#${h.slug}` }));
 
-// Rich, accurate identity data so Google can resolve each host as a real person
-// and tie them to the show. Ali carries his full senior leadership title, his
-// authority-site url, and a leadership-focused knowsAbout so a search for the
-// show surfaces him as a senior humanitarian-leadership voice behind it. This is
-// his REAL title and profile, not inflated copy, and it lives in the structured
-// data layer (invisible to readers, authoritative to search engines).
+// who the hosts are, for the data in the pages
 const HOST_PROFILES = {
   'Ali Al Mokdad': {
     id: SITE + '/#ali-al-mokdad',
@@ -338,8 +333,8 @@ const seo = ({ title: t, desc: d, canonical, ogType, ogImage, robots, theme, jso
   <meta name="robots" content="${robots || 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}"/>
   <link rel="canonical" href="${canonical}"/>
   <meta name="theme-color" content="${theme || '#5B3A63'}"/>
-  <link rel="icon" href="/favicon.ico" sizes="32x32"/>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+  <link rel="icon" href="/favicon.ico?v=2" sizes="32x32"/>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2"/>
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"/>
   <link rel="manifest" href="/site.webmanifest"/>
   <link rel="alternate" type="application/rss+xml" title="The Sector Debrief" href="https://anchor.fm/s/10c257648/podcast/rss"/>
@@ -734,7 +729,7 @@ const moved = (to, title) => `<!DOCTYPE html>
   <link rel="canonical" href="${SITE}${to}"/>
   <meta http-equiv="refresh" content="0; url=${to}"/>
   <meta name="theme-color" content="#5B3A63"/>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2"/>
   <script>location.replace('${to}');</script>
   <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#5B3A63;color:#FBF5E6;font:500 18px/1.5 system-ui,sans-serif}a{color:#FFE512;text-underline-offset:5px}</style>
 </head>
@@ -771,7 +766,7 @@ function buildEpisodesHub() {
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
   ${seo({ title, desc, canonical: url, theme: '#160A1C', jsonld: [itemList, crumbLD(crumbs)] })}
   <link rel="preload" as="image" type="image/webp" href="/assets/episodes/${two(EPISODES[0].n)}-b.webp${EP_V}" media="(min-width: 761px) and (min-height: 501px)" fetchpriority="high"/>
-  <link rel="preload" as="image" type="image/webp" href="/assets/episodes/${two(EPISODES[0].n)}-h.webp${EP_V}" media="(max-width: 760px)" fetchpriority="high"/>
+  <link rel="preload" as="image" type="image/webp" href="/assets/episodes/${two(EPISODES[0].n)}-top.webp${EP_V}" media="(max-width: 760px) and (max-aspect-ratio: 1/1)" fetchpriority="high"/>
   ${head('css/episodes.css')}
   <script>document.documentElement.className = 'wait'</script>
 </head>
@@ -947,7 +942,7 @@ function writeFile(rel, content) {
     if (EPISODES.some((o, j) => j < i && o.id === e.id)) stop.push(`Episode ${e.n}: the YouTube id of another episode`);
     /* an episode can be published before its picture card is made: until then it stands with its still (js/episodes.js) */
     const tone = new RegExp(`const TONE = \\{[^}]*\\b${e.n}:`).test(js), nn = String(e.n).padStart(2, '0');
-    ['b', 'w', ...(tone ? ['g', 't'] : []), ...(i ? [] : ['h'])].map(k => `assets/episodes/${nn}-${k}.webp`).filter(f => !there(f)).forEach(f => stop.push(`Episode ${e.n}: ${f} is not there`));
+    ['b', 'w', ...(tone ? ['g', 't'] : []), ...(i ? [] : ['top'])].map(k => `assets/episodes/${nn}-${k}.webp`).filter(f => !there(f)).forEach(f => stop.push(`Episode ${e.n}: ${f} is not there`));
     if (!tone) say.push(`Episode ${e.n}: no painted card yet (TONE in js/episodes.js and the pictures ${nn}-g.webp and ${nn}-t.webp)`);
     if (!there(`assets/episodes/${nn}.mp4`)) say.push(`Episode ${e.n}: assets/episodes/${nn}.mp4 is not there, so its picture does not move`);
     else if (i < 5 && !there(`assets/episodes/${nn}-n.mp4`)) say.push(`Episode ${e.n}: assets/episodes/${nn}-n.mp4 is not there, so under Newest episodes the people change more slowly than in the others`);

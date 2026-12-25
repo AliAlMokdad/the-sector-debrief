@@ -7,6 +7,8 @@ const calm = !root.classList.contains('run'), upright = matchMedia('(max-aspect-
 const P = window.people, { hand, net, apple, kind, stills, shown, watch, film, drop, move } = P;
 /* the bar's menu, the letter window and what is laid over the page are the same on every page: frame.js */
 const F = window.frame, { hush, shutMenu, openD, closeD, leave, bare } = F;
+/* a finger on the glass: one sweep brings one picture. The browser lets the sweep run out exactly there (scroll snapping), so it is one movement, and the page never rests between two */
+const sweeps = !calm && matchMedia('(pointer: coarse)').matches && !!window.CSS && CSS.supports('scroll-snap-stop', 'always'), snaps = () => root.classList.contains('sweeps'); if (sweeps) root.classList.add('sweeps', 'finger');
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), seg = (p, a, b) => clamp((p - a) / (b - a)), mix = (a, b, t) => a + (b - a) * t;
 /* soft sets off and comes to rest gently; land sets off gently and takes its time to come to rest */
 const soft = t => t * t * (3 - 2 * t), land = t => 1 - Math.pow(1 - Math.pow(t, 1.5), 3), lead = (t, n) => 1 - Math.pow(1 - t, n);
@@ -17,7 +19,7 @@ const words = e => { e.innerHTML = e.textContent.trim().split(' ').map(w => `<sp
 const S = words(spine); brand.innerHTML = brand.textContent.split(' ').map(w => `<i>${w}</i>`).join(' '); const B = $$('i', brand);
 let H = 0, U = 0, PU = 0, G, T, cur = 0, tgt = 0, last = 0, busy = false;
 const TL = { hinge: [.02, .47], size: [.03, .42], line: [.03, .42], climb: [.34, .48], swing: [.28, .74], named: .74, n: [[.60, .93, 1.05, 1.40], [1.34, 1.70, 1.83, 2.18], [2.12, 2.46, 2.59, 2.94]], run: 3.1 };
-const TP = { hinge: [.06, .39], size: [.015, .35], line: [.075, .35], climb: [.31, .46], swing: [9, 10], named: .46, n: [[.38, .66, .78, 1.05], [.97, 1.25, 1.39, 1.66], [1.58, 1.86, 2.0, 2.27]], run: 2.46 };
+const TP = { hinge: [.06, .39], size: [.015, .35], line: [.075, .35], climb: [.31, .46], swing: [9, 10], named: .46, n: [[.38, .66, .78, 1.05], [.97, 1.25, 1.39, 1.66], [1.58, 1.86, 3.1, 3.2]], run: 2, last: 1.93 };
 
 function measure() {
   const W = stage.clientWidth, small = upright.matches; H = stage.clientHeight; T = small ? TP : TL; U = Math.min(W * .01, H * .016); PU = Math.min(W * .01, H * .005); root.style.setProperty('--run', T.run);
@@ -58,7 +60,7 @@ function draw(p) {
   const z = clamp(p / T.run), zz = z * (2 - z); wall.style.transform = `scale(${1 + .06 * zz})`; cast.style.transform = G.small ? `scale(${1 + .05 * zz})` : `translateX(${G.drift * soft(seg(p, .1, .8))}px) scale(${1 + .055 * zz})`;
   const f = 1 - on([.01, G.small ? .16 : .2]); say.style.opacity = f; say.style.visibility = f ? '' : 'hidden';
 }
-function tick(t) { const d = last ? Math.min(.05, (t - last) / 1000) : .016; last = t; cur += (tgt - cur) * (1 - Math.exp(-d / .13)); if (Math.abs(tgt - cur) < .0005) cur = tgt; draw(cur); if (cur !== tgt) requestAnimationFrame(tick); else busy = false; }
+function tick(t) { const d = last ? Math.min(.05, (t - last) / 1000) : .016; last = t; cur += (tgt - cur) * (snaps() ? 1 : 1 - Math.exp(-d / .13)); if (Math.abs(tgt - cur) < .0005) cur = tgt; draw(cur); if (cur !== tgt) requestAnimationFrame(tick); else busy = false; }
 
 /* ---- the pages laid over one another: who is on top, who can be seen, whose film runs ---- */
 const sheets = $$('.sheet').map(e => ({ e, p: $('.p', e), y: 0 }));
@@ -70,6 +72,14 @@ function lay() {
   const V = high(stage);
   if (!calm) { const P = sheets.map(s => s.e.firstElementChild); P.forEach(p => { p.style.height = ''; }); const R = P.map(high); P.forEach((p, i) => { p.style.height = whole(R[i]) + 'px'; }); stage.parentNode.style.height = whole((T.run + 2) * V) + 'px'; }
   let y = $('#main').getBoundingClientRect().top + scrollY; sheets.forEach(s => { const h = high(s.e); s.y = y; s.h = h; if (!calm) s.e.style.top = Math.min(0, V - h) + 'px'; y += h; });
+  if (sweeps) places(V);
+}
+/* where a sweep ends, however strong it is: at the next picture of the opening, at the head of the next page, and at the foot of one that is taller than the screen, which is read freely in between */
+const stopsE = document.createElement('div'); stopsE.id = 'stops'; stopsE.setAttribute('aria-hidden', 'true');
+function places(V) {
+  const full = Math.max(V, innerHeight, stopsE.offsetHeight), L = rests().map(r => [whole(r * V), 0]);
+  sheets.forEach(s => { const more = s.h - full > 6; L.push([s.y, more ? s.h : 0]); if (more) L.push([s.y + s.h - full, 0]); });
+  const t = L.map(([y, h]) => `<i style="top:${y}px;height:${h}px"></i>`).join(''); if (stopsE.was !== t) { stopsE.was = t; stopsE.innerHTML = t; }
 }
 const natural = e => { const s = sheets.find(s => s.e === e || s.e.contains(e)); return s ? (s.e === e ? s.y : s.y + e.getBoundingClientRect().top - s.e.getBoundingClientRect().top) : e.getBoundingClientRect().top + scrollY; };
 let y0 = 0, gone = 0;
@@ -107,10 +117,11 @@ if (upright.addEventListener) upright.addEventListener('change', refit);
 { let t = 0; const later = () => { clearTimeout(t); t = setTimeout(() => { if (own || held || going && !calm) later(); else refit(); }, 400); }; new MutationObserver(l => { if (l.some(m => [...m.addedNodes].some(n => n.nodeName === 'FONT'))) later(); }).observe(document.body, { childList: true, subtree: true }); }
 /* whoever stops halfway never sees a half finished picture: the opening goes on by itself to the next place where everything stands (or back to one just passed over); a touch, the wheel or a key takes over at once */
 let own = 0, aim = 0, held = false, idle = 0, going = false, way = 1, ya = scrollY, yb = scrollY; const ends = 'onscrollend' in window;
-const rests = () => [0, ...T.n.map(n => (n[1] + .06 + n[2]) / 2), T.n[2][3] + .01], near24 = (R, y) => R.findIndex(r => Math.abs(r * H - y) < 24);
+const rests = () => T.last ? [0, ...T.n.slice(0, 2).map(n => (n[1] + .06 + n[2]) / 2), Math.max(T.n[2][1] + .005, Math.min(T.last, T.run - Math.max(0, stopsE.offsetHeight - H) / H - .008))] : [0, ...T.n.map(n => (n[1] + .06 + n[2]) / 2), T.n[2][3] + .01], near24 = (R, y) => R.findIndex(r => Math.abs(r * H - y) < 24);
 const ended = ms => { clearTimeout(idle); idle = setTimeout(settle, ms); };
 function settle() {
-  if (calm || own || held || document.hidden || cover.hold || $('dialog[open]') || root.classList.contains('menu-open')) return; const y = scrollY, R = rests(); going = false; if (y >= R[4] * H) return;
+  if (snaps() && !held) going = false;      /* there the browser itself brings the page to its place */
+  if (calm || snaps() || own || held || document.hidden || cover.hold || $('dialog[open]') || root.classList.contains('menu-open')) return; const y = scrollY, R = rests(); going = false; if (y >= R[R.length - 1] * H) return;
   let i = near24(R, y); if (i < 0) { const h = R.findIndex(r => r * H > y), l = h - 1, a = y - R[l] * H, b = R[h] * H - y; i = way > 0 ? (ya < R[l] * H - 40 && a < b ? l : h) : (ya > R[h] * H + 40 && b < a ? h : l); }
   const to = whole(R[i] * H); if (Math.abs(to - y) >= 1) travel(to, 460, 1000);
 }
@@ -135,8 +146,8 @@ addEventListener('keydown', e => {
   const from = own ? aim : scrollY, S = stops(), n = d > 0 ? S.find(v => v[0] > from + 24) : S.reverse().find(v => v[1] < from - 24); if (!n) { halt(e); return; }
   e.preventDefault(); clearTimeout(idle); going = false; way = d; travel(whole(n[d > 0 ? 1 : 0]), 420, 620);
 });
-addEventListener('touchstart', () => { held = true; halt(); }, { passive: true }); ['touchend', 'touchcancel'].forEach(k => addEventListener(k, e => { held = e.touches.length > 0; ended(160); }, { passive: true }));
-P.after = roll; fit(); if (document.fonts) document.fonts.ready.then(fit); addEventListener('load', fit);
+addEventListener('touchstart', () => { held = true; if (sweeps) root.classList.add('sweeps'); halt(); }, { passive: true }); if (sweeps) ['keydown', 'wheel'].forEach(k => addEventListener(k, () => root.classList.remove('sweeps'), { capture: true, passive: true }));      /* keys and wheels scroll freely */ ['touchend', 'touchcancel'].forEach(k => addEventListener(k, e => { held = e.touches.length > 0; ended(160); }, { passive: true }));
+if (sweeps) document.body.append(stopsE); P.after = roll; fit(); if (document.fonts) document.fonts.ready.then(fit); addEventListener('load', fit);
 /* once the three on the cover are there, or as soon as somebody scrolls on, the pictures of all the guests come in, before anything else: also who scrolls fast finds everybody there; and who is quicker still sees them come up softly */
 if (!net.saveData) addEventListener('load', () => { const t = performance.now(), id = setInterval(() => { if (stills || P.paused || scrollY > 8 || performance.now() - t > 25000 || three.every(p => p.full)) { clearInterval(id); rest(); } }, 100); });
 function rest() {

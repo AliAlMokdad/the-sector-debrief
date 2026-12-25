@@ -61,11 +61,13 @@ const where = () => `<ul class="where" id="where">
 
 // the soft change from page to page has to be known before the first picture of a page: from the style sheet alone it came too late about once in six
 const SOFT = '<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>';
+// where the script of the bar does not arrive, the page stands there as it does without scripts: with its links instead of a menu that does not answer
+const LOST = "var l=document.createElement('link');l.rel='stylesheet';l.href='/css/noscript.css';document.head.appendChild(l)";
 // what a page needs in its head. more: the page's own style sheets and scripts, which come after the shared ones
 const head = (...more) => `<meta name="color-scheme" content="only light"/>
   <link rel="preload" href="/assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin/>
   ${SOFT}
-  ${[css('css/frame.css'), ...more.filter((p) => p.endsWith('.css')).map(css), js('js/frame.js'), ...more.filter((p) => p.endsWith('.js')).map(js)].join('\n  ').replace(/="(css|js|assets)\//g, '="/$1/')}
+  ${[css('css/frame.css'), ...more.filter((p) => p.endsWith('.css')).map(css), js('js/frame.js').replace('></script>', ` onerror="${LOST}"></script>`), ...more.filter((p) => p.endsWith('.js')).map(js)].join('\n  ').replace(/="(css|js|assets)\//g, '="/$1/')}
   <noscript><link rel="stylesheet" href="/css/noscript.css"/></noscript>`;
 
 // active: the page that is open. over: it has a plum head, so the bar has no ground of its own at the top. find: the button of the Episodes page.
@@ -165,7 +167,7 @@ const line = (html) => `\n${html}\n`;
 const series = (here) => ({ 'frame:head': line(head('assets/series/series.css', 'assets/series/series.js').replace(SOFT + '\n  ', '')      // these two pages carry it at their very top
    .replace(/(series\.js\?v=\w+" defer)/, `$1 onerror="document.documentElement.classList.remove('js')"`)), 'frame:bar': line(bar('series', { still: true, within: here === 'true' })), 'frame:letter': line(letter()) });
 const HAND = () => ({
-  'index.html': { 'frame:head': `\n  ${head('css/home.css', 'js/people.js', 'js/home.js').replace(/(\.js\?v=\w+" defer)/g, `$1 onerror="document.documentElement.classList.remove('run')"`)}\n  `,      // a script that does not arrive: the page as it is for whoever wants no movement, complete
+  'index.html': { 'frame:head': `\n  ${head('css/home.css', 'js/people.js', 'js/home.js').replace(/(frame\.js\?v=\w+" defer onerror=")/, `$1document.documentElement.classList.remove('run');`).replace(/(\.js\?v=\w+" defer)(?! onerror)/g, `$1 onerror="document.documentElement.classList.remove('run')"`)}\n  `,      // a script that does not arrive: the page as it is for whoever wants no movement, complete
     'frame:bar': line(bar('', { over: true, home: true })), 'frame:letter': line(letter()), ...home() },
   // the two Spotlight pages keep their own look: only the header is the site's
   'practicing-tomorrows-humanity/index.html': series('page'),
