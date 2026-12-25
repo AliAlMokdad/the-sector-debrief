@@ -1,44 +1,42 @@
 #!/usr/bin/env node
-/*  build-pages.js  ─────────────────────────────────────────────
- *  Static per-URL page generator for The Sector Debrief.
+/*  build-pages.js: writes every page of the site that follows js/data.js
  *
- *  The site itself is a hash-router SPA, which means Google only ever
- *  saw ONE indexable URL (the homepage). Every episode and every essay
- *  lived behind a "#fragment" that search engines collapse into "/".
+ *    /episodes/index.html            all episodes
+ *    /episodes/<slug>/index.html     one page for each episode, with its transcript
+ *    /blog/index.html                the blog
+ *    /blog/<slug>/index.html         one page for each essay
+ *    /about/index.html               the hosts, the guests, the show
+ *    /audience/index.html            the audience dashboard in its frame
+ *    /404.html                       for an address that does not exist
+ *    /the-first-ten/, and an essay marked "out": they only lead on to where their subject is now
+ *    /sitemap.xml                    every address above, and the pages made by hand
  *
- *  This script reads js/data.js (the single source of truth) and emits
- *  real, crawlable HTML pages with the content rendered in the markup,
- *  full structured data, and a complete sitemap, so every episode and
- *  essay becomes its own indexable landing page.
+ *  js/data.js is the only source of what they say. The bar, the letter window, the plum head and the foot come
+ *  from parts.js, the look from css/pages.css (the Episodes page has its own: css/episodes.css). Style sheets and
+ *  scripts get a new number by themselves when they change. At the end the pages made by hand get the same parts.
  *
- *  Output (all additive · never touches index.html or the SPA):
- *    /episodes/index.html            episodes hub
- *    /episodes/<slug>/index.html     one per episode  (9)
- *    /blog/index.html                essays hub
- *    /blog/<slug>/index.html         one per essay    (11)
- *    /about/index.html               hosts
- *    /sitemap.xml                    every URL above + home
- *
- *  Run:  node scripts/build-pages.js      (from the repo root)
- * ───────────────────────────────────────────────────────────── */
+ *  Run it from the root of the site, after any change to js/data.js, a transcript, a style sheet or a script:
+ *    node scripts/build-pages.js
+ *  After a change to the look alone, so that the episodes and essays keep their dates:
+ *    SAME_TEXT=1 node scripts/build-pages.js
+ */
 
 const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const { EPISODES, BLOG_POSTS, HOSTS, GUESTS, PLATFORMS, STATS, episodeOn } = require(path.join(ROOT, 'js', 'data.js'));
+const { EPISODES, BLOG_POSTS, HOSTS, GUESTS, STATS, episodeOn } = require(path.join(ROOT, 'js', 'data.js'));
+const { curl, file, head, bar, letter, foot, plumhead, stamp, EP_V } = require('./parts.js');
 
 const SITE = 'https://thesectordebrief.com';
-const ASSET_V = '2026-12-23h';
-const PAINT_V = '2'; // the painted strokes on /blog/ and /about/ (css/paint.css, js/paint.js, assets/paint)
-const EPS_V = '1'; // the Episodes page (css/episodes.css, js/episodes.js); its pictures and films carry their own number inside js/episodes.js
-const LIVE_V = '4'; // living portraits on /about/ (js, css, clips)
-const CHAIR_V = '2026-12-23e';                // cache-bust for the Fourth Chair widget on episode pages                 // cache-bust for /css and shared assets
-const TODAY = '2026-12-24';
-// the hand-built pages: the day their text last changed
+const TODAY = '2026-12-25';                   // the day of this build, written by hand so that two builds give the same pages
+const PAINT_V = '4';                          // the pictures in assets/paint
+const LIVE_V = '6';                           // the portraits in assets/living/people
+// the pages made by hand: the day their text last changed
 const HAND_BUILT = { '/100000-viewers-and-listeners/': '2026-09-13', '/practicing-tomorrows-humanity/': '2026-12-22', '/practicing-tomorrows-humanity/announcement/': '2026-12-22', '/painting/': '2026-12-22' };
-                     // build date (Date.now is avoided for reproducibility)
-const OG_DEFAULT = SITE + '/assets/cover.jpg';
+const OG_DEFAULT = SITE + '/assets/share.jpg';   // 1200 x 630, the shape in which a shared link is shown
+// an essay marked "out" in js/data.js keeps its text there and is left out of the site
+const ESSAYS = BLOG_POSTS.filter(p => !p.out);
 
 // ─── helpers ───────────────────────────────────────────────────
 const esc = (s) => String(s == null ? '' : s)
@@ -58,13 +56,16 @@ const atNoon = (d) => `${d}T12:00:00` + new Intl.DateTimeFormat('en', { timeZone
 // long titles are cut in the results, and Google shows the site's name on its own line: only short ones carry it here
 const pageTitle = (t) => { const full = `${t} | The Sector Debrief`; return full.length > 70 ? t : full; };
 
-// clamp to ~n chars at a word boundary, no dangling punctuation
-const clip = (s, n = 158) => {
-  s = String(s || '').trim();
+// the first whole sentences of a text, as many as fit into n characters. A first sentence that is longer ends at a comma;
+// where that would say something else, the entry in js/data.js has a line of its own (`short`)
+const clip = (s, n = 160) => {
+  s = stripTags(s);
   if (s.length <= n) return s;
-  let cut = s.slice(0, n);
-  cut = cut.slice(0, Math.min(cut.length, cut.lastIndexOf(' ')));
-  return cut.replace(/[\s,;:.\-]+$/, '') + '…';
+  const cut = s.slice(0, n + 1); let i = -1;
+  for (const m of cut.matchAll(/[.?!][”"’']?(?=\s|$)/g)) if (!/\b(St|Dr|Mr|Ms|vs)\.$/.test(cut.slice(0, m.index + 1))) i = m.index + m[0].length;
+  if (i > 45) return s.slice(0, i);
+  const c = Math.max(cut.lastIndexOf(','), cut.lastIndexOf(':'), cut.lastIndexOf(';'));
+  return (c > 45 ? s.slice(0, c) : cut.slice(0, cut.lastIndexOf(' '))) + '.';
 };
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -78,15 +79,9 @@ const isoDuration = (dur) => {
 };
 const wordCount = (html) => stripTags(html).split(/\s+/).filter(Boolean).length;
 
-// Safe serialiser for anything placed inside <script type="application/ld+json">.
-// JSON.stringify escapes quotes and newlines but does NOT neutralise the sequence
-// </script>. Any string value containing it would close the tag early and corrupt the rest
-// of the page. That was harmless while every value was a short hand-written summary. It
-// stops being harmless the moment full episode transcripts are added.
-//
-// The last two patterns are written as \u2028 / \u2029 ESCAPES on purpose. Pasting the
-// literal characters here is itself a syntax error, because those codepoints terminate the
-// line and therefore terminate the regex literal.
+// For anything placed inside <script type="application/ld+json">: JSON.stringify does not touch the sequence
+// </script>, and a value that contains it (a transcript may) would close the tag early. The last two patterns
+// are written as escapes on purpose: the characters themselves would end the line, and with it the expression.
 const ldJson = (o) => JSON.stringify(o)
   .replace(/</g, '\\u003c')
   .replace(/>/g, '\\u003e')
@@ -95,9 +90,8 @@ const ldJson = (o) => JSON.stringify(o)
   .replace(/\u2029/g, '\\u2029');
 
 // ---- transcripts -------------------------------------------------------------
-// Source of truth is transcripts/<slug>.json, produced from the episode's YouTube caption
-// track. Kept OUT of js/data.js: that file is loaded by the SPA on every route, and the
-// transcripts total about 80,000 words.
+// Their source is transcripts/<slug>.json, produced from the episode's YouTube caption track. They are kept out
+// of js/data.js because they total about 80,000 words.
 function loadTranscript(slug) {
   try {
     const p = path.join(ROOT, 'transcripts', slug + '.json');
@@ -119,11 +113,11 @@ const HOST_ANCHOR = {
 // One accent per person, reused down the page. This is the reason the transcript is scannable:
 // with three voices alternating over fifty minutes, a reader tracking who said what should not
 // have to read each name, and a consistent colour lets the eye follow one speaker down the
-// page. Only tokens that hold their contrast on cream are used.
+// page. Only colours that hold their contrast on the paper are used.
 const SPEAKER_TINT = {
-  'Ali Al Mokdad': 'var(--crimson)',
-  'Kim Kucinskas': 'var(--cobalt)',
-  'Thomas Jepson-Lay': '#2A4530',
+  'Ali Al Mokdad': 'var(--red)',
+  'Kim Kucinskas': 'var(--blue)',
+  'Thomas Jepson-Lay': 'var(--green)',
 };
 
 // Visible transcript section. Escaped with esc(); deliberately NOT routed through the blog
@@ -161,12 +155,12 @@ function transcriptHtml(ep, tr) {
   const turns = tr.turns.map((tn, ti) => {
     const who = tn.speaker || '';
     const anchor = HOST_ANCHOR[who];
-    const tint = SPEAKER_TINT[who] || 'var(--ink-soft)';
+    const tint = SPEAKER_TINT[who] || 'var(--plum)';
     const label = who
       ? (anchor
           ? `<a class="tr-name" href="/about/#${anchor}">${esc(who)}</a>`
           : `<span class="tr-name">${esc(who)}</span>`)
-      : '';   // no label at all rather than a placeholder, per Ali: do not print it
+      : '';   // no label at all rather than a placeholder
               // A turn whose speaker is not established now shows only its timestamp. That is
               // the honest rendering: it asserts nothing, invents nobody, and does not repeat a
               // phrase that told a reader nothing they could use.
@@ -184,7 +178,7 @@ function transcriptHtml(ep, tr) {
     let head = '';
     if (sec) {
       emitted.push(sec);
-      head = `<h3 class="tr-sec" id="${sec.id}">${esc(sec.label)}</h3>
+      head = `<h3 class="tr-sec" id="${sec.id}">${say(sec.label)}</h3>
       `;
     }
     return `${head}<article class="tr-turn" style="--sp:${tint}">
@@ -211,11 +205,11 @@ function transcriptHtml(ep, tr) {
   return `
   <section class="doc-transcript" id="transcript" aria-labelledby="transcript-h">
     <h2 id="transcript-h">Transcript</h2>
-    <p class="tr-note">Every timestamp opens that moment in the video, which is the record.
-      Spotted an error? <a href="/#contact">Tell us</a> and we will fix it.</p>
+    <p class="tr-note">Every timestamp opens that moment on YouTube.
+      Spotted an error? <a href="#contact">Tell&nbsp;us</a> and we will fix it.</p>
     ${emitted.length ? `<nav class="tr-jump" aria-label="Sections of this transcript">
       <p class="tr-jump-h">In this transcript</p>
-      <ol>${emitted.map((x) => `<li><a href="#${x.id}">${esc(x.label)}</a></li>`).join('')}</ol>
+      <ol>${emitted.map((x) => `<li><a href="#${x.id}">${say(x.label)}</a></li>`).join('')}</ol>
     </nav>` : ''}
     <div class="tr-body">
       ${body}
@@ -237,9 +231,10 @@ const sectionSlug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/
 
 const episodeUrl = (ep) => `${SITE}/episodes/${ep.slug}/`;
 const blogUrl = (p) => `${SITE}/blog/${p.slug}/`;
-const ytThumb = (id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+// YouTube's large picture has no black bars; it does not exist for episode 1, which has one of our own
+const ytThumb = (id) => id === 'FqxeBin5bbQ' ? SITE + '/assets/episodes/01-share.jpg' : `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
 
-// stable author @id map (matches the @ids already declared in index.html <head>)
+// the same names for the hosts as in the head of index.html
 const HOST_ID = {
   'Ali Al Mokdad': SITE + '/#ali-al-mokdad',
   'Kim Kucinskas': SITE + '/#kim-kucinskas',
@@ -272,7 +267,7 @@ const HOST_PROFILES = {
       'Humanitarian Leadership', 'Humanitarian Diplomacy', 'Executive Leadership',
       'Next-Generation Leadership', 'Leadership Development', 'Governance Reform',
       'Humanitarian Reform', 'United Nations Reform', 'International Development',
-      'Localization of Aid', 'Locally Led Development', 'Crisis Response',
+      'Localisation of Aid', 'Locally Led Development', 'Crisis Response',
       'NGO Leadership', 'Civil Society', 'Sector Reform',
     ],
   },
@@ -281,21 +276,20 @@ const HOST_PROFILES = {
     jobTitle: 'Operational change and systems practitioner in international development',
     url: 'https://www.linkedin.com/in/kim-kucinskas/',
     sameAs: ['https://www.linkedin.com/in/kim-kucinskas/'],
-    knowsAbout: ['International Development', 'Organisational Change', 'Localization of Aid', 'Systems Thinking', 'Humanitarian Leadership'],
+    knowsAbout: ['International Development', 'Organisational Change', 'Localisation of Aid', 'Systems Thinking', 'Humanitarian Leadership'],
   },
   'Thomas Jepson-Lay': {
     id: SITE + '/#thomas-jepson-lay',
     jobTitle: 'Independent leadership coach for the humanitarian sector',
-    url: 'https://www.linkedin.com/in/thomas-jepson-lay-1588211b4/',
-    sameAs: ['https://www.linkedin.com/in/thomas-jepson-lay-1588211b4/'],
+    url: 'https://www.linkedin.com/in/thomas-jepson-lay/',
+    sameAs: ['https://www.linkedin.com/in/thomas-jepson-lay/'],
     knowsAbout: ['Humanitarian Leadership', 'Leadership Coaching', 'Leadership Development', 'Crisis Response'],
   },
 };
 
-// ─── blog cover art (ported verbatim in spirit from js/app.js blogCoverSVG) ──
+// ─── the painted cover of an essay ─────────────────────────────
 const BLOG_COVER_THEMES = {
   0:  { bg: '#FAF6EA', fg: '#1A1614', accent: '#EA4335', word: 'NOTES',    shape: 'editorial' },
-  90: { bg: '#FAF6EA', fg: '#1A1614', accent: '#2C5BAA', word: 'PAUSE',    shape: 'editorial' },
   15: { bg: '#5C3468', fg: '#FAF6EA', accent: '#E8B82C', word: 'REFLECT',   shape: 'sun'    },
   14: { bg: '#8E2A2A', fg: '#FAF6EA', accent: '#E8B82C', word: 'MORAL',     shape: 'arc'    },
   13: { bg: '#C9963F', fg: '#1A1614', accent: '#1E3D7A', word: 'FATIGUE',   shape: 'lines'  },
@@ -312,117 +306,38 @@ const BLOG_COVER_THEMES = {
   2:  { bg: '#E5DCC3', fg: '#2A4530', accent: '#B83A2A', word: 'SECTOR',   shape: 'split'  },
   1:  { bg: '#1E3D7A', fg: '#FAF6EA', accent: '#E8B82C', word: 'ORIGINS',  shape: 'sun'    },
 };
-function blogCoverSVG(post) {
-  // A post with a real cover image (kind: 'reflection') renders it as an <img>; the CSS below sizes img and svg alike.
-  if (post.cover) return `<img src="/${esc(post.cover)}" alt="${esc(post.title)}" width="${post.coverW || 1280}" height="${post.coverH || 720}" loading="lazy"/>`;
-  const isEditorial = post.pinned === true || post.epId === null;
+// own: on the essay's own page, where the cover has a name; next to the title of a card it is decoration
+// a title turns after its first phrase ("If Not Us, Then Who?") and never inside the name of the show
+const phrased = t => { const at = t.search(/[.:?]\s/), nw = x => say(x).replace(/( of)? (The Sector Debrief)/, (m, of, name) => (of ? '&nbsp;of ' : ' ') + '<span class="nw">' + name + '</span>'); return at < 0 ? nw(t) : `<span class="ph">${nw(t.slice(0, at + 1))}</span> ${nw(t.slice(at + 2))}`; };
+function blogCoverSVG(post, own) {
+  if (post.cover) return `<img src="/${esc(post.cover)}" alt="${own ? esc(post.title) : ''}" width="${post.coverW || 1280}" height="${post.coverH || 720}"${own ? '' : ' loading="lazy"'}/>`;
   const n = Number.isFinite(Number(post.epN)) ? Number(post.epN) : 1;
   const t = BLOG_COVER_THEMES[n] || BLOG_COVER_THEMES[1];
   const W = 800, H = 500;
-  const labelText = isEditorial || n === 0
-    ? 'EDITORIAL  ·  THE SECTOR DEBRIEF'
-    : `EPISODE ${String(n).padStart(2, '0')}  ·  THE SECTOR DEBRIEF`;
   let motif = '';
   if (t.shape === 'circle') {
-    motif = `<circle cx="640" cy="160" r="120" fill="${t.accent}" opacity="0.85"/><circle cx="540" cy="370" r="70" fill="${t.fg}" opacity="0.9"/><path d="M60 420 Q200 360 360 420 T700 420" stroke="${t.fg}" stroke-width="14" fill="none" stroke-linecap="round" opacity="0.6"/>`;
+    motif = `<circle cx="640" cy="160" r="120" fill="${t.accent}" opacity="0.85"/><circle cx="566" cy="346" r="62" fill="${t.fg}" opacity="0.9"/><path d="M60 322 Q200 262 360 322 T700 322" stroke="${t.fg}" stroke-width="14" fill="none" stroke-linecap="round" opacity="0.6"/>`;
   } else if (t.shape === 'arc') {
-    motif = `<path d="M40 380 Q200 100 400 250 T780 200" stroke="${t.fg}" stroke-width="22" fill="none" stroke-linecap="round" opacity="0.85"/><path d="M60 180 Q260 120 460 260" stroke="${t.accent}" stroke-width="14" fill="none" stroke-linecap="round" opacity="0.7"/><circle cx="700" cy="380" r="40" fill="${t.accent}" opacity="0.9"/>`;
+    motif = `<path d="M40 350 Q200 70 400 220 T780 170" stroke="${t.fg}" stroke-width="22" fill="none" stroke-linecap="round" opacity="0.85"/><path d="M60 150 Q260 90 460 230" stroke="${t.accent}" stroke-width="14" fill="none" stroke-linecap="round" opacity="0.7"/><circle cx="700" cy="380" r="40" fill="${t.accent}" opacity="0.9"/>`;
   } else if (t.shape === 'lines') {
-    motif = `<path d="M40 110 L760 110" stroke="${t.fg}" stroke-width="9" stroke-linecap="round" opacity="0.7"/><path d="M40 200 L600 200" stroke="${t.accent}" stroke-width="14" stroke-linecap="round" opacity="0.85"/><path d="M180 290 L760 290" stroke="${t.fg}" stroke-width="11" stroke-linecap="round" opacity="0.6"/><path d="M40 380 L420 380" stroke="${t.accent}" stroke-width="9" stroke-linecap="round" opacity="0.7"/>`;
+    motif = `<path d="M40 80 L760 80" stroke="${t.fg}" stroke-width="9" stroke-linecap="round" opacity="0.7"/><path d="M40 165 L600 165" stroke="${t.accent}" stroke-width="14" stroke-linecap="round" opacity="0.85"/><path d="M180 250 L760 250" stroke="${t.fg}" stroke-width="11" stroke-linecap="round" opacity="0.6"/><path d="M40 335 L420 335" stroke="${t.accent}" stroke-width="9" stroke-linecap="round" opacity="0.7"/>`;
   } else if (t.shape === 'split') {
-    motif = `<rect x="0" y="0" width="400" height="${H}" fill="${t.fg}" opacity="0.18"/><rect x="500" y="0" width="60" height="${H}" fill="${t.accent}" opacity="0.7"/><circle cx="700" cy="250" r="100" fill="${t.fg}" opacity="0.65"/><path d="M40 440 Q300 380 600 440" stroke="${t.accent}" stroke-width="11" fill="none" stroke-linecap="round"/>`;
+    motif = `<rect x="0" y="0" width="400" height="${H}" fill="${t.fg}" opacity="0.18"/><rect x="500" y="0" width="60" height="${H}" fill="${t.accent}" opacity="0.7"/><circle cx="700" cy="250" r="100" fill="${t.fg}" opacity="0.65"/><path d="M40 340 Q300 280 600 362" stroke="${t.accent}" stroke-width="11" fill="none" stroke-linecap="round"/>`;
   } else if (t.shape === 'sun') {
-    motif = `<circle cx="600" cy="200" r="140" fill="${t.accent}" opacity="0.9"/><path d="M40 380 Q200 260 400 380 T780 360" stroke="${t.fg}" stroke-width="16" fill="none" stroke-linecap="round" opacity="0.55"/><path d="M40 250 Q160 220 280 260" stroke="${t.fg}" stroke-width="9" fill="none" stroke-linecap="round" opacity="0.7"/>`;
+    motif = `<circle cx="600" cy="200" r="140" fill="${t.accent}" opacity="0.9"/><path d="M40 334 Q200 214 400 334 T780 314" stroke="${t.fg}" stroke-width="16" fill="none" stroke-linecap="round" opacity="0.55"/><path d="M40 194 Q160 164 280 204" stroke="${t.fg}" stroke-width="9" fill="none" stroke-linecap="round" opacity="0.7"/>`;
   } else if (t.shape === 'editorial') {
-    motif = `<circle cx="160" cy="160" r="14" fill="#4285F4"/><circle cx="200" cy="160" r="14" fill="#EA4335"/><circle cx="240" cy="160" r="14" fill="#FBBC05"/><circle cx="280" cy="160" r="14" fill="#34A853"/><path d="M40 230 L760 230" stroke="${t.fg}" stroke-width="3" stroke-linecap="round" opacity="0.18"/><path d="M40 260 L520 260" stroke="${t.fg}" stroke-width="3" stroke-linecap="round" opacity="0.18"/><path d="M40 290 L640 290" stroke="${t.fg}" stroke-width="3" stroke-linecap="round" opacity="0.18"/><rect x="40" y="115" width="80" height="6" rx="3" fill="${t.accent}"/>`;
+    motif = `<circle cx="54" cy="160" r="14" fill="#4285F4"/><circle cx="94" cy="160" r="14" fill="#EA4335"/><circle cx="134" cy="160" r="14" fill="#FBBC05"/><circle cx="174" cy="160" r="14" fill="#34A853"/><path d="M40 230 L760 230" stroke="${t.fg}" stroke-width="3" stroke-linecap="round" opacity="0.18"/><path d="M40 260 L520 260" stroke="${t.fg}" stroke-width="3" stroke-linecap="round" opacity="0.18"/><path d="M40 290 L640 290" stroke="${t.fg}" stroke-width="3" stroke-linecap="round" opacity="0.18"/><rect x="40" y="115" width="80" height="6" rx="3" fill="${t.accent}"/>`;
   }
-  const wordSize = Math.max(60, 100 - t.word.length * 4);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(post.title)}"><rect width="${W}" height="${H}" fill="${t.bg}"/>${motif}<text x="40" y="${H - 60}" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="${wordSize}" fill="${t.fg}" letter-spacing="-2">${t.word}</text><text x="42" y="${H - 25}" font-family="Inter, sans-serif" font-size="12" font-weight="600" letter-spacing="3" fill="${t.fg}" opacity="0.7">${labelText}</text></svg>`;
+  const wordSize = Math.max(76, 118 - t.word.length * 4.6);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" ${own ? `role="img" aria-label="${esc(post.title)}"` : 'aria-hidden="true"'}><rect width="${W}" height="${H}" fill="${t.bg}"/>${motif}<text x="38" y="${H - 38}" font-size="${wordSize}" fill="${t.fg}">${t.word}</text></svg>`;
 }
 
-// ─── shared chrome ─────────────────────────────────────────────
-const MIC = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 10.5v1.5a6.5 6.5 0 0 0 13 0v-1.5"/><line x1="12" y1="18.5" x2="12" y2="21.5"/><line x1="8.5" y1="21.5" x2="15.5" y2="21.5"/></svg>`;
-
-function navHtml(active) {
-  const link = (href, label, key) =>
-    `<a href="${href}"${key === active ? ' aria-current="page"' : ''}>${label}</a>`;
-  return `<header class="doc-nav"><div class="doc-nav-in">
-    <a class="doc-brand" href="/"><span class="doc-brand-mark" aria-hidden="true">${MIC}</span><span>The Sector Debrief<sup>&trade;</sup></span></a>
-    <nav class="doc-links" aria-label="Primary">
-      ${link('/', 'Home', 'home')}
-      ${link('/episodes/', 'Episodes', 'episodes')}
-      ${link('/practicing-tomorrows-humanity/', 'Spotlight series', 'series')}
-      ${link('/blog/', 'Blog', 'blog')}
-      ${link('/about/', 'About', 'about')}
-    </nav>
-    <a class="doc-cta" href="${PLATFORMS.playlist}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width="11" height="11"><path d="M5 3.5v17l15-8.5z"/></svg> Listen</a>
-  </div></header>`;
-}
-
-function footerHtml() {
-  const orb = (cls, href, label, svg) =>
-    `<a class="doc-orb ${cls}" href="${href}" target="_blank" rel="noopener noreferrer" aria-label="${label}">${svg}</a>`;
-  const yt = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>`;
-  const sp = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.7 0 12 0zm5.5 17.3a.75.75 0 0 1-1 .25c-2.8-1.7-6.4-2.1-10.6-1.1a.75.75 0 1 1-.4-1.4c4.6-1 8.5-.6 11.7 1.3a.75.75 0 0 1 .3 1zm1.5-3.3a1 1 0 0 1-1.3.3c-3.3-2-8.3-2.6-12.2-1.4a1 1 0 0 1-.6-2c4.4-1.3 9.9-.7 13.7 1.7.5.3.6 1 .4 1.4zm.1-3.4C15.2 8.3 8.4 8 4.5 9.2a1.2 1.2 0 1 1-.7-2.3c4.5-1.4 12-1 16.7 1.8a1.2 1.2 0 0 1-1.4 2z"/></svg>`;
-  const ap = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.7 0 12 0zm0 4.7a4.6 4.6 0 1 1 0 9.2 4.6 4.6 0 0 1 0-9.2zm-2.2 13c0-.7.6-1.3 1.3-1.3h1.7c.8 0 1.4.6 1.4 1.3l-.7 4.5c-.1.6-.6 1-1.2 1h-.6c-.6 0-1.1-.4-1.2-1l-.7-4.5z"/></svg>`;
-  const ih = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.6s-7.5-4.5-9.5-9.4C1 8.4 3.4 4.4 7 4.4c2.2 0 3.7 1.3 5 3 1.3-1.7 2.8-3 5-3 3.6 0 6 4 4.5 7.8C19.5 17 12 21.6 12 21.6z"/></svg>`;
-  return `<footer class="doc-foot"><div class="doc-foot-in">
-    <div class="doc-foot-grid">
-      <div>
-        <div class="doc-foot-brand"><span class="doc-brand-mark" aria-hidden="true">${MIC}</span><span>The Sector Debrief<sup>&trade;</sup></span></div>
-        <p class="doc-foot-tag">&ldquo;The conversations that happen when the microphones are off.&rdquo;</p>
-        <p class="doc-foot-mail"><a href="mailto:hello@thesectordebrief.com">hello@thesectordebrief.com</a></p>
-      </div>
-      <div>
-        <h2>Navigate</h2>
-        <ul>
-          <li><a href="/">Home</a></li>
-          <li><a href="/episodes/">Episodes</a></li>
-          <li><a href="/blog/">Blog</a></li>
-          <li><a href="/about/">About</a></li>
-          <li><a href="/#contact">Contact</a></li>
-        </ul>
-      </div>
-      <div>
-        <h2>The Hosts</h2>
-        <ul>
-          <li><a href="/about/#ali-al-mokdad">Ali Al Mokdad</a></li>
-          <li><a href="/about/#kim-kucinskas">Kim Kucinskas</a></li>
-          <li><a href="/about/#thomas-jepson-lay">Thomas Jepson-Lay</a></li>
-        </ul>
-      </div>
-      <div>
-        <h2>Listen on</h2>
-        <div class="doc-orbs">
-          ${orb('yt', PLATFORMS.youtube, 'YouTube', yt)}
-          ${orb('sp', PLATFORMS.spotify, 'Spotify', sp)}
-          ${orb('ap', PLATFORMS.apple, 'Apple Podcasts', ap)}
-          ${orb('ih', 'https://iheart.com/podcast/1333-the-sector-debrief-313409566', 'iHeart', ih)}
-        </div>
-      </div>
-    </div>
-    <div class="doc-foot-copy">
-      <span>&copy; 2026 The Sector Debrief<sup>&trade;</sup>. All rights reserved.</span>
-      <span>Conversations that shape the future</span>
-    </div>
-  </div></footer>`;
-}
-
-// ─── page shell ────────────────────────────────────────────────
-function shell({ title, desc, canonical, ogType, ogImage, jsonld, body, active, chair, paint }) {
-  const blocks = (jsonld || []).map(o =>
-    `<script type="application/ld+json">${ldJson(o)}</script>`).join('\n  ');
-  return `<!DOCTYPE html>
-<html lang="en-GB">
-<head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>${esc(title)}</title>
+// ─── a page ────────────────────────────────────────────────────
+const seo = ({ title: t, desc: d, canonical, ogType, ogImage, robots, theme, jsonld }) => { const title = curl(t), desc = curl(d), seen = ogImage && ogImage !== OG_DEFAULT ? title : 'The Sector Debrief, with Thomas Jepson-Lay, Kim Kucinskas and Ali Al Mokdad'; return `<title>${esc(title)}</title>
   <meta name="description" content="${esc(desc)}"/>
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"/>
+  <meta name="robots" content="${robots || 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}"/>
   <link rel="canonical" href="${canonical}"/>
-  <meta name="theme-color" content="#EFE8D6" media="(prefers-color-scheme: light)"/>
-  <meta name="theme-color" content="#1A1614" media="(prefers-color-scheme: dark)"/>
+  <meta name="theme-color" content="${theme || '#5B3A63'}"/>
   <link rel="icon" href="/favicon.ico" sizes="32x32"/>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"/>
@@ -434,298 +349,46 @@ function shell({ title, desc, canonical, ogType, ogImage, jsonld, body, active, 
   <meta property="og:url" content="${canonical}"/>
   <meta property="og:site_name" content="The Sector Debrief"/>
   <meta property="og:image" content="${ogImage || OG_DEFAULT}"/>
-  <meta property="og:image:alt" content="${esc(title)}"/>
+  <meta property="og:image:width" content="${ogImage && ogImage !== OG_DEFAULT ? 1280 : 1200}"/>
+  <meta property="og:image:height" content="${ogImage && ogImage !== OG_DEFAULT ? 720 : 630}"/>
+  <meta property="og:image:alt" content="${esc(seen)}"/>
   <meta property="og:locale" content="en_GB"/>
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:title" content="${esc(title)}"/>
   <meta name="twitter:description" content="${esc(desc)}"/>
   <meta name="twitter:image" content="${ogImage || OG_DEFAULT}"/>
-  <meta name="twitter:image:alt" content="${esc(title)}"/>
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/></noscript>
-  <link rel="stylesheet" href="/css/style.css?v=${ASSET_V}"/>${chair ? `
-  <link rel="stylesheet" href="/css/fourthchair.css?v=${CHAIR_V}"/>` : ''}
-  <style>${DOC_CSS}</style>${paint ? `
-  <link rel="stylesheet" href="/css/paint.css?v=${PAINT_V}"/>\n  <script src="/js/paint.js?v=${PAINT_V}" defer></script>` : ''}
-  ${blocks}
+  <meta name="twitter:image:alt" content="${esc(seen)}"/>${(jsonld || []).map(o => `
+  <script type="application/ld+json">${ldJson(o)}</script>`).join('')}`; };
+
+// cls: the class of <main>, which gives the page its own measures. active, within: see bar() in parts.js. files: what the page needs besides pages.css.
+// chair: the Fourth Chair, the chat about the episodes; it stands on the Blog page only
+function shell({ body, cls, active, within, clear = true, files = [], chair, early = '', after = '', ...rest }) {
+  const more = [...files, ...(chair ? ['css/fourthchair.css', 'js/fourthchair.js'] : []), 'css/pages.css'];
+  return `<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  ${seo(rest)}
+  ${head(...more)}${early}
 </head>
-<body class="doc-body">
-<a class="doc-skip" href="#doc-main">Skip to content</a>
-${navHtml(active)}
-<main id="doc-main"${paint ? ` class="painted-doc for-${active}"` : ''}>
+<body>
+<a id="skip" href="#doc-main">Skip to content</a>
+
+${bar(active, { over: clear, within })}
+
+<main id="doc-main" class="${cls}" tabindex="-1">
 ${body}
 </main>
-${footerHtml()}${chair ? `
-<script>
-/* one sound at a time: opening the episode somewhere else pauses it here */
-document.addEventListener('click', function (e) {
-  var a = e.target.closest && e.target.closest('a[href*="youtube.com/watch"],a[href*="open.spotify.com"],a[href*="podcasts.apple.com"]'), f = document.querySelector('.doc-video iframe');
-  if (a && f && f.contentWindow) f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":[]}', 'https://www.youtube-nocookie.com');
-});
-</script>
-<script src="/js/fourthchair.js?v=${CHAIR_V}" defer></script>` : ''}
+
+${foot()}
+
+${letter()}${after}
 </body>
-</html>`;
-}
-
-// ─── scoped stylesheet (self-sufficient · re-declares tokens) ───
-const DOC_CSS = `
-:root{--cream:#EFE8D6;--cream-soft:#F5F0E2;--cream-deep:#E5DCC3;--paper:#FAF6EA;--ink:#1A1614;--ink-soft:#2C2622;--ink-mute:#524A42;--cobalt:#2C5BAA;--cobalt-deep:#1A3866;--crimson:#B83A2A;--crimson-deep:#8B2818;--mustard:#E8B82C;--forest:#2A4530;--rust:#A0531F;--fd:'Fraunces',Georgia,serif;--fb:'Inter',-apple-system,BlinkMacSystemFont,sans-serif}
-.doc-body{visibility:visible!important;opacity:1!important;margin:0;background:var(--cream);color:var(--ink);font-family:var(--fb);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-.doc-body *{box-sizing:border-box}
-.doc-body img{max-width:100%;height:auto;display:block}
-.doc-body a{color:var(--cobalt-deep);text-decoration-thickness:1px;text-underline-offset:2px}
-.doc-skip{position:absolute;left:-999px;top:0;background:var(--ink);color:var(--cream);padding:10px 16px;border-radius:4px;z-index:100}
-.doc-skip:focus{left:12px;top:12px}
-/* .doc-body a (one class plus an element) outranks a single-class rule, so these links took its
-   navy: the Listen button read navy on red, the footer platform icons navy on near-black, and the
-   skip link navy on ink. Scoping them under .doc-body restores their own colours. */
-.doc-body .doc-cta,.doc-body .doc-skip{color:var(--cream)}
-.doc-body .doc-orb{color:var(--cream-soft)}
-/* nav */
-.doc-nav{position:sticky;top:0;z-index:40;background:var(--cream);backdrop-filter:saturate(1.1);border-bottom:1px solid var(--cream-deep)}
-.doc-nav-in{max-width:1160px;margin:0 auto;display:flex;align-items:center;gap:20px;padding:14px 24px}
-.doc-brand{display:flex;align-items:center;gap:9px;font-family:var(--fd);font-weight:700;font-size:19px;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
-.doc-brand sup{font-size:.5em;opacity:.6}
-.doc-brand-mark{width:26px;height:26px;display:grid;place-items:center;background:var(--crimson);border-radius:6px;color:var(--cream);flex:0 0 auto}
-.doc-brand-mark svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
-.doc-links{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
-.doc-links a{font-size:14px;font-weight:500;color:var(--ink-soft);text-decoration:none;padding:7px 12px;border-radius:6px;transition:background .15s,color .15s}
-.doc-links a:hover{background:var(--cream-deep)}
-.doc-links a[aria-current=page]{color:var(--crimson);font-weight:600}
-.doc-cta{display:inline-flex;align-items:center;gap:6px;background:var(--crimson);color:var(--cream);font-weight:600;font-size:13.5px;padding:8px 15px;border-radius:7px;text-decoration:none;flex:0 0 auto}
-.doc-cta:hover{background:var(--crimson-deep)}
-/* On a phone the four links used to wrap into a column beside a three-line logo, a 189px
-   sticky header. Here the brand and Listen share the first row and the links take one row
-   below them, which keeps the header near 100px. */
-@media(max-width:640px){
-  .doc-nav-in{flex-wrap:wrap;gap:6px 12px;padding:10px 24px 8px}
-  .doc-brand{font-size:17px}
-  .doc-cta{margin-left:auto;padding:7px 13px;font-size:13px}
-  .doc-links{order:3;flex:1 0 100%;flex-wrap:nowrap;justify-content:space-between;margin:0 -6px;gap:0}
-  .doc-links a{padding:8px 6px;white-space:nowrap}
-}
-@media(max-width:360px){.doc-nav-in{padding-left:16px;padding-right:16px}.doc-brand{font-size:15px;gap:7px}.doc-cta{padding:7px 10px}.doc-links a{padding:8px 4px;font-size:13px}}
-/* a tablet held upright: the same two rows, instead of a broken line and one word alone */
-@media(min-width:641px) and (max-width:809px){.doc-nav-in{flex-wrap:wrap;gap:6px 12px;padding:10px 24px 8px}.doc-cta{margin-left:auto}.doc-links{order:3;flex:1 0 100%;flex-wrap:nowrap;justify-content:space-between;margin:0 -6px;gap:0}.doc-links a{padding:8px 6px;white-space:nowrap}:target{scroll-margin-top:116px!important}}
-/* layout */
-.doc-wrap{max-width:760px;margin:0 auto;padding:0 24px}
-.doc-wide{max-width:1080px;margin:0 auto;padding:0 24px}
-.doc-crumbs{max-width:1080px;margin:0 auto;padding:20px 24px 0;font-size:13px;color:var(--ink-mute)}
-.doc-crumbs a{color:var(--ink-mute)}
-.doc-crumbs span{margin:0 7px}.doc-crumbs span[aria-hidden]{opacity:.5}
-/* article */
-.doc-article{padding-top:16px;padding-bottom:72px}
-.doc-eyebrow{font-family:var(--fb);font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--crimson);margin:14px 0 14px}
-.doc-h1{font-family:var(--fd);font-weight:700;font-size:clamp(30px,5.4vw,52px);line-height:1.08;letter-spacing:-.02em;margin:0 0 18px;color:var(--ink)}
-.doc-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13.5px;color:var(--ink-mute);margin-bottom:26px}
-.doc-meta .dot{opacity:.4}
-@media(max-width:640px){.doc-meta .dot-guest{display:none}.doc-meta .doc-guest{flex-basis:100%}}
-.doc-byline{font-size:14.5px;color:var(--ink-mute);margin:-12px 0 26px}
-.doc-byline a{color:var(--cobalt-deep);font-weight:500;text-decoration:none}
-.doc-byline a:hover{text-decoration:underline}
-.doc-lede{font-size:20px;line-height:1.55;color:var(--ink-soft);margin:0 0 30px}
-/* video */
-.doc-video{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;margin:0 0 26px;box-shadow:0 20px 50px -24px rgba(26,22,20,.5)}
-.doc-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-/* prose */
-.doc-prose{font-size:18px;line-height:1.72;color:var(--ink-soft)}
-.doc-prose p{margin:0 0 20px}
-.doc-prose h2{font-family:var(--fd);font-weight:600;font-size:26px;line-height:1.2;letter-spacing:-.01em;color:var(--ink);margin:40px 0 14px}
-.doc-prose blockquote{margin:28px 0;padding:4px 0 4px 22px;border-left:3px solid var(--crimson);font-family:var(--fd);font-style:italic;font-size:22px;line-height:1.4;color:var(--ink)}
-.doc-prose em{font-style:italic}
-.doc-prose strong{font-weight:600;color:var(--ink)}
-.doc-prose a{color:var(--cobalt-deep)}
-.doc-cover{width:100%;aspect-ratio:8/5;border-radius:12px;overflow:hidden;margin:0 0 30px;background:#000;box-shadow:0 20px 50px -24px rgba(26,22,20,.5)}
-.doc-cover svg,.doc-cover img{width:100%;height:100%;display:block;object-fit:cover}
-.doc-cover-caption{font-size:13px;color:var(--ink-mute);margin:-20px 0 26px;letter-spacing:.2px}
-.doc-prose .doc-divider{display:flex;justify-content:center;margin:44px 0 36px;color:var(--dv,var(--ink))}
-.doc-prose .doc-divider span{font-family:'Fraunces',Georgia,serif;font-size:22px;font-weight:600;letter-spacing:2px;line-height:1}
-/* chips + buttons */
-.doc-chips{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0}
-.doc-chip{font-size:12.5px;font-weight:600;letter-spacing:.02em;color:var(--ink-soft);background:var(--cream-deep);border-radius:20px;padding:6px 13px}
-.doc-actions{display:flex;flex-wrap:wrap;gap:10px;margin:30px 0}
-.doc-btn{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:14px;padding:11px 18px;border-radius:8px;text-decoration:none;border:1.5px solid var(--ink);color:var(--ink);background:transparent;transition:transform .12s,background .15s,color .15s}
-.doc-btn:hover{transform:translateY(-1px)}
-.doc-btn.primary{background:var(--crimson);border-color:var(--crimson);color:var(--cream)}
-.doc-btn.primary:hover{background:var(--crimson-deep);border-color:var(--crimson-deep)}
-.doc-btn.yt:hover{background:var(--ink);color:var(--cream)}
-/* The Fourth Chair button: shown only once the widget exists on a laptop (fourthchair.js sets html.fc-ready) */
-.fc-episode-cta{display:none}
-html.fc-ready .fc-episode-cta{display:inline-flex;cursor:pointer;font-family:inherit;background:var(--ink);border-color:var(--ink);color:var(--cream)}
-html.fc-ready .fc-episode-cta:hover{background:var(--crimson);border-color:var(--crimson)}
-@media not all and (min-width:900px),(hover:none),(pointer:coarse){.fc-episode-cta{display:none!important}}
-/* callout / next steps */
-.doc-rule{height:2px;background:var(--ink);opacity:.12;margin:44px 0}
-.doc-next{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;padding:26px;background:var(--paper);border:1px solid var(--cream-deep);border-radius:12px;margin:34px 0}
-.doc-next .lbl{font-size:13px;letter-spacing:.03em;color:var(--ink-mute)}
-.doc-next .ttl{font-family:var(--fd);font-weight:600;font-size:19px;color:var(--ink);margin-top:3px;max-width:46ch}
-/* reflections */
-.doc-reflect{margin:40px 0 0;padding:28px;background:var(--ink);color:var(--cream-soft);border-radius:14px}
-.doc-reflect h2{font-family:var(--fd);font-size:22px;color:var(--cream-soft);margin:0 0 4px}
-.doc-reflect .sub{font-size:13px;color:rgba(245,240,226,.6);margin:0 0 18px}
-.doc-reflect ol{margin:0;padding-left:22px;display:grid;gap:14px}
-.doc-reflect li{font-size:16.5px;line-height:1.55;padding-left:4px}
-.doc-reflect li::marker{color:var(--mustard);font-weight:700}
-/* transcript. reads as an interview in a magazine, not a chat log.
-   The speaker's name is the structure, which is what earns the spacing: a wide gap between
-   speakers and a small one between paragraphs of the same speaker, so the shape of the
-   conversation is legible before a word is read. An earlier version set every paragraph the
-   same distance apart behind a hairline, and with nothing grouping them it read as one
-   undifferentiated column.
-   The measure is capped near 68 characters. The doc column is wide enough to run past 90,
-   which is well beyond comfortable reading and was the real reason the block felt heavy.
-   scroll-margin-top clears the fixed header: without it a jump to #transcript hides the
-   heading behind the nav, which a real mobile render made obvious. */
-.doc-transcript{margin:56px 0 0;padding:38px 0 0;border-top:2px solid rgba(26,22,20,.12);
-  scroll-margin-top:83px}
-.doc-transcript h2{font-family:var(--fd);font-weight:600;font-size:26px;letter-spacing:-.01em;color:var(--ink);margin:0 0 12px}
-.tr-note{font-size:13.5px;line-height:1.7;color:var(--ink-mute);margin:0;max-width:44rem}
-.tr-note a{color:var(--crimson)}
-.tr-body{font-size:17px;line-height:1.72;color:var(--ink-soft);max-width:44rem;padding-top:36px}
-.tr-cold{margin:0 0 10px;padding:2px 0 6px 26px;border-left:2px solid var(--cream-deep)}
-.tr-cold-h{font-family:var(--fb);font-size:11.5px;font-weight:600;
-  letter-spacing:.09em;text-transform:uppercase;color:var(--ink-mute);margin:0}
-.tr-cold .tr-turn{margin-top:20px}
-.tr-turn{margin:38px 0 0}
-.tr-turn:first-child{margin-top:0}
-.tr-turn p{margin:0 0 13px}
-.tr-turn p:last-child{margin-bottom:0}
-/* the name line: an editorial credit, quiet in size but carrying the speaker's accent so a
-   reader can follow one voice down a fifty-minute page without reading every name */
-.tr-who{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 9px}
-/* Scoped as .tr-who .tr-name rather than .tr-name alone: the transcript sits inside
-   .doc-body, and that shell's link rule (class plus element) outranks a lone class, so the
-   first version lost every speaker tint to the generic link navy and all three names rendered
-   in the same colour. Reading the COMPUTED colour is what exposed it, since both the markup
-   and the rule looked correct. Note also: no backticks in comments inside this template
-   literal, because a backtick ends the string. */
-.tr-who .tr-name{font-family:var(--fb);font-weight:600;font-size:12.5px;
-  letter-spacing:.075em;text-transform:uppercase;color:var(--sp);text-decoration:none;
-  border-bottom:1px solid transparent}
-.tr-who a.tr-name:hover,.tr-who a.tr-name:focus-visible{border-bottom-color:currentColor}
-.tr-who .tr-name.tr-anon{color:var(--ink-mute);font-style:italic;text-transform:none;letter-spacing:.01em;font-weight:500;font-size:13px}
-.tr-ts{font-family:var(--fm,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:11.5px;
-  letter-spacing:.02em;color:var(--ink-mute);text-decoration:none;
-  border-bottom:1px dotted rgba(26,22,20,.28)}
-.tr-ts:hover,.tr-ts:focus-visible{color:var(--crimson);border-bottom-color:var(--crimson)}
-/* topic headings inside the transcript, and the jump list built from them. The heading is a
-   real h3 under the transcript h2, so the page has a correct outline rather than one flat block.
-   scroll-margin-top matches the sticky nav so following a jump link does not park the heading
-   underneath it, the same fix the transcript section itself needed. */
-.tr-sec{font-family:var(--fd,Georgia,serif);font-weight:600;font-size:22px;line-height:1.2;
-  letter-spacing:-.01em;color:var(--ink);margin:54px 0 6px;padding-top:18px;
-  border-top:1px solid rgba(26,22,20,.16);scroll-margin-top:96px}
-.tr-sec:first-of-type{border-top:none;padding-top:0;margin-top:34px}
-.tr-jump{margin:22px 0 34px;padding:18px 20px;background:rgba(26,22,20,.035);
-  border-left:2px solid var(--crimson);border-radius:2px}
-.tr-jump-h{font-family:var(--fb);font-size:11px;font-weight:700;letter-spacing:.14em;
-  text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
-.tr-jump ol{margin:0;padding-left:20px;columns:2;column-gap:28px}
-.tr-jump li{margin:0 0 6px;font-size:14.5px;line-height:1.4;break-inside:avoid}
-.tr-jump a{color:var(--ink-soft);text-decoration:none;border-bottom:1px solid transparent}
-.tr-jump a:hover,.tr-jump a:focus-visible{color:var(--crimson);border-bottom-color:var(--crimson)}
-@media(max-width:640px){
-  .tr-body{font-size:16.5px}
-  .tr-turn{margin-top:32px}
-  .doc-transcript{scroll-margin-top:116px}
-  .tr-sec{font-size:19px;margin-top:44px;scroll-margin-top:116px}
-  .tr-jump ol{columns:1}
-}
-/* prev / next episode */
-.doc-pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:36px 0 0}
-.doc-pager a{display:block;padding:18px 20px;background:var(--paper);border:1px solid var(--cream-deep);border-radius:12px;text-decoration:none;color:var(--ink)}
-.doc-pager a:hover{border-color:var(--crimson)}
-.doc-pager .k{font-size:12px;letter-spacing:.04em;color:var(--ink-mute);text-transform:uppercase}
-.doc-pager .t{font-family:var(--fd);font-weight:600;font-size:16px;margin-top:6px;line-height:1.25}
-.doc-pager .nx{text-align:right}
-/* hub */
-.doc-hub-head{max-width:1080px;margin:0 auto;padding:34px 24px 8px}
-.doc-hub-head h1{font-family:var(--fd);font-weight:700;font-size:clamp(32px,5vw,50px);line-height:1.12;letter-spacing:-.02em;margin:8px 0 16px}
-.doc-hub-head p{text-wrap:pretty;font-size:18px;color:var(--ink-soft);max-width:60ch;margin:0}
-.doc-grid{max-width:1080px;margin:0 auto;padding:28px 24px 72px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:22px}
-.doc-card{display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--cream-deep);border-radius:14px;overflow:hidden;text-decoration:none;color:var(--ink);transition:transform .14s,box-shadow .18s,border-color .15s}
-.doc-card:hover{transform:translateY(-3px);box-shadow:0 18px 40px -26px rgba(26,22,20,.55);border-color:var(--cream-deep)}
-.doc-card-thumb{aspect-ratio:16/9;background:#000;position:relative;overflow:hidden}
-.doc-card-thumb img,.doc-card-thumb svg{width:100%;height:100%;object-fit:cover;display:block}
-.doc-card-body{padding:18px 20px 22px;display:flex;flex-direction:column;flex:1}
-.doc-card-k{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--crimson);margin-bottom:9px}
-.doc-card-t{font-family:var(--fd);font-weight:600;font-size:20px;line-height:1.2;margin:0 0 10px;color:var(--ink)}
-.doc-card-d{font-size:14.5px;line-height:1.55;color:var(--ink-mute);margin:0;flex:1}
-.doc-card-m{font-size:12.5px;color:var(--ink-mute);margin-top:14px;letter-spacing:.02em}
-/* about */
-.doc-hosts{max-width:900px;margin:0 auto;padding:20px 24px 72px;display:grid;gap:26px}
-.doc-host{display:grid;grid-template-columns:120px 1fr;gap:22px;align-items:start;padding:24px;background:var(--paper);border:1px solid var(--cream-deep);border-radius:14px}
-.doc-host img{width:120px;height:120px;object-fit:cover;border-radius:10px}
-.doc-host h2{font-family:var(--fd);font-size:23px;margin:0 0 3px}
-.doc-host .role{font-size:12.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--crimson);margin-bottom:11px}
-.doc-host p{font-size:15.5px;line-height:1.62;color:var(--ink-soft);margin:0 0 14px}
-.doc-host a{font-weight:600;font-size:14px;color:var(--cobalt-deep);text-decoration:none}
-.doc-host a + a{margin-left:16px}
-/* The band gives the guests their own ground using the site's existing devices rather than a new
-   visual language: a warm paper tint with two soft radial blooms, hairlines instead of a hard
-   edge, the 32x2 crimson bar that marks a section elsewhere, and the display serif paired with an
-   italic accent. */
-.doc-guests-band{position:relative;margin-top:26px;padding:6px 0 22px;
-  background:radial-gradient(52% 46% at 18% 12%,rgba(44,91,170,.07),transparent 70%),
-             radial-gradient(48% 44% at 84% 78%,rgba(232,184,44,.10),transparent 72%),
-             linear-gradient(180deg,rgba(26,22,20,.028),rgba(26,22,20,.012))}
-.doc-guests-band::before,.doc-guests-band::after{content:'';position:absolute;left:0;right:0;height:1px;background:rgba(26,22,20,.10)}
-.doc-guests-band::before{top:0}
-.doc-guests-band::after{bottom:0}
-.doc-guests-head{max-width:900px;margin:40px auto 0;padding:0 24px;text-align:center}
-.doc-guests-head::before{content:'';display:block;width:32px;height:2px;background:var(--crimson);margin:0 auto 16px}
-.doc-guests-head h2{font-family:var(--fd);font-weight:600;font-size:clamp(32px,4.2vw,50px);line-height:1.03;letter-spacing:-.7px;margin:0 0 6px;color:var(--ink)}
-.doc-guests-head p{margin:0}
-.doc-guests-head p em{font-family:var(--fd);font-style:italic;font-weight:500;font-size:clamp(17px,2vw,23px);line-height:1.25;letter-spacing:-.2px;color:var(--cobalt)}
-.doc-guests{padding-top:18px}
-.doc-host a:hover{text-decoration:underline}
-:target{scroll-margin-top:83px}
-/* The sticky .doc-nav MEASURES 67px at 1440 and 768 but 100px at 375 to 390, where the links
-   take a second row (189px before the phone header rule of 17 Oct 2026), so one flat offset
-   cannot clear it at both. The old single 90px value
-   left any anchored heading buried behind the nav on a phone. This is not only a
-   transcript problem: it applies to every in-page anchor on these generated pages,
-   including the host profiles on the about page that the transcript speaker names now
-   link to, so a reader tapping a name would have landed under the nav. The :target rule is
-   what actually governs an anchor jump, and it sits later in this sheet than the section rule,
-   which is why setting scroll-margin-top on .doc-transcript alone did nothing.
-   (Second time a backtick in a comment inside this template literal broke the build.
-   Plain prose only in here: a backtick ends the string.) */
-@media(max-width:640px){:target{scroll-margin-top:116px}}
-/* footer */
-.doc-foot{background:var(--ink);color:var(--cream-soft);margin-top:20px}
-.doc-foot-in{max-width:1080px;margin:0 auto;padding:52px 24px 30px}
-.doc-foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px}
-.doc-foot-brand{display:flex;align-items:center;gap:9px;font-family:var(--fd);font-weight:700;font-size:19px}
-.doc-foot-brand sup{font-size:.5em;opacity:.6}
-.doc-foot-tag{font-family:var(--fd);font-style:italic;font-size:15px;color:rgba(245,240,226,.72);margin:14px 0 0;max-width:34ch}
-.doc-foot-mail{margin:12px 0 0;font-size:14.5px}.doc-foot-mail a{color:var(--cream-soft);text-decoration:underline;text-decoration-color:rgba(245,240,226,.4);text-underline-offset:3px}.doc-foot-mail a:hover{color:var(--mustard)}
-.doc-foot h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:rgba(245,240,226,.55);margin:0 0 14px;font-weight:600}
-.doc-foot ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
-.doc-foot ul a{color:var(--cream-soft);text-decoration:none;font-size:14.5px}
-.doc-foot ul a:hover{color:var(--mustard)}
-.doc-orbs{display:flex;gap:10px}
-.doc-orb{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(245,240,226,.1);color:var(--cream-soft);transition:background .15s,transform .12s}
-.doc-orb:hover{transform:translateY(-2px)}
-.doc-orb svg{width:18px;height:18px}
-.doc-orb.yt:hover{background:#FF0000;color:#fff}.doc-orb.sp:hover{background:#1DB954;color:#fff}.doc-orb.ap:hover{background:#A855C9;color:#fff}.doc-orb.ih:hover{background:#C6002B;color:#fff}
-.doc-foot-copy{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:40px;padding-top:22px;border-top:1px solid rgba(245,240,226,.14);font-size:12.5px;color:rgba(245,240,226,.55)}
-.doc-foot-copy sup{font-size:.6em}
-@media(max-width:720px){
-  .doc-foot-grid{grid-template-columns:1fr 1fr;gap:26px}
-  .doc-foot-grid > div:first-child{grid-column:1/-1}
-  .doc-pager{grid-template-columns:1fr}
-  .doc-host{grid-template-columns:1fr;gap:14px}
-  .doc-host img{width:96px;height:96px}
-  .doc-body{font-size:16px}
-}
-@media(prefers-reduced-motion:reduce){.doc-body *{transition:none!important;animation:none!important}}
+</html>
 `;
+}
 
-// ─── breadcrumb helper ─────────────────────────────────────────
 const crumbLD = (items) => ({
   '@context': 'https://schema.org', '@type': 'BreadcrumbList',
   itemListElement: items.map((it, i) => ({
@@ -733,110 +396,128 @@ const crumbLD = (items) => ({
     item: it.url ? it.url : undefined,
   })),
 });
-const crumbHtml = (items) => `<nav class="doc-crumbs" aria-label="Breadcrumb">${
-  items.map((it, i) => i < items.length - 1
-    ? `<a href="${it.path}">${esc(it.name)}</a><span aria-hidden="true">&rsaquo;</span>`
-    : `<span style="color:var(--ink-soft)">${esc(it.name)}</span>`).join('')
-}</nav>`;
+// facts beside each other; css/pages.css sets a dot between two of them, never at the end of a line
+const facts = (list, cls = 'facts') => `<p class="${cls} row">${list.flat().filter(Boolean).map(t => `<span>${t}</span>`).join(' ')}</p>`;
+// a word with hyphens (900-Year-Old, Jepson-Lay) is not torn apart at the end of a line
+const say = (t) => esc(curl(t)).replace(/(^|\s)(A|An|I) (?=[^\s])/g, '$1$2&nbsp;').replace(/[^\s<>&;-]+(?:-[^\s<>&;-]+)+/g, m => m.length < 16 ? `<span class="nb">${m}</span>` : m);
+const prose = (html) => { let last = ' '; return html.split(/(<[^>]+>)/).map(t => { if (t[0] === '<') { if (!/^<\/?(em|strong|a|b|i)\b/.test(t)) last = ' '; return t; } if (!t) return t; const s = curl(last + t).slice(1); last = t.slice(-1); return s.replace(/Jepson-Lay/g, '<span class="nb">Jepson-Lay</span>'); }).join(''); };
+// a long title is set smaller
+const size = (t) => t.length <= 30 ? 't1' : t.length <= 50 ? 't2' : t.length <= 75 ? 't3' : 't4';
+const two = (n) => String(n).padStart(2, '0');
 
-// ─── episode page ──────────────────────────────────────────────
+// ─── an episode ────────────────────────────────────────────────
+// what only search engines read: keywords, the organisations an episode is about, and who the guest is
+const FACTS = JSON.parse(fs.readFileSync(path.join(__dirname, 'episode-facts.json'), 'utf8'));
+const guestLD = (ep) => { const g = GUESTS.find(x => x.epN === ep.n) || {}, also = [...((FACTS[ep.n] || {}).guestAlso || []), g.linkedin].filter(Boolean);
+  return { '@type': 'Person', name: ep.guest, ...(g.slug ? { url: `${SITE}/about/#${g.slug}` } : {}), ...(g.role ? (/^\w+ years/.test(g.role) ? { description: g.role } : { jobTitle: g.role }) : {}), ...(also.length ? { sameAs: also } : {}) }; };
 function buildEpisodePage(ep) {
   const url = episodeUrl(ep);
-  const essay = BLOG_POSTS.find(p => p.epId === ep.id);
+  const essay = ESSAYS.find(p => p.epId === ep.id);
   const idx = EPISODES.findIndex(e => e.n === ep.n);
-  const newer = EPISODES[idx - 1];      // EPISODES is newest-first
+  const newer = EPISODES[idx - 1];      // the newest episode comes first in the list
   const older = EPISODES[idx + 1];
-  const title = pageTitle(`Episode ${ep.n}${ep.guest ? ' with ' + ep.guest : ''}: ${ep.title}`)   /* people search for the guests by name */;
-  const desc = clip(ep.description, 158);
-  const themes = (ep.themes || []).map(t => `<span class="doc-chip">${esc(t)}</span>`).join('');
-  const guestLine = ep.guest ? `<span class="dot dot-guest">&middot;</span><span class="doc-guest">with ${esc(ep.guest)}</span>` : '';
-
+  const title = pageTitle(`Episode ${ep.n}${ep.guest ? ' with ' + curl(ep.guest) : ''}: ${ep.title}`);   // people search for the guests by name
+  const desc = ep.short || clip(ep.description);
   const crumbs = [
-    { name: 'Home', path: '/', url: SITE + '/' },
-    { name: 'Episodes', path: '/episodes/', url: SITE + '/episodes/' },
-    { name: `Episode ${ep.n}`, path: url, url },
+    { name: 'Home', url: SITE + '/' },
+    { name: 'Episodes', url: SITE + '/episodes/' },
+    { name: `Episode ${ep.n}`, url },
   ];
-
   const tr = loadTranscript(ep.slug);
 
   const podcastLD = {
     '@context': 'https://schema.org', '@type': 'PodcastEpisode',
     url, name: ep.title, episodeNumber: ep.n, datePublished: ep.date,
     inLanguage: 'en-GB',
-    // adding a transcript is a material content change, so the page reports when it changed
+    // a transcript is a material part of the page, so the page says when it changed
     ...(tr ? { dateModified: lastmod[url] || TODAY } : {}),
     duration: isoDuration(ep.duration), description: stripTags(ep.description),
     image: ytThumb(ep.id),
     partOfSeries: { '@type': 'PodcastSeries', name: 'The Sector Debrief', '@id': SITE + '/#series' },
+    ...(FACTS[ep.n] ? { keywords: FACTS[ep.n].keywords, ...(FACTS[ep.n].about ? { about: FACTS[ep.n].about } : {}) } : {}),
     associatedMedia: { '@type': 'VideoObject', name: ep.title, thumbnailUrl: ytThumb(ep.id),
       uploadDate: atNoon(ep.date), duration: isoDuration(ep.duration), inLanguage: 'en-GB',
       embedUrl: `https://www.youtube.com/embed/${ep.id}`, description: stripTags(ep.description),
-      // schema.org allows transcript on a media object. Google's video docs do not
-      // list it, so this is secondary: the transcript's real home is the visible
-      // section below, which is what structured data is supposed to describe.
-      // Names are included here too. The machine-readable transcript is what an assistant or
-      // a search engine quotes from, so leaving the attribution out of it would strip exactly
-      // the part that makes a quote citable to a person.
+      // schema.org allows a transcript on a media object. Its real home is the section on the page, which this
+      // describes; the names are in it too, because they are what makes a quote citable to a person.
       ...(tr ? { transcript: tr.turns.map(t => (t.speaker ? t.speaker + ': ' : '')
         + (t.paras && t.paras.length ? t.paras.join(' ') : (t.text || ''))).join('\n\n') } : {}) },
     actor: [
-      ...(ep.guest ? [{ '@type': 'Person', name: ep.guest }] : []),
-      ...hostRefs(ep.hosts),   // the hosts who were in this episode (EP13: Ali was away)
+      ...(ep.guest ? [guestLD(ep)] : []),
+      ...hostRefs(ep.hosts),   // the hosts who were in this episode (Ali was away for episode 13)
     ],
   };
 
-  const pagerLink = (e, dir) => e
-    ? `<a class="${dir === 'next' ? 'nx' : ''}" href="/episodes/${e.slug}/"><div class="k">${dir === 'next' ? 'Newer episode' : 'Older episode'}</div><div class="t">Ep ${e.n}: ${esc(e.title)}</div></a>`
-    : `<span></span>`;
-
-  const body = `${crumbHtml(crumbs)}
-<article class="doc-wrap doc-article">
-  <div class="doc-eyebrow">Episode ${ep.n}${ep.guest ? ' &middot; Guest conversation' : ''}</div>
-  <h1 class="doc-h1">${esc(ep.title)}</h1>
-  <div class="doc-meta"><span>${fmtDate(ep.date)}</span><span class="dot">&middot;</span><span>${esc(ep.duration)}</span>${guestLine}</div>
-  <div class="doc-video"><iframe src="https://www.youtube-nocookie.com/embed/${ep.id}?rel=0&amp;enablejsapi=1" loading="lazy" title="Episode ${ep.n}: ${esc(ep.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
-  <div class="doc-prose"><p class="doc-lede">${esc(ep.description)}</p></div>
-  ${themes ? `<div class="doc-chips">${themes}</div>` : ''}
-  <div class="doc-actions">
-    <a class="doc-btn primary yt" href="https://www.youtube.com/watch?v=${ep.id}" target="_blank" rel="noopener noreferrer">&#9654; Watch on YouTube</a>
-    <a class="doc-btn" href="${episodeOn(ep).spotify}" target="_blank" rel="noopener noreferrer">Listen on Spotify</a>
-    <a class="doc-btn" href="${episodeOn(ep).apple}" target="_blank" rel="noopener noreferrer">Apple Podcasts</a>
-    <button type="button" class="doc-btn fc-episode-cta" data-fc-episode="${ep.slug}" data-fc-title="Episode ${ep.n}: ${esc(ep.title)}" data-fc-guest="${esc(ep.guest || '')}">Talk about this episode</button>
-  </div>
-  ${tr ? transcriptHtml(ep, tr) : ''}
-  ${essay ? `<div class="doc-next"><div><div class="lbl">Read the companion essay</div><div class="ttl">${esc(essay.title)}</div></div><a class="doc-btn primary" href="/blog/${essay.slug}/">Read the essay</a></div>` : ''}
-  <div class="doc-rule"></div>
-  <div class="doc-pager">${pagerLink(older, 'prev')}${pagerLink(newer, 'next')}</div>
-  <p style="text-align:center;margin:34px 0 0"><a class="doc-btn" href="/episodes/">&larr; All episodes</a></p>
+  const go = (e, cls, words) => e ? `<a class="${cls}" href="/episodes/${e.slug}/">${words}<b>Ep ${e.n}: ${say(e.title)}</b></a>` : '';
+  const body = `${plumhead(`<p class="way"><a href="/episodes/">Episodes</a></p>
+  <h1${/The Sector Debrief/.test(ep.title) ? ' class="named"' : ''}>${phrased(ep.title)}</h1>
+  ${facts([`Episode ${ep.n}`, ep.guest && `with ${say(ep.guest)}`, fmtDate(ep.date), esc(ep.duration)])}`, `slim for-episode ${size(ep.title)}`)}
+<article class="episode">
+  <div class="doc-video" style="background-image:url(/assets/episodes/${two(ep.n)}-w.webp${EP_V})"><iframe src="https://www.youtube-nocookie.com/embed/${ep.id}?rel=0&amp;enablejsapi=1" loading="lazy" title="Episode ${ep.n}: ${esc(ep.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen onload="this.classList.add('here')"></iframe></div>
+  <div class="tell">
+    <div>
+      <p class="about">${say(ep.description)}</p>${(ep.themes || []).length ? `
+      ${facts(ep.themes.map(say), 'themes')}` : ''}
+    </div>
+    <ul class="hear">
+      <li><a href="https://www.youtube.com/watch?v=${ep.id}" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#yt"/></svg><span>Watch on YouTube</span></a></li>
+      <li><a href="${episodeOn(ep).spotify}" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#sp"/></svg><span>Listen on Spotify</span></a></li>
+      <li><a href="${episodeOn(ep).apple}" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#ap"/></svg><span>Listen on Apple Podcasts</span></a></li>
+    </ul>
+  </div>${tr ? transcriptHtml(ep, tr) : ''}${essay ? `
+  <a class="next" href="/blog/${essay.slug}/"><span class="cover">${blogCoverSVG(essay)}</span><span class="words">Read the companion essay<b>${phrased(essay.title)}</b></span></a>` : ''}
+  <nav class="pager" aria-label="Other episodes">
+    ${go(older, 'older', 'Older episode')}
+    ${go(newer, 'newer', 'Newer episode')}
+  </nav>
+  <p class="all"><a href="/episodes/">All episodes</a></p>
 </article>`;
 
   return shell({
-    title, desc, canonical: url, ogType: 'video.episode', ogImage: ytThumb(ep.id), chair: true,
-    active: 'episodes', jsonld: [podcastLD, crumbLD(crumbs)], body,
+    title, desc, canonical: url, ogType: 'video.episode', ogImage: ytThumb(ep.id),
+    active: 'episodes', within: true, cls: 'for-episode', jsonld: [podcastLD, crumbLD(crumbs)], body,
+    after: `
+<script>
+/* one sound at a time: opening the episode somewhere else pauses it here */
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href*="youtube.com/watch"],a[href*="open.spotify.com"],a[href*="podcasts.apple.com"]'), f = document.querySelector('.doc-video iframe');
+  if (a && f && f.contentWindow) f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":[]}', 'https://www.youtube-nocookie.com');
+});
+</script>`,
   });
 }
 
+// ─── the blog and its essays ───────────────────────────────────
 const postDay = (post) => { const ep = post.epId && EPISODES.find(e => e.id === post.epId); const d = ep ? ep.date : (post.date || post.published); if (!d) throw new Error('Essay without a date: ' + post.slug); return d; };
 const authorPage = (post) => HOSTS.some(h => h.name === post.author) ? `${SITE}/about/#${HOSTS.find(h => h.name === post.author).slug}` : post.authorUrl;
 const postImage = (post) => post.cover ? `${SITE}/${esc(post.cover)}` : post.epId ? ytThumb(post.epId) : OG_DEFAULT;
+const kindOf = (p) => p.kind === 'reflection' ? 'reflection' : (p.pinned || p.epId === null) ? 'editorial' : 'essay';
+const KIND = { reflection: () => 'Reflections', editorial: () => 'Editorial', essay: (p) => `Episode ${p.epN}` };
+const card = (p, { h = 'h2', cls = '', long = 150 } = {}) => `<a class="card${cls}" href="/blog/${p.slug}/">
+    <span class="cover">${blogCoverSVG(p)}</span>
+    <div><${h}>${phrased(p.title)}</${h}>
+    <p class="say">${say(clip(p.excerpt, long))}</p>
+    ${facts([KIND[kindOf(p)](p), `${esc(p.readTime)} read`])}</div>
+  </a>`;
+// a link in an essay that names an old address of this site gets the new one
+const HERE = [[/https:\/\/thesectordebrief\.com\/#audience/g, '/audience/'], [/https:\/\/thesectordebrief\.com\/(?=#|")/g, '/'], [/\bwrite to us\./g, '<a href="#contact">write to us</a>.'],
+  // the hosts' names lead to About, as in every essay, and a link inside the site stays in its window
+  [/<a [^>]*href="https:\/\/(?:www|uk)\.linkedin\.com\/in\/[^"]*"[^>]*>(Ali Al Mokdad|Kim Kucinskas|Thomas (?:<span class="nb">)?Jepson-Lay(?:<\/span>)?)<\/a>/g, (m, n) => `<a href="/about/#${HOST_ANCHOR[n.replace(/<[^>]+>/g, '')]}">${n}</a>`],
+  [/<a [^>]*href="(\/[^"]*)"[^>]*>/g, '<a href="$1">']];
+const bodyOf = (post) => HERE.reduce((t, [a, b]) => t.replace(a, b), prose(post.body)).trim();
 
-// ─── essay page ────────────────────────────────────────────────
 function buildBlogPage(post) {
   const url = blogUrl(post);
   const ep = post.epId ? EPISODES.find(e => e.id === post.epId) : null;
-  const isEditorial = post.pinned === true || post.epId === null;
-  const isReflection = post.kind === 'reflection';
-  const authorHref = /^https?:\/\//.test(post.authorUrl || '') ? post.authorUrl : '/about/#ali-al-mokdad';
+  const kind = kindOf(post);
   const postDate = postDay(post);
   const title = pageTitle(post.title);
-  const desc = clip(post.seoDescription || post.excerpt || stripTags(post.body), 158);
-  const cover = blogCoverSVG(post);
+  const desc = clip(post.seoDescription || post.excerpt || post.body);
   const ogImage = postImage(post);
-
   const crumbs = [
-    { name: 'Home', path: '/', url: SITE + '/' },
-    { name: 'Blog', path: '/blog/', url: SITE + '/blog/' },
-    { name: post.title, path: url, url },
+    { name: 'Home', url: SITE + '/' },
+    { name: 'Blog', url: SITE + '/blog/' },
+    { name: post.title, url },
   ];
 
   const blogLD = {
@@ -846,271 +527,97 @@ function buildBlogPage(post) {
     datePublished: postDate,
     dateModified: postDate,
     wordCount: wordCount(post.body),
-    author: isReflection && post.author
+    author: kind === 'reflection' && post.author
       ? [{ '@type': 'Person', '@id': HOST_ID[post.author] || undefined, name: post.author, url: authorPage(post), ...(post.authorUrl ? { sameAs: [post.authorUrl] } : {}) }]
       : hostRefs(),
     publisher: { '@type': 'Organization', name: 'The Sector Debrief', '@id': SITE + '/#organization',
       logo: { '@type': 'ImageObject', url: SITE + '/assets/apple-touch-icon.png' } },
     isPartOf: { '@type': 'Blog', '@id': SITE + '/blog/#blog', name: 'The Sector Debrief Blog' },
-    // a post first published elsewhere by its author declares the original, so the two are
-    // not read as duplicates; this page stays self-canonical
+    // a text first published elsewhere by its author names the original, so that the two are not read as copies
     ...(post.source ? { isBasedOn: post.source } : {}),
     ...(ep ? { about: { '@type': 'PodcastEpisode', name: ep.title, url: episodeUrl(ep), datePublished: ep.date } } : {}),
   };
 
-  // related essays: three others, prefer same kind (episode essays)
-  // same kind first (episode essay, reflection, or editorial), then the rest in list order
-  const kindOf = (p) => p.kind === 'reflection' ? 'reflection' : (p.pinned || p.epId === null) ? 'editorial' : 'essay';
-  const others = BLOG_POSTS.filter(p => p.slug !== post.slug);
-  const related = [...others.filter(p => kindOf(p) === kindOf(post)), ...others.filter(p => kindOf(p) !== kindOf(post))].slice(0, 3);
-  const relatedHtml = related.map(p => {
-    const rc = blogCoverSVG(p);
-    const rl = p.kind === 'reflection' ? 'Reflections' : (p.pinned || p.epId === null) ? 'Editorial' : `Episode ${p.epN}`;
-    return `<a class="doc-card" href="/blog/${p.slug}/"><div class="doc-card-thumb">${rc}</div><div class="doc-card-body"><div class="doc-card-k">${rl}</div><h3 class="doc-card-t">${esc(p.title)}</h3><div class="doc-card-d">${esc(clip(p.excerpt, 100))}</div></div></a>`;
-  }).join('');
+  // its neighbours in the list: the one after it in time, then the two before it; the ends of the list meet
+  const at = ESSAYS.indexOf(post), related = [-1, 1, 2].map(d => ESSAYS[(at + d + ESSAYS.length) % ESSAYS.length]);
+  const authorHref = /^https?:\/\//.test(post.authorUrl || '') ? post.authorUrl : '/about/#ali-al-mokdad';
+  const by = kind === 'reflection' && post.author
+    ? `Reflections by <a href="${esc(authorHref)}"${authorHref.startsWith('http') ? ' target="_blank" rel="noopener noreferrer"' : ''}>${esc(post.author)}</a>`
+    : `By <a href="/about/#ali-al-mokdad">Ali Al Mokdad</a>, <a href="/about/#kim-kucinskas">Kim Kucinskas</a> and <a href="/about/#thomas-jepson-lay">Thomas Jepson-Lay</a>`;
 
-  const reflections = (post.reflections || []).length
-    ? `<section class="doc-reflect" aria-label="Reflection prompts">
-        <h2>Pause &amp; reflect</h2>
-        <p class="sub">Prompts drawn from this essay. Take them slow.</p>
-        <ol>${post.reflections.map(r => `<li>${esc(r)}</li>`).join('')}</ol>
-      </section>` : '';
-
-  const body = `${crumbHtml(crumbs)}
-<article class="doc-wrap doc-article">
-  <div class="doc-cover">${cover}</div>
-  ${post.coverCaption ? `<p class="doc-cover-caption">${esc(post.coverCaption)}</p>` : ''}
-  <div class="doc-eyebrow">${isReflection ? 'Reflections' : isEditorial ? 'Editorial' : `Episode ${post.epN} &middot; Essay`}</div>
-  <h1 class="doc-h1">${esc(post.title)}</h1>
-  <div class="doc-meta"><span>${esc(post.readTime)} read</span>${(ep || post.date) ? `<span class="dot">&middot;</span><span>${fmtDate(postDate)}</span>` : ''}<span class="dot">&middot;</span><span>The Sector Debrief</span></div>
-  ${isReflection && post.author
-    ? `<div class="doc-byline">Reflections by <a href="${esc(authorHref)}"${authorHref.startsWith('http') ? ' target="_blank" rel="noopener noreferrer"' : ''}>${esc(post.author)}</a></div>`
-    : `<div class="doc-byline">By <a href="/about/#ali-al-mokdad">Ali Al Mokdad</a>, <a href="/about/#kim-kucinskas">Kim Kucinskas</a> and <a href="/about/#thomas-jepson-lay">Thomas Jepson-Lay</a></div>`}
-  <div class="doc-prose">${post.body}</div>
-  ${reflections}
-  ${ep ? `<div class="doc-next"><div><div class="lbl">Listen to the full episode</div><div class="ttl">Episode ${ep.n}: ${esc(ep.title)}</div></div><a class="doc-btn primary" href="/episodes/${ep.slug}/">Go to the episode</a></div>`
-        : `<div class="doc-next"><div><div class="lbl">Subscribe and join the conversation</div><div class="ttl">New essays land with new episodes.</div></div><a class="doc-btn primary yt" href="https://www.youtube.com/channel/UCUrZ0l2uqp2zgJ5WrjcRXDg?sub_confirmation=1" target="_blank" rel="noopener noreferrer">Subscribe</a></div>`}
-  <div class="doc-rule"></div>
-  <h2 style="font-family:var(--fd);font-weight:600;font-size:22px;margin:0 0 6px">More from the blog</h2>
+  const body = `${plumhead(`<p class="way"><a href="/blog/">Blog</a></p>
+  <h1>${phrased(post.title)}</h1>
+  <p class="facts">${by}</p>
+  ${facts([kind === 'essay' ? [ep ? `<a href="/episodes/${ep.slug}/">Episode ${post.epN}</a>` : `Episode ${post.epN}`, 'Essay'] : kind === 'editorial' ? 'Editorial' : '', `${esc(post.readTime)} read`, (ep || post.date) && fmtDate(postDate)])}`, `slim for-essay ${size(post.title)}`)}
+<article class="essay">
+  <figure class="cover">${blogCoverSVG(post, true)}${post.coverCaption ? `<figcaption>${esc(post.coverCaption)}</figcaption>` : ''}</figure>
+  <div class="prose">${bodyOf(post)}</div>
+  ${ep ? `<a class="next" href="/episodes/${ep.slug}/"><span class="still"><img src="/assets/episodes/${two(ep.n)}-w.webp${EP_V}" alt="" width="800" height="450" loading="lazy"/></span><span class="words">Listen to the full episode<b>Episode ${ep.n}: ${say(ep.title)}</b></span></a>`
+       : `<div class="next plain"><p class="words">Subscribe and join the conversation<b>New essays land with new episodes.</b><a href="https://www.youtube.com/channel/UCUrZ0l2uqp2zgJ5WrjcRXDg?sub_confirmation=1" target="_blank" rel="noopener noreferrer">Subscribe on YouTube</a></p></div>`}
 </article>
-<div class="doc-grid" style="padding-top:8px">${relatedHtml}</div>`;
+<section class="more">
+  <h2 class="big">More from the blog</h2>
+  <div class="cards">
+  ${related.map(p => card(p, { h: 'h3', long: 130 })).join('\n  ')}
+  </div>
+</section>`;
 
   return shell({
     title, desc, canonical: url, ogType: 'article', ogImage,
-    active: 'blog', jsonld: [blogLD, crumbLD(crumbs)], body,
+    active: 'blog', within: true, cls: 'for-essay', jsonld: [blogLD, crumbLD(crumbs)], body,
   });
 }
 
-// ─── episodes hub ──────────────────────────────────────────────
-function buildEpisodesHub() {
-  const url = SITE + '/episodes/';
-  const crumbs = [{ name: 'Home', path: '/', url: SITE + '/' }, { name: 'Episodes', path: '/episodes/', url }];
-  const title = 'Episodes | The Sector Debrief';
-  const desc = `All ${EPISODES.length} episodes of The Sector Debrief, the honest humanitarian and development podcast hosted by Ali Al Mokdad, Kim Kucinskas, and Thomas Jepson-Lay.`;
-  const itemList = {
-    '@context': 'https://schema.org', '@type': 'CollectionPage',
-    name: title, url,
-    mainEntity: { '@type': 'ItemList', itemListElement: EPISODES.map((ep, i) => ({
-      '@type': 'ListItem', position: i + 1, url: episodeUrl(ep), name: ep.title })) },
-  };
-  // what js/episodes.js builds the page from
-  const data = EPISODES.map(ep => ({
-    n: ep.n, youtube: ep.id, slug: ep.slug, title: ep.title, guest: ep.guest || null,
-    role: ((GUESTS.find(g => g.epN === ep.n) || {}).role) || null,
-    date: ep.date, duration: ep.duration, description: ep.description, themes: ep.themes,
-    spotify: ep.spotify, apple: ep.apple, transcript: !!ep.transcript }));
-  const play = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2v15.6L20 12z"/></svg>';
-  const list = EPISODES.map(ep => `<li><a href="/episodes/${ep.slug}/">${esc(ep.title)}</a><p>Episode ${ep.n}${ep.guest ? ' with ' + esc(ep.guest) : ''}, ${fmtDate(ep.date)}, ${esc(ep.duration)}</p></li>`).join('\n');
-  return `<!DOCTYPE html>
-<html lang="en-GB">
-<head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-  <title>${esc(title)}</title>
-  <meta name="description" content="${esc(desc)}"/>
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"/>
-  <link rel="canonical" href="${url}"/>
-  <meta name="theme-color" content="#160A1C"/>
-  <link rel="icon" href="/favicon.ico" sizes="32x32"/>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
-  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"/>
-  <link rel="manifest" href="/site.webmanifest"/>
-  <link rel="alternate" type="application/rss+xml" title="The Sector Debrief" href="https://anchor.fm/s/10c257648/podcast/rss"/>
-  <meta property="og:title" content="${esc(title)}"/>
-  <meta property="og:description" content="${esc(desc)}"/>
-  <meta property="og:type" content="website"/>
-  <meta property="og:url" content="${url}"/>
-  <meta property="og:site_name" content="The Sector Debrief"/>
-  <meta property="og:image" content="${OG_DEFAULT}"/>
-  <meta property="og:image:alt" content="${esc(title)}"/>
-  <meta property="og:locale" content="en_GB"/>
-  <meta name="twitter:card" content="summary_large_image"/>
-  <meta name="twitter:title" content="${esc(title)}"/>
-  <meta name="twitter:description" content="${esc(desc)}"/>
-  <meta name="twitter:image" content="${OG_DEFAULT}"/>
-  <meta name="twitter:image:alt" content="${esc(title)}"/>
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,400&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600&display=swap"/>
-  <link rel="stylesheet" href="/css/episodes.css?v=${EPS_V}"/>
-  <script type="application/ld+json">${ldJson(itemList)}</script>
-  <script type="application/ld+json">${ldJson(crumbLD(crumbs))}</script>
-  <script>document.documentElement.className = 'wait'</script>
-</head>
-<body>
-<div class="room" id="room" aria-hidden="true"></div>
-
-<header class="top" id="top">
-  <a class="mark" href="/"><img src="/assets/episodes/mark.webp" alt="" width="34" height="34"/><span>The Sector Debrief<sup aria-hidden="true">&trade;</sup></span></a>
-  <nav aria-label="Main" id="nav">
-    <a href="/">Home</a>
-    <a href="/episodes/" aria-current="page">Episodes</a>
-    <a href="/practicing-tomorrows-humanity/">Spotlight Series</a>
-    <a href="/#audience">Audience Reach</a>
-    <a href="/#blog">Blog</a>
-    <a href="/#about">About</a>
-    <a href="/#contact">Contact</a>
-    <a href="https://youtube.com/playlist?list=PLOGUm1NuLP3RWdEXeMca2w3aU6tMoEI7L" target="_blank" rel="noopener noreferrer">Listen</a>
-  </nav>
-  <button class="find-open" id="findOpen" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Find</span></button>
-  <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
-</header>
-
-<main id="main">
-  <h1 class="sr">Episodes</h1>
-  <noscript><style>.stage,.deck,.bill,.find-open,.menu{display:none!important}.top{position:static!important;height:auto!important;flex-wrap:wrap;padding-top:16px!important}.top::before{display:none}.top nav{position:static!important;flex-flow:row wrap!important;gap:0 22px!important;padding:0!important;background:none!important;box-shadow:none!important;visibility:visible!important;opacity:1!important;transform:none!important;font-size:16px!important}.plain{padding-top:22px!important}</style><ul class="plain">
-${list}
-</ul></noscript>
-
-  <section class="stage" id="stage" aria-label="The chosen episode">
-    <div class="scenes" id="scenes"></div>
-    <div class="say" id="say">
-      <div class="words" id="words"></div>
-      <div class="acts">
-        <button class="watch" id="stWatch" type="button">${play}Watch</button>
-        <button class="about" id="stAbout" type="button">More</button>
-      </div>
-    </div>
-  </section>
-
-  <section class="deck" id="deck" aria-label="All episodes">
-    <div class="run" id="run"></div>
-    <button class="frame" id="frame" type="button"><span class="win"><span class="gate"><span class="keep" id="win"></span></span></span><span class="edge a"></span><span class="edge b"><i></i></span></button>
-    <div class="under" id="under"></div>
-    <button class="nudge l can" id="prev" type="button" aria-label="Earlier along the row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button>
-    <button class="nudge r can" id="next" type="button" aria-label="Further along the row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button>
-  </section>
-
-  <section class="bill" id="bill" aria-label="The latest episode">
-    <button class="face" id="billPic" type="button" tabindex="-1" aria-hidden="true"></button>
-    <div class="tell"><div id="billWords"></div>
-      <div class="acts">
-        <button class="watch" id="hdWatch" type="button">${play}Watch</button>
-        <button class="about" id="hdAbout" type="button">More</button>
-      </div>
-    </div>
-  </section>
-
-  <div class="rows" id="rows"></div>
-</main>
-
-<footer class="end">
-  <img src="/assets/paint/braid.webp" alt="" loading="lazy" width="1800" height="387"/>
-  <p>The Sector Debrief, with Kim Kucinskas, Thomas Jepson-Lay and Ali Al Mokdad.</p>
-  <p class="listen"><a href="https://www.youtube.com/@TheSectorDebrief" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://open.spotify.com/show/1igMsRaLcEY9DN64GBDKbW" target="_blank" rel="noopener noreferrer">Spotify</a><a href="https://podcasts.apple.com/podcast/id1861790994" target="_blank" rel="noopener noreferrer">Apple Podcasts</a></p>
-</footer>
-
-<div class="veil" id="veil" hidden></div>
-<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" hidden></div>
-<div class="finder" id="finder" role="dialog" aria-modal="true" aria-label="Find an episode" hidden></div>
-<div class="cinema" id="cinema" role="dialog" aria-modal="true" aria-label="Watch" hidden></div>
-<p class="sr" id="live" aria-live="polite"></p>
-
-<script>window.EP = ${ldJson(data)};
-/* if the page's script never arrives or cannot run, the plain list takes its place */
-window.plain = function () { var h = document.documentElement, n = document.querySelector('noscript'); if (n && h.className.indexOf('wait') > -1) { h.className = ''; n.outerHTML = n.textContent; } };
-setTimeout(window.plain, 9000);</script>
-<script src="/js/episodes.js?v=${EPS_V}" onerror="plain()"></script>
-</body>
-</html>
-`;
-}
-
-// ─── blog hub ──────────────────────────────────────────────────
-// strokes behind a grid of cards, placed by share of its height
-const painted = (strokes, html) => `<div class="painted"><div class="paint" aria-hidden="true">${strokes.map(([c, at]) => `<i class="run ${c}" style="--at:${at}"></i>`).join('')}</div>${html}</div>`;
+// the painted microphone; the three hosts appear in it. js/paint.js plays its film while it is on the screen
+const mic = `<div class="mic" role="img" aria-label="A painted microphone. The three hosts appear inside it, one after another."><span class="glass"><img src="/assets/paint/hosts.jpg?v=${PAINT_V}" alt="" width="640" height="768"/><video data-src="/assets/paint/hosts.mp4?v=${PAINT_V}" data-small="/assets/paint/hosts-s.mp4?v=${PAINT_V}" width="640" height="768" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span><img class="body" src="/assets/paint/mic.webp?v=${PAINT_V}" srcset="/assets/paint/mic-s.webp?v=${PAINT_V} 570w, /assets/paint/mic.webp?v=${PAINT_V} 1140w" sizes="(max-width: 900px) 31vw, 26vw" alt="" width="1140" height="1680"/></div>`;
 
 function buildBlogHub() {
   const url = SITE + '/blog/';
-  const crumbs = [{ name: 'Home', path: '/', url: SITE + '/' }, { name: 'Blog', path: '/blog/', url }];
-  const ordered = BLOG_POSTS.slice().sort((a, b) => (b.epN === 90 || b.epN === 0 ? -1 : 0) - (a.epN === 90 || a.epN === 0 ? -1 : 0));
-  const cards = BLOG_POSTS.map(p => {
-    const rl = p.kind === 'reflection' ? 'Reflections' : (p.pinned || p.epId === null) ? 'Editorial' : `Episode ${p.epN}`;
-    return `<a class="doc-card" href="/blog/${p.slug}/">
-      <div class="doc-card-thumb">${blogCoverSVG(p)}</div>
-      <div class="doc-card-body">
-        <div class="doc-card-k">${rl}</div>
-        <h2 class="doc-card-t">${esc(p.title)}</h2>
-        <div class="doc-card-d">${esc(clip(p.excerpt, 130))}</div>
-        <div class="doc-card-m">${esc(p.readTime)} read</div>
-      </div></a>`;
-  }).join('');
+  const crumbs = [{ name: 'Home', url: SITE + '/' }, { name: 'Blog', url }];
   const blogLD = {
     '@context': 'https://schema.org', '@type': 'Blog', '@id': url + '#blog',
     name: 'The Sector Debrief Blog', url,
     description: 'Long-form essays from each conversation, plus the occasional editorial from the hosts or an AI interpretation of the episode transcript.',
-    blogPost: BLOG_POSTS.map(p => ({ '@type': 'BlogPosting', headline: p.title, url: blogUrl(p), datePublished: postDay(p), image: postImage(p),
+    blogPost: ESSAYS.map(p => ({ '@type': 'BlogPosting', headline: p.title, url: blogUrl(p), datePublished: postDay(p), image: postImage(p),
       author: p.kind === 'reflection' && p.author ? { '@type': 'Person', name: p.author, url: authorPage(p) } : hostRefs() })),
   };
-  const body = `${crumbHtml(crumbs)}
-<div class="doc-hub-head"><div class="doc-eyebrow">The blog</div><h1>Essays from the conversations</h1>
-<p>Long-form notes from each episode, plus the occasional editorial from the hosts or an AI interpretation of the episode transcript.</p></div>
-<div class="paint" aria-hidden="true"><i class="mark quote"></i></div>
-${painted([['gold', 11], ['plum', 31], ['red', 53], ['gold', 75]], `<div class="doc-grid">${cards}</div>`)}`;
+  const body = `${plumhead(`<div class="word"><h1 class="huge">Blog</h1>${mic}</div>
+  <p class="in">Every episode becomes an essay. Long-form notes from each conversation, plus the occasional editorial from the hosts or an AI interpretation of the episode transcript.</p>`, 'tall for-blog')}
+<div class="cards">
+  ${ESSAYS.map((p, i) => card(p, i ? {} : { cls: ' first', long: 260 })).join('\n  ')}
+</div>`;
   return shell({
     title: 'Blog | The Sector Debrief',
-    desc: 'Long-form essays on humanitarian leadership, reform, localization, and the future of aid, drawn from every episode of The Sector Debrief.',
-    canonical: url, ogType: 'website', active: 'blog', jsonld: [blogLD, crumbLD(crumbs)], body, paint: true,
+    desc: 'Long-form essays on humanitarian leadership, reform, localisation, and the future of aid, drawn from every episode of The Sector Debrief.',
+    canonical: url, active: 'blog', cls: 'painted-doc for-blog', jsonld: [blogLD, crumbLD(crumbs)], body,
+    files: ['css/paint.css', 'js/paint.js'], chair: true,
+    // the microphone is drawn when both its pictures are there (js/paint.js); without that script it simply stands there
+    early: `
+  <script>(function (w, r, s) { try { s = sessionStorage.getItem('still') === '1'; } catch (e) {} if (s || (navigator.connection || {}).saveData || !w.IntersectionObserver || !w.Promise || matchMedia('(prefers-reduced-motion: reduce)').matches) return; r.classList.add('js-paint'); setTimeout(function () { if (!w.painted) r.classList.remove('js-paint'); }, 4000); })(window, document.documentElement);</script>`,
   });
 }
 
-// ─── about page ────────────────────────────────────────────────
+// ─── About ─────────────────────────────────────────────────────
 function buildAboutPage() {
   const url = SITE + '/about/';
-  const crumbs = [{ name: 'Home', path: '/', url: SITE + '/' }, { name: 'About', path: '/about/', url }];
-  const hosts = HOSTS.map(h => `
-    <article class="doc-host" id="${esc(h.slug)}"${h.live ? ` data-live="${esc(h.live)}"` : ''}>
-      <img src="/${esc(h.live ? `assets/living/people/${h.slug}.jpg?v=${LIVE_V}` : h.photo)}" alt="${esc(h.name)}" width="${h.live ? 480 : h.photoW || 600}" height="${h.live ? 480 : h.photoH || 600}" loading="lazy"/>
+  const crumbs = [{ name: 'Home', url: SITE + '/' }, { name: 'About', url }];
+  const out = (href, words) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${words}</a>`;
+  // js/living-portraits.js brings the round portrait to life: the id is the name of its film, data-live the colour of its ring
+  const person = (p, h, links) => `<article class="person" id="${esc(p.slug)}" data-live="${esc(p.live)}">
+      <div class="host-avatar"><img src="/assets/living/people/${p.slug}.jpg?v=${LIVE_V}" alt="${esc(p.name)}" width="480" height="480"${h === 'h3' ? ' loading="lazy"' : ''}/></div>
       <div>
-        <h2>${esc(h.name)}</h2>
-        <div class="role">${esc(h.role)}</div>
-        <p>${esc(h.bio)}</p>
-        <a href="${esc(h.linkedin)}" target="_blank" rel="noopener noreferrer">Connect on LinkedIn &rarr;</a>
+        <${h}>${say(p.name)}</${h}>
+        <p class="role">${say(p.role)}</p>
+        <p class="bio">${say(p.bio)}</p>
+        <p class="go">${links.filter(Boolean).join('')}</p>
       </div>
-    </article>`).join('');
-  // Guests, in their own block under the hosts, using the same card markup so the styling matches.
-  // The episode each appeared on is linked, which keeps the association factual rather than
-  // implying an ongoing role in the show.
-  //
-  // Deliberately NO schema.org Person records for guests. The host records make this page the
-  // canonical entity page for the people who RUN the show; minting structured identity claims,
-  // jobTitle or knowsAbout for people who are not the site owners would assert more about them
-  // than this page has any business asserting.
-  const guests = (GUESTS || []).map(g => `
-    <article class="doc-host doc-guest" id="${esc(g.slug)}"${g.live ? ` data-live="${esc(g.live)}"` : ''}>
-      <img src="/${esc(g.live ? `assets/living/people/${g.slug}.jpg?v=${LIVE_V}` : g.photo)}" alt="${esc(g.name)}" width="${g.live ? 480 : g.photoW || 440}" height="${g.live ? 480 : g.photoH || 440}" loading="lazy"/>
-      <div>
-        <h2>${esc(g.name)}</h2>
-        <div class="role">${esc(g.role)}</div>
-        <p>${esc(g.bio)}</p>
-        <a href="/episodes/${esc(g.epSlug)}/">Episode ${g.epN} &rarr;</a>
-        ${g.linkedin ? `<a href="${esc(g.linkedin)}" target="_blank" rel="noopener noreferrer">Connect on LinkedIn &rarr;</a>` : ''}
-        ${g.website ? `<a href="${esc(g.website)}" target="_blank" rel="noopener noreferrer">Visit the website &rarr;</a>` : ''}
-      </div>
-    </article>`).join('');
+    </article>`;
+  const hosts = HOSTS.map(p => person(p, 'h2', [out(p.linkedin, `Connect on LinkedIn<span class="sr">, ${esc(p.name)}</span>`)])).join('\n    ');
+  // Each guest is linked to the episode they were in, which keeps to the fact. There is deliberately no structured data about
+  // them: this page is the home of the people who run the show, and it should not make claims about anybody else.
+  const guests = GUESTS.map(g => person(g, 'h3', [`<a href="/episodes/${esc(g.epSlug)}/">Episode ${g.epN}</a>`, g.linkedin && out(g.linkedin, `Connect on LinkedIn<span class="sr">, ${esc(g.name)}</span>`), g.website && out(g.website, `Visit the website<span class="sr">, ${esc(g.name)}</span>`)])).join('\n    ');
 
-  // Full Person records (senior, accurate) so the About page is the canonical
-  // entity page Google uses to understand who is behind the show.
+  // the full record of each host, so that this page is the one a search engine understands them from
   const persons = HOSTS.map(h => {
     const p = HOST_PROFILES[h.name] || {};
     return {
@@ -1128,27 +635,203 @@ function buildAboutPage() {
     about: { '@type': 'PodcastSeries', name: 'The Sector Debrief', '@id': SITE + '/#series' },
     mainEntity: persons.map(p => ({ '@type': 'Person', '@id': p['@id'], name: p.name })),
   };
-  const body = `${crumbHtml(crumbs)}
-<div class="doc-hub-head"><div class="doc-eyebrow">About</div><h1>Three people who ran out of patience with the official version</h1>
-<p>The Sector Debrief is a conversation between three people who have spent a long time inside humanitarian and development work. No polished lines. No scripted answers. The conversations that happen when the microphones are off.</p></div>
-${painted([['blue', 19], ['red', 56]], `<div class="doc-hosts">${hosts}</div>`)}
+  const body = `${plumhead(`<div class="word"><h1 class="huge">About</h1></div>
+  <p class="in">Three people who ran out of patience with the official version. No polished lines. No scripted answers. The conversations that happen when the microphones are off.</p>`, 'tall for-about')}
+<section aria-label="The hosts">
+  <div class="people" id="hosts-grid">
+    ${hosts}
+  </div>
+</section>
+
+<section class="state">
+  <p class="lead">The Sector Debrief was started by three practitioners who spent enough time inside the humanitarian and development world to know that the most useful conversations happen off the record. So we started recording them. The aim is not consensus. It’s clarity. The format is not panel. It’s conversation. The standard is not balance. It’s honesty.</p>
+  <p class="lead">Fast growth: more than <a href="/100000-viewers-and-listeners/">100,000 viewers and listeners</a> after only ten episodes.</p>
+</section>
+
 <div class="painting-wrap">
 <a class="painting-band" href="/painting/">
-  <span class="painting-pic"><picture><source media="(max-width: 760px)" srcset="/assets/painting-wall-phone.webp" width="1000" height="850"/><img src="/assets/painting-wall.webp" width="1800" height="835" loading="lazy" decoding="async" alt="The painting, thick strokes of red, blue, yellow and brown, in a carved wooden frame on a dark red museum wall"/></picture>
+  <span class="painting-pic"><picture><source media="(max-aspect-ratio: 1/1), (max-width: 760px) and (min-height: 471px), (max-width: 600px)" srcset="/assets/painting-wall-phone.webp" width="1000" height="850"/><img src="/assets/painting-wall.webp" width="1800" height="834" loading="lazy" decoding="async" alt="The painting, thick strokes of red, blue, yellow and brown, in a carved wooden frame on a dark red museum wall"/></picture>
   <span class="painting-shine" aria-hidden="true"></span></span>
-  <span class="painting-words"><strong>A painting by Cian Butler</strong><span>The visual identity of The Sector Debrief</span><svg class="painting-go" viewBox="0 0 64 24" width="64" height="24" aria-hidden="true" focusable="false"><path d="M2 12h58M50 3l10 9-10 9"/></svg></span>
+  <span class="painting-words"><strong>A painting by Cian Butler</strong><span>The visual identity of The Sector Debrief</span></span>
 </a>
 </div>
-${guests ? `<div class="doc-guests-band">
-<div class="doc-guests-head"><h2>Guests</h2><p><em>Leaders who joined a conversation</em></p></div>
-${painted([['gold', 16], ['blue', 36], ['red', 54], ['green', 76]], `<div class="doc-hosts doc-guests">${guests}</div>`)}</div>` : ''}
-<link rel="stylesheet" href="/css/living-portraits.css?v=${LIVE_V}"/>
-<script src="/js/living-portraits.js?v=${LIVE_V}" defer></script>`;
+
+<section class="guests" aria-labelledby="guests-h">
+  <div class="top"><h2 class="big" id="guests-h">Guests</h2><p class="lead">Leaders who joined a conversation</p></div>
+  <div class="people" id="guests-grid">
+    ${guests}
+    <div class="invite"><p class="lead">Want to be on the show? Have a story we should tell?</p><p class="go"><a href="#contact">Say hello</a></p></div>
+  </div>
+</section>
+
+<section class="why" aria-labelledby="why-h">
+  <h2 class="big" id="why-h">Why we made this</h2>
+  <div>
+    <p class="lead">The most useful thinking in our world rarely makes it into the official record. It happens in side conversations, after the panels, between the slides, when nobody is taking notes. We made The Sector Debrief for that conversation.</p>
+    <p class="lead last">Three voices. One table. The microphones are on. Let’s talk like the room is empty.</p>
+  </div>
+</section>
+
+<section class="quiet" aria-label="The name, and your visit">
+  <div>
+    <h2>The mark</h2>
+    <p>The Sector Debrief™ has been in continuous use as the name of this programme since December 2025. The name and the format are asserted as unregistered trade marks. The ™ symbol marks rights held through use.</p>
+    <p>Quote us, cite us, share us, with attribution.</p>
+  </div>
+  <div>
+    <h2>Quiet by design</h2>
+    <p>We don’t track you here. What you read, click, or reflect on never leaves the page. No analytics in the background. No cookies you didn’t ask for. No profile being built from your visit.</p>
+    <p>The Sector Debrief™, the conversations, and the essays on this site ©&nbsp;2026. All rights reserved. Listen, share, and quote with attribution.</p>
+  </div>
+</section>`;
   return shell({
     title: 'About the hosts | The Sector Debrief',
     desc: 'Meet the hosts of The Sector Debrief: Ali Al Mokdad, Kim Kucinskas, and Thomas Jepson-Lay. Honest conversations on humanitarian and development leadership.',
-    canonical: url, ogType: 'website', active: 'about', jsonld: [aboutLD, ...persons, crumbLD(crumbs)], body, paint: true,
+    canonical: url, active: 'about', cls: 'for-about', jsonld: [aboutLD, ...persons, crumbLD(crumbs)], body,
+    files: ['css/living-portraits.css', 'js/living-portraits.js'],
   });
+}
+
+// ─── the audience ──────────────────────────────────────────────
+function buildAudiencePage() {
+  const url = SITE + '/audience/', dash = 'https://alialmokdad.github.io/sector-debrief-audience/#all';
+  const title = 'Audience Reach | The Sector Debrief';
+  const desc = 'Where The Sector Debrief is watched and listened to: countries, age and gender across YouTube, the podcast feed and Google Search.';
+  const crumbs = [{ name: 'Home', url: SITE + '/' }, { name: 'Audience Reach', url }];
+  const pageLD = { '@context': 'https://schema.org', '@type': 'WebPage', url, name: title, description: desc, inLanguage: 'en-GB', isPartOf: { '@type': 'WebSite', '@id': SITE + '/#website', name: 'The Sector Debrief', url: SITE + '/' } };
+  const frame = (at) => `<iframe id="audience-frame" title="The Sector Debrief audience dashboard" ${at}="${dash}" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  // js/audience.js gives the frame its address and keeps it as high as the dashboard in it
+  const body = `<h1 class="sr">Audience reach across YouTube, the podcast feed and Google Search</h1>
+${frame('data-src')}
+<div class="plain"><p class="big">${STATS.views}</p><p class="lead">listeners and viewers in ${STATS.countries} countries, across YouTube, the podcast feed and Google Search. The map and the charts could not be loaded.</p></div>
+<noscript><style>#audience-frame{display:none}.for-audience .plain{display:block}</style></noscript>`;
+  return shell({ title, desc, canonical: url, active: 'audience', clear: true, cls: 'for-audience', jsonld: [pageLD, crumbLD(crumbs)], body, files: ['js/audience.js'] })
+    .replace(/(audience\.js\?v=\w+" defer)/, `$1 onerror="document.documentElement.classList.add('no-board')"`);      // without this file the numbers stand there as words
+}
+
+// ─── an address that does not exist, and old addresses ─────────
+function buildLost() {
+  const body = plumhead(`<h1>This page is not here.</h1>
+  <p class="in">The address may be old or mistyped. You can go to <a href="/">the main page</a> or to <a href="/episodes/">all episodes</a>.</p>`, 'lost');
+  const page = shell({ title: 'This page is not here | The Sector Debrief', desc: 'The address may be old or mistyped.', canonical: SITE + '/', robots: 'noindex', cls: 'for-lost', body });
+  // the old addresses of the main page's views, and an old address below a folder that still exists
+  return page.replace('<meta charset="UTF-8"/>', `<meta charset="UTF-8"/>
+  <script>
+    (function () {
+      var way = location.pathname.replace(/^\\/+|\\/+$/g, '').toLowerCase().split('/')[0], to = { home: '/', episodes: '/episodes/', audience: '/audience/', blog: '/blog/', about: '/about/', contact: '/#contact', listen: '/#listen' }, low = location.pathname.toLowerCase().replace(/\\/*$/, '/');
+      if (low !== location.pathname && ${JSON.stringify([...Object.keys(HAND_BUILT), '/the-first-ten/', ...EPISODES.map(e => `/episodes/${e.slug}/`), ...ESSAYS.map(p => `/blog/${p.slug}/`)])}.indexOf(low) > -1) { location.replace(low + location.search + location.hash); return; }
+      if (to.hasOwnProperty(way)) location.replace(to[way]);
+    })();
+  </script>`).replace(/\n {2}<link rel="canonical"[^>]*>/, '').replace(/\n {2}<meta property="og:url"[^>]*>/, '');
+}
+// a page that has moved: it only sends its visitor on
+const moved = (to, title) => `<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>${esc(title)} | The Sector Debrief</title>
+  <link rel="canonical" href="${SITE}${to}"/>
+  <meta http-equiv="refresh" content="0; url=${to}"/>
+  <meta name="theme-color" content="#5B3A63"/>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+  <script>location.replace('${to}');</script>
+  <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#5B3A63;color:#FBF5E6;font:500 18px/1.5 system-ui,sans-serif}a{color:#FFE512;text-underline-offset:5px}</style>
+</head>
+<body>
+  <p><a href="${to}">${esc(title)}</a></p>
+</body>
+</html>
+`;
+
+// ─── all episodes: a page of its own, built from this list by js/episodes.js ──
+function buildEpisodesHub() {
+  const url = SITE + '/episodes/';
+  const crumbs = [{ name: 'Home', url: SITE + '/' }, { name: 'Episodes', url }];
+  const title = 'Episodes | The Sector Debrief';
+  const desc = `All ${EPISODES.length} episodes of The Sector Debrief, the honest humanitarian and development podcast hosted by Ali Al Mokdad, Kim Kucinskas, and Thomas Jepson-Lay.`;
+  const itemList = {
+    '@context': 'https://schema.org', '@type': 'CollectionPage',
+    name: title, url,
+    mainEntity: { '@type': 'ItemList', itemListElement: EPISODES.map((ep, i) => ({
+      '@type': 'ListItem', position: i + 1, url: episodeUrl(ep), name: ep.title })) },
+  };
+  // what js/episodes.js builds the page from
+  const data = EPISODES.map(ep => ({
+    n: ep.n, youtube: ep.id, slug: ep.slug, title: curl(ep.title), guest: ep.guest ? curl(ep.guest) : null, hosts: ep.hosts,
+    role: ((GUESTS.find(g => g.epN === ep.n) || {}).role) || null,
+    date: ep.date, duration: ep.duration, description: curl(ep.description), themes: ep.themes,
+    spotify: ep.spotify, apple: ep.apple, transcript: !!ep.transcript }));
+  const play = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2v15.6L20 12z"/></svg>';
+  const list = EPISODES.map(ep => `<li><a href="/episodes/${ep.slug}/">${esc(ep.title)}</a><p>Episode ${ep.n}${ep.guest ? ' with ' + esc(ep.guest) : ''}, ${fmtDate(ep.date)}, ${esc(ep.duration)}</p></li>`).join('\n');
+  return `<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  ${seo({ title, desc, canonical: url, theme: '#160A1C', jsonld: [itemList, crumbLD(crumbs)] })}
+  <link rel="preload" as="image" type="image/webp" href="/assets/episodes/${two(EPISODES[0].n)}-b.webp${EP_V}" media="(min-width: 761px) and (min-height: 501px)" fetchpriority="high"/>
+  <link rel="preload" as="image" type="image/webp" href="/assets/episodes/${two(EPISODES[0].n)}-h.webp${EP_V}" media="(max-width: 760px)" fetchpriority="high"/>
+  ${head('css/episodes.css')}
+  <script>document.documentElement.className = 'wait'</script>
+</head>
+<body>
+<a id="skip" href="#main">Skip to content</a>
+<button id="still" type="button">Pause the moving pictures</button>
+<div class="room" id="room" aria-hidden="true"></div>
+
+${bar('episodes', { over: true, find: true, still: true })}
+
+<main id="main">
+  <h1 class="sr">Episodes</h1>
+  <noscript><style>.stage,.bill,#bar .find,#bar .menu{display:none!important}#bar,#bar.over{position:static;height:auto;flex-wrap:wrap;padding-top:16px}#bar::after{display:none}#bar nav,#bar nav a{position:relative;inset:auto;opacity:1;visibility:visible;transform:none}#bar nav{flex-flow:row wrap;gap:0 22px;padding:0;background:none;font:500 16px/1.55 var(--fs);letter-spacing:0}.plain{padding-top:22px!important}</style><ul class="plain">
+${list}
+</ul></noscript>
+
+  <section class="stage" id="stage" aria-label="The newest episode">
+    <div class="scenes" id="scenes"></div>
+    <div class="say" id="say">
+      <div class="words" id="words"></div>
+      <div class="acts">
+        <button class="watch" id="stWatch" type="button">${play}Watch</button>
+        <button class="about" id="stAbout" type="button">More</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="bill" id="bill" aria-label="The latest episode">
+    <button class="face" id="billPic" type="button" tabindex="-1" aria-hidden="true"></button>
+    <div class="tell"><div id="billWords"></div>
+      <div class="acts">
+        <button class="watch" id="hdWatch" type="button">${play}Watch</button>
+        <button class="about" id="hdAbout" type="button">More</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="rows" id="rows"></div>
+</main>
+
+<div class="end">
+  <img src="/assets/paint/braid.webp" alt="" loading="lazy" width="1800" height="387"/>
+${foot()}
+</div>
+
+<div class="veil" id="veil" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" hidden></div>
+<div class="finder" id="finder" role="dialog" aria-modal="true" aria-label="Find an episode" hidden></div>
+<div class="cinema" id="cinema" role="dialog" aria-modal="true" aria-label="Watch" hidden></div>
+
+<script>window.EP = ${ldJson(data)};
+/* if the page's script never arrives or cannot run, the plain list takes its place */
+window.plain = function () { var h = document.documentElement, n = document.querySelector('main noscript'); if (n && h.className.indexOf('wait') > -1) { h.classList.remove('wait'); n.outerHTML = n.textContent; } };
+setTimeout(window.plain, 9000);</script>
+<script src="/${file('js/episodes.js')}" onerror="plain()"></script>
+
+${letter()}
+</body>
+</html>
+`;
 }
 
 // ─── sitemap ───────────────────────────────────────────────────
@@ -1161,36 +844,33 @@ const lastmod = {};
 function noteChange(rel, content) {
   const url = SITE + '/' + rel.replace(/index\.html$/, '');
   let old = ''; try { old = fs.readFileSync(path.join(ROOT, rel), 'utf8'); } catch (e) {}
-  lastmod[url] = known[url] && textOf(old) === textOf(content) ? known[url] : TODAY;
+  // SAME_TEXT: only the look has changed, the episodes and the essays say what they said
+  const same = process.env.SAME_TEXT && /^(episodes|blog)\/[^/]+\//.test(rel);
+  lastmod[url] = known[url] && (same || textOf(old) === textOf(content)) ? known[url] : TODAY;
 }
 function buildSitemap() {
   const rows = [];
   const add = (loc, lastmod, priority, changefreq) =>
     rows.push(`  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`);
-  const hubs = ['/episodes/', '/blog/', '/about/'].map(p => lastmod[SITE + p]);
+  const hubs = ['/episodes/', '/blog/', '/about/', '/audience/'].map(p => lastmod[SITE + p]);
   add(SITE + '/', hubs.concat(Object.values(HAND_BUILT)).sort().pop(), '1.0', 'weekly');
   add(SITE + '/episodes/', hubs[0], '0.9', 'weekly');
   add(SITE + '/blog/', hubs[1], '0.9', 'weekly');
   add(SITE + '/about/', hubs[2], '0.6', 'monthly');
-  // The film page is hand-built (not generated here), so the sitemap has to name it explicitly:
-  // the Episode 11 rebuild dropped it because nothing in this file knew it existed.
+  add(SITE + '/audience/', hubs[3], '0.6', 'weekly');
+  // the pages made by hand: the film, the Spotlight Series with its announcement, the painting by Cian Butler
   add(SITE + '/100000-viewers-and-listeners/', HAND_BUILT['/100000-viewers-and-listeners/'], '0.7', 'monthly');
-  // the spotlight series with CHL and its announcement, hand-built
   add(SITE + '/practicing-tomorrows-humanity/', HAND_BUILT['/practicing-tomorrows-humanity/'], '0.9', 'weekly');
   add(SITE + '/practicing-tomorrows-humanity/announcement/', HAND_BUILT['/practicing-tomorrows-humanity/announcement/'], '0.8', 'monthly');
-  // hand-built too: the painting by Cian Butler, on its museum wall
   add(SITE + '/painting/', HAND_BUILT['/painting/'], '0.7', 'monthly');
   EPISODES.forEach(ep => add(episodeUrl(ep), lastmod[episodeUrl(ep)], '0.8', 'monthly'));
-  BLOG_POSTS.forEach(p => add(blogUrl(p), lastmod[blogUrl(p)], '0.7', 'monthly'));
+  ESSAYS.forEach(p => add(blogUrl(p), lastmod[blogUrl(p)], '0.7', 'monthly'));
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows.join('\n')}\n</urlset>\n`;
 }
 
-// The SPA's episode modal promises "transcript, essay, links" only for episodes whose data.js
-// entry carries `transcript: true`, because four episodes have no on-screen speaker label and so
-// no transcript at all. That flag lives in hand-maintained data while the transcripts live on
-// disk, which is exactly the pair that drifts. So the build refuses to run if they disagree: a
-// flag claiming a transcript that is not there would advertise a link to nothing, and a missing
-// flag would hide a transcript that exists.
+// The Episodes page offers a transcript only where the entry in js/data.js carries `transcript: true`. That flag is
+// kept by hand while the transcripts are files, so the build stops when the two disagree: a flag without a transcript
+// would lead to nothing, and a missing flag would hide one that is there.
 (function validateTranscriptFlags() {
   const wrong = [];
   EPISODES.forEach((ep) => {
@@ -1207,15 +887,23 @@ function buildSitemap() {
 })();
 
 // ─── write everything ──────────────────────────────────────────
+// the visible words of an episode's page get real apostrophes and quotation marks. Transcripts and descriptions are
+// typed with straight ones; their words are not touched, nor anything inside a tag, a script or the head of the page
+const curly = (html) => {
+  const i = html.indexOf('<main'), j = html.lastIndexOf('</main>'); if (i < 0 || j < 0) return html;
+  let skip = false, before = '';
+  return html.slice(0, i) + html.slice(i, j).split(/(<[^>]*>)/).map((p) => {
+    if (p[0] === '<') { if (/^<(script|style)/i.test(p)) skip = true; else if (/^<\/(script|style)/i.test(p)) skip = false; if (/^<\/?(p|li|h\d|div|dd|dt|blockquote|br)/i.test(p)) before = ''; return p; }
+    if (skip || !p) return p;
+    const w = p.replace(/&#39;|'/g, '\u2019'), t = w.replace(/&quot;|"/g, (q, at) => { const c = at ? w[at - 1] : before; return !c || /[\s(\[\u2014]/.test(c) ? '\u201C' : '\u201D'; });
+    before = p.slice(-1); return t;
+  }).join('') + html.slice(j);
+};
+
 function writeFile(rel, content) {
   const full = path.join(ROOT, rel);
   fs.mkdirSync(path.dirname(full), { recursive: true });
-  // Trailing whitespace is stripped here, at the one place everything is written, rather than
-  // hunted through the template literals that produce it. Nested templates indent their blank
-  // lines, so the generated HTML carried trailing spaces on many lines and every regenerated
-  // page failed `git diff --check`. Fixing it at the exit point means new templates cannot
-  // reintroduce it. Only whitespace at end of line is touched, never content, and <pre> is not
-  // used in these pages so no rendering depends on it.
+  // the spaces that nested templates leave at the end of a line go here, at the one place everything passes
   const clean = content.replace(/[ \t]+$/gm, '');
   if (rel.endsWith('.html')) noteChange(rel, clean);
   fs.writeFileSync(full, clean, 'utf8');
@@ -1249,18 +937,45 @@ function writeFile(rel, content) {
   console.log('validation passed: ' + seen.size + ' unique page paths');
 })();
 
+// the build says what a new episode or essay still lacks, and stops where a page would break without it
+(function complete() {
+  const stop = [], say = [], there = (f) => fs.existsSync(path.join(ROOT, f)), js = fs.readFileSync(path.join(ROOT, 'js/episodes.js'), 'utf8');
+  EPISODES.forEach((e, i) => {
+    ['title', 'date', 'duration', 'description'].forEach(k => { if (!e[k]) stop.push(`Episode ${e.n}: no ${k}`); });
+    if (!(e.themes || []).length) stop.push(`Episode ${e.n}: no themes`);
+    if (e.n !== EPISODES.length - i) stop.push(`Episode ${e.n} stands at place ${i + 1}: a number twice, left out, or not the newest first`);
+    if (EPISODES.some((o, j) => j < i && o.id === e.id)) stop.push(`Episode ${e.n}: the YouTube id of another episode`);
+    /* an episode can be published before its picture card is made: until then it stands with its still (js/episodes.js) */
+    const tone = new RegExp(`const TONE = \\{[^}]*\\b${e.n}:`).test(js), nn = String(e.n).padStart(2, '0');
+    ['b', 'w', ...(tone ? ['g', 't'] : []), ...(i ? [] : ['h'])].map(k => `assets/episodes/${nn}-${k}.webp`).filter(f => !there(f)).forEach(f => stop.push(`Episode ${e.n}: ${f} is not there`));
+    if (!tone) say.push(`Episode ${e.n}: no painted card yet (TONE in js/episodes.js and the pictures ${nn}-g.webp and ${nn}-t.webp)`);
+    if (!there(`assets/episodes/${nn}.mp4`)) say.push(`Episode ${e.n}: assets/episodes/${nn}.mp4 is not there, so its picture does not move`);
+    else if (i < 5 && !there(`assets/episodes/${nn}-n.mp4`)) say.push(`Episode ${e.n}: assets/episodes/${nn}-n.mp4 is not there, so under Newest episodes the people change more slowly than in the others`);
+    if (!e.spotify || !e.apple) say.push(`Episode ${e.n}: no address on ${[!e.spotify && 'Spotify', !e.apple && 'Apple Podcasts'].filter(Boolean).join(' and ')}`);
+    if (e.guest && !GUESTS.some(g => g.epN === e.n)) say.push(`Episode ${e.n}: ${e.guest} is not in GUESTS, so not on About`);
+  });
+  GUESTS.forEach(g => { if (!there(`assets/living/people/${g.slug}.jpg`)) stop.push(`${g.name}: assets/living/people/${g.slug}.jpg is not there`); if (!EPISODES.some(e => e.n === g.epN && e.slug === g.epSlug)) stop.push(`${g.name}: no episode ${g.epN} at ${g.epSlug}`); });
+  ESSAYS.forEach(p => { if (p.epId === undefined) stop.push(`Essay ${p.slug}: no epId (null for a piece without an episode)`); if (!p.cover && !BLOG_COVER_THEMES[p.epN]) stop.push(`Essay ${p.slug}: no cover word, add ${p.epN} to BLOG_COVER_THEMES`); });
+  if (EPISODES.some(e => e.date > TODAY) || ESSAYS.some(p => p.date > TODAY)) stop.push(`TODAY is ${TODAY}, before the newest episode or essay`);
+  ['llms.txt', 'llms-full.txt'].forEach(f => { if (!fs.readFileSync(path.join(ROOT, f), 'utf8').includes(`Episode ${EPISODES[0].n}:`)) say.push(`${f}: Episode ${EPISODES[0].n} is not in it`); });
+  say.forEach(x => console.log('  still by hand: ' + x)); if (stop.length) throw new Error('not complete:\n  ' + stop.join('\n  '));
+})();
+
 const written = [];
 EPISODES.forEach(ep => {
   const rel = `episodes/${ep.slug}/index.html`;
-  noteChange(rel, buildEpisodePage(ep));   // first the date, then the page that carries it
-  written.push(writeFile(rel, buildEpisodePage(ep)));
+  noteChange(rel, curly(buildEpisodePage(ep)));   // first the date, then the page that carries it
+  written.push(writeFile(rel, curly(buildEpisodePage(ep))));
 });
-BLOG_POSTS.forEach(p => written.push(writeFile(`blog/${p.slug}/index.html`, buildBlogPage(p))));
-written.push(writeFile('episodes/index.html', buildEpisodesHub()));
+BLOG_POSTS.forEach(p => written.push(writeFile(`blog/${p.slug}/index.html`, p.out ? moved('/blog/', 'Blog') : buildBlogPage(p))));
+written.push(writeFile('episodes/index.html', curly(buildEpisodesHub())));
 written.push(writeFile('blog/index.html', buildBlogHub()));
 written.push(writeFile('about/index.html', buildAboutPage()));
-written.push(writeFile('sitemap.xml', buildSitemap()));
+written.push(writeFile('audience/index.html', buildAudiencePage()));
+written.push(writeFile('404.html', buildLost()));
+written.push(writeFile('the-first-ten/index.html', moved('/100000-viewers-and-listeners/', 'Ten Episodes. 100,000 Viewers and Listeners. One Platform.')));
+const map = buildSitemap();
+written.push(writeFile('sitemap.xml', map));
+stamp();
 
-console.log(`Built ${written.length} files:`);
-written.forEach(f => console.log('  ' + f));
-console.log(`\nEpisodes: ${EPISODES.length} · Essays: ${BLOG_POSTS.length} · Sitemap URLs: ${5 + EPISODES.length + BLOG_POSTS.length}`);
+console.log(`${written.length} files written: ${EPISODES.length} episodes, ${ESSAYS.length} essays, ${(map.match(/<loc>/g) || []).length} addresses in the site map`);

@@ -3,7 +3,8 @@
 (function () {
   var mq = matchMedia('(prefers-reduced-motion: reduce)'), net = navigator.connection || {}, off = mq.matches || !!net.saveData, root = document.documentElement;
   try { off = off || sessionStorage.getItem('still') === '1'; } catch (e) {}
-  if (!('IntersectionObserver' in window)) return;
+  window.painted = 1;      // the blog's head hides the microphone until this script draws it
+  if (!('IntersectionObserver' in window) || !window.Promise) { root.classList.remove('js-paint'); return; }
   var cache = {}, all = [], loop = 0, last = 0, N = 6, LAY = 1700;
   function picture(el) { var m = /url\("?([^")]+)"?\)/.exec(getComputedStyle(el).backgroundImage), u = m && m[1]; if (!u) return null; if (!cache[u]) cache[u] = new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = u; }); return cache[u]; }
   function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(2 - 2 * t, 2) / 2; }
@@ -43,8 +44,10 @@
   var near = new IntersectionObserver(function (es) { es.forEach(function (e) { var p = find(e.target); p.near = e.isIntersecting; if (p.near) { if (!off) build(p); } else drop(p); }); }, { rootMargin: '300px 0px' });
   var seen = new IntersectionObserver(function (es) { es.forEach(function (e) { var p = find(e.target); p.seen = e.isIntersecting; if (e.intersectionRatio >= .12 && !p.born) p.born = performance.now() + p.wait; }); tick(); }, { threshold: [0, .12, .3] });
   // the microphone
-  var mics = [], mic = new IntersectionObserver(function (es) { es.forEach(function (e) { mics.forEach(function (m) { if (m.el === e.target) { m.seen = e.intersectionRatio > .2; if (e.isIntersecting) e.target.classList.add('up'); } }); }); films(); }, { threshold: [0, .2, .4] });
-  function films() { mics.forEach(function (m) { var v = m.v, go = m.seen && !off && !document.hidden; if (go) { if (!v.src) v.src = v.dataset.src; var q = v.play(); if (q) q.catch(function () {}); } else if (v.src) v.pause(); m.el.classList.toggle('on', go); }); }
+  var mics = [], mic = new IntersectionObserver(function (es) { es.forEach(function (e) { mics.forEach(function (m) { if (m.el === e.target) { m.seen = e.intersectionRatio > .2; if (e.isIntersecting) m.there.then(function () { m.el.classList.add('up'); }); } }); }); films(); }, { threshold: [0, .2, .4] });
+  // both pictures of the microphone, ready to be drawn; after six seconds it is drawn with what there is. Its film is fetched after them
+  function both(el) { return Promise.race([Promise.all([].map.call(el.querySelectorAll('img'), function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })), new Promise(function (ok) { setTimeout(ok, 6000); })]); }
+  function films() { mics.forEach(function (m) { var v = m.v, go = m.whole && m.seen && !off && !document.hidden; if (go) { if (!v.src) v.src = innerWidth < 900 && v.dataset.small || v.dataset.src; var q = v.play(); if (q) q.catch(function () {}); } else if (v.src) v.pause(); m.el.classList.toggle('on', go); }); }
   function mood() { root.classList.toggle('calm', off); root.classList.toggle('js-paint', !off); all.forEach(function (p) { p.host.classList.toggle('wet', !off); }); }
   function apply() { mood(); all.forEach(function (p) { if (off) drop(p); else if (p.near) build(p); }); films(); tick(); }
   function begin() {
@@ -52,7 +55,7 @@
       var k = el.classList, sign = k.contains('sign'), sound = sign && !!el.closest('#audio'), mark = k.contains('mark'); if (sign && !sound) return;
       var p = { el: el, host: k.contains('sweep') || k.contains('ribs') ? el : el.closest('.paint, .ground'), mark: mark, bars: sound ? [14, 15 / 900, 62 / 900, .5] : k.contains('ribs') ? [9, 0, 1 / 9, 30 / 66] : null, back: /gold|green|red|sweep/.test(el.className), wait: k.contains('ribs') ? 1100 : mark || sound ? 350 : 60, o: i * 1.37, f: .30 + i % 3 * .04, born: 0, near: false, seen: false, c: null, amp: function (h) { return mark ? 3 : k.contains('edge') ? 5 : Math.max(5, Math.min(11, h * .026)); } }; all.push(p); near.observe(el); seen.observe(el);
     });
-    [].forEach.call(document.querySelectorAll('.mic'), function (el) { mics.push({ el: el, v: el.querySelector('video'), seen: false }); mic.observe(el); });
+    [].forEach.call(document.querySelectorAll('.mic'), function (el) { var m = { el: el, v: el.querySelector('video'), seen: false, whole: false }; m.there = both(el); m.there.then(function () { m.whole = true; films(); }); mics.push(m); mic.observe(el); });
     mood();
     // a pause button for keyboards and screen readers, wherever the page has none yet; the choice holds for the visit
     [].forEach.call(document.querySelectorAll('.page[data-page="blog"], .painted-doc.for-blog, body > main > .panel'), function (host) {

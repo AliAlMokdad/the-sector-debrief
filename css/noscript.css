@@ -1,0 +1,14 @@
+/* noscript.css: only where no script runs. Nothing waits for a button that could not answer. */
+#menu,#findOpen,#contact button.l-shut{display:none!important}
+#contact a.l-shut{display:inline-flex;align-items:center}
+.show img:first-child{opacity:1}
+.mic video{display:none!important}
+/* the bar stays at the top of the page: over the paper its light letters could not be read */
+#bar.over{position:absolute}
+@media (max-aspect-ratio:1/1),(max-width:760px) and (min-height:471px),(max-width:600px){
+  #bar,#bar.over{position:relative;display:block;height:auto;padding:12px var(--g) 10px;background:#24112E}
+  #bar::before{display:none}
+  #bar.over .mark{display:none}
+  #bar nav{position:static;display:flex;flex-flow:row wrap;justify-content:flex-start;gap:2px 22px;padding:0;background:none;opacity:1;visibility:visible;font:500 16px/1.5 var(--fs);letter-spacing:normal}
+  #bar nav a{padding:9px 0;opacity:1;transform:none}
+}

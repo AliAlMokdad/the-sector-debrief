@@ -1,0 +1,217 @@
+/* frame.css: what every page shares. The bar with its menu, the letter window, the plum head and the foot.
+   Everything here is held to its own ids (#bar, #contact, #listen.fin) or to .plumhead, so that no page's own rules reach in and none reach out. */
+@font-face{font-family:"SD Serif";src:url(/assets/fonts/fraunces.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"SD Sans";src:url(/assets/fonts/inter-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"SD Sans";src:url(/assets/fonts/inter-Medium.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"SD Sans";src:url(/assets/fonts/inter-SemiBold.woff2) format("woff2");font-weight:600;font-display:swap}
+/* Georgia, drawn to the measure of the show's own letters: it stands there only until they arrive, and no title changes its size or its lines when they do */
+@font-face{font-family:"SD Fit";src:local("Georgia");font-weight:100 599;size-adjust:88.4%;ascent-override:110.6%;descent-override:28.8%;line-gap-override:0%}
+@font-face{font-family:"SD Fit";src:local("Georgia Bold"),local("Georgia-Bold");font-weight:600 900;size-adjust:84.2%;ascent-override:116.2%;descent-override:30.3%;line-gap-override:0%}
+#bar,#contact,#listen.fin,.plumhead{--plum:#5B3A63;--night:#1B0C24;--paper:#F3ECDA;--name:#FFE512;--cream:#FBF5E6;--g:clamp(20px,5.4vw,120px);--ease:cubic-bezier(.32,.72,0,1);--fd:"SD Serif","SD Fit",Georgia,serif;--fs:"SD Sans",system-ui,sans-serif}
+#bar,#bar *,#contact,#contact *,#listen.fin,#listen.fin *,.plumhead,.plumhead *{box-sizing:border-box;margin:0;padding:0}
+#bar,#contact,#listen.fin{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+#bar a,#contact a,#listen.fin a{color:inherit}
+#bar button,#contact :is(button,input,select,textarea){font:inherit;color:inherit}#bar button,#contact button{background:none;border:0;text-align:center;cursor:pointer}
+#listen.fin ul{list-style:none}
+#bar :focus-visible,#contact :focus-visible,#listen.fin :focus-visible,.plumhead :focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:3px}
+.by-hand :focus-visible:not(input,select,textarea){outline:none!important}
+#skip,button#still{position:fixed;left:16px;top:12px;z-index:120;background:#F3ECDA;color:#1B0C24;padding:10px 16px;font:500 17px/1.55 "SD Sans",system-ui,sans-serif;border:0;cursor:pointer}
+@media (forced-colors:active){#form .l-f :focus{outline:3px solid Highlight;outline-offset:2px}#form .l-send button{border:2px solid ButtonText}#form .l-f select{background-image:none;appearance:auto}}
+#skip:not(:focus),button#still:not(:focus){width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+
+/* ---- from page to page: the bar stands still, the old page goes and the new one comes, so that two big titles never stand in one another (a browser that cannot do it just opens the page) ---- */
+@view-transition{navigation:auto}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+#bar{view-transition-name:bar}
+::view-transition{background:#2B1733}
+::view-transition-group(bar){animation-duration:.4s;animation-timing-function:cubic-bezier(.32,.72,0,1)}
+::view-transition-old(root){animation:.17s cubic-bezier(.4,0,1,1) both f-go}
+::view-transition-new(root){animation:.3s .1s cubic-bezier(0,0,.3,1) both f-come}
+::view-transition-old(bar),::view-transition-new(bar){animation-duration:.4s;animation-timing-function:linear;height:100%;object-fit:none;object-position:50% 100%;overflow:clip}
+::view-transition-old(bar):only-child{animation:.17s cubic-bezier(.4,0,1,1) both f-go}
+::view-transition-new(bar):only-child{animation:.3s .1s cubic-bezier(0,0,.3,1) both f-come}
+@keyframes f-go{to{opacity:0}}
+@keyframes f-come{from{opacity:0}}
+
+/* ---- the bar: see-through at the top of a page with a plum head, a slim bar of its own further down. Chrome keeps a reader's place on a phone that is turned by what lies at the very top of the window: that must be the page, so the bar takes a finger only from its third pixel on ---- */
+#bar{position:fixed;z-index:90;left:0;right:0;top:0;display:flex;align-items:center;gap:28px;height:58px;padding:0 var(--g);color:var(--cream);font:500 15.5px/1.55 var(--fs);letter-spacing:normal;text-transform:none;transition:transform .42s var(--ease);pointer-events:none}
+#bar a,#bar button{pointer-events:auto}
+#bar::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:3px;height:55px;background:#24112E;box-shadow:0 -3px 0 #24112E;pointer-events:auto}
+#bar.off{transform:translateY(-101%)}#bar.off:focus-within{transform:none}
+#bar.hush,#bar.hush::before,#bar.hush *{transition:none!important}
+#bar .mark{display:flex;align-items:center;gap:11px;min-height:0;text-decoration:none;margin-right:auto;white-space:nowrap}
+#bar .mark img{width:34px;height:34px;border-radius:50%}
+#bar .mark i{font-style:normal;display:inline-block}
+#bar .mark span{font-family:var(--fd);font-weight:820;font-size:19.5px;letter-spacing:-.045em;word-spacing:.03em;color:var(--name);font-variation-settings:"SOFT" 60,"WONK" 0,"opsz" 144}
+#bar nav{display:flex;gap:clamp(16px,2.2vw,34px)}
+#bar nav a{position:relative;text-decoration:none;padding:8px 0;white-space:nowrap}
+#bar nav a[aria-current]::after{content:"";position:absolute;left:-28%;width:132%;height:13px;bottom:-4px;background:url(/assets/paint/run-gold.webp) center/100% 100% no-repeat;-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent 99%);mask-image:linear-gradient(90deg,#000 80%,transparent 99%);pointer-events:none}
+#bar .menu{display:none}
+#bar .find{display:flex;align-items:center;gap:9px;min-height:44px}
+#bar .find svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#bar.over{height:66px;padding-top:6px}#bar.over::before{opacity:0;transition:opacity .5s linear}
+/* on a page without a plum head it stands on its own ground, as high as everywhere else */
+#bar.tall{height:66px;padding-top:6px}#bar.tall::before{height:63px}
+
+/* ---- letters: the living logo and the show's own form, a page laid over whatever is open ---- */
+#contact{position:fixed;z-index:200;left:0;top:0;right:0;bottom:0;border:0;margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;color:var(--cream);background:var(--night);font:400 17px/1.55 var(--fs);letter-spacing:normal;text-align:left;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#7A5A84 transparent;-webkit-tap-highlight-color:transparent}
+#contact:focus,#contact:focus-visible,#contact h2:focus{outline:0}
+#contact::backdrop{background:#12071A;opacity:0}
+#contact:not([open]){display:none}
+/* where the script never came, the link still opens the letter */
+html:not(.framed) #contact:not([open]):target{display:block;z-index:200}
+@keyframes f-over{from{transform:translateY(100%)}}
+@keyframes f-under{to{transform:translateY(100%)}}
+@keyframes f-dim{from{opacity:0}to{opacity:.72}}
+@keyframes f-lift{from{opacity:.72}to{opacity:0}}
+@media (prefers-reduced-motion:no-preference){
+  #contact[open]{animation:f-over .66s var(--ease)}#contact[open]::backdrop{animation:f-dim .5s linear both}
+  #contact.out{animation:f-under .44s cubic-bezier(.5,0,.8,.4) forwards}#contact.out::backdrop{animation:f-lift .44s linear both}
+}
+#contact .l-shut{position:fixed;z-index:3;top:14px;right:var(--g);font-weight:600;margin:0 -15px;padding:0 15px;min-height:44px}#contact .l-shut:focus-visible{outline-width:2px;outline-offset:-5px;border-radius:20px}
+#contact .l-both{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);align-items:center;gap:clamp(30px,4.6vw,96px);min-height:100%;padding:58px var(--g) 34px;overflow:clip}
+#logo{position:relative;z-index:0;width:min(100%,74vh);aspect-ratio:1;justify-self:center}
+#contact .l-disc{position:relative;display:block;cursor:default;width:100%;height:100%;border-radius:50%}
+#contact .l-disc img{display:block;width:100%;height:100%;border-radius:50%;clip-path:circle(49.6%)}
+#contact .l-letter{position:relative;z-index:1;max-width:clamp(660px,41vw,1040px)}
+#contact h2{font-family:var(--fd);font-variation-settings:"SOFT" 60,"WONK" 0,"opsz" 144;font-weight:820;font-size:clamp(54px,min(calc(6.6*var(--vw,1vw)),calc(11*var(--vh,1vh))),124px);line-height:.88;letter-spacing:-.045em;word-spacing:.1em;color:var(--name)}
+#contact .l-ask{font-family:var(--fd);font-variation-settings:"SOFT" 60,"WONK" 0;font-weight:560;font-size:clamp(21px,calc(1.7*var(--vw,1vw)),28px);line-height:1.22;letter-spacing:-.012em;margin:.9em 0 .55em;text-wrap:balance}
+#contact .l-letter a{text-underline-offset:4px;text-decoration:underline 1px}
+#contact .l-letter>p:not(.l-ask){max-width:40em}
+#form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,2.2vh,22px) 34px;margin-top:clamp(14px,2.8vh,30px)!important}
+#form .l-f{align-self:end}
+#form .l-f label{display:block;font-weight:500;font-size:16px}
+#form .l-f :is(input,select,textarea){display:block;width:100%;background:none;border:0;border-bottom:1px solid rgba(251,245,230,.5);border-radius:0;padding:5px 0 8px;font-size:18px;line-height:1.4;outline:none;-webkit-appearance:none;appearance:none}
+#form .l-f select{padding-right:26px;background:no-repeat right 4px center/14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 9'%3E%3Cpath d='M1 1.4 7 7.4l6-6' fill='none' stroke='%23FBF5E6' stroke-width='1.8'/%3E%3C/svg%3E")}
+#form .l-f option{color:var(--night);background:var(--paper)}
+#form .l-f textarea{resize:vertical;min-height:88px;max-height:min(46vh,340px);field-sizing:content}
+#form .l-f ::placeholder{color:#B7A5BF;opacity:1}
+#form .l-f :focus{border-bottom-color:var(--name);box-shadow:0 1px 0 var(--name)}
+#form .l-f :is(input,select,textarea),#form .l-robot input{scroll-margin:110px 0 40px}
+#form .l-w,#note{grid-column:1/-1}
+#form .l-hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#form .l-robot label{display:flex;align-items:center;gap:12px;min-height:52px;cursor:pointer}
+#form .l-robot input{-webkit-appearance:none;appearance:none;width:26px;height:26px;border:1.5px solid rgba(251,245,230,.72);border-radius:4px;flex:none;cursor:pointer}
+#form .l-robot input:checked{border-color:var(--name);background:var(--name) center/15px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cpath d='M1.5 5.4 4.5 8.4 10.5 1.6' fill='none' stroke='%231B0C24' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#form .l-send{text-align:right}
+#form .l-send button{background:var(--name);color:var(--night);font-weight:600;white-space:nowrap;padding:13px clamp(18px,2vw,28px);border-radius:40px;min-height:52px;transition:transform .25s var(--ease)}
+#form .l-send button:focus-visible{outline-color:var(--cream)}
+#form .l-send button:disabled{opacity:.7;cursor:default}
+#note{min-height:1.55em;font-weight:500;scroll-margin:90px 0 22px}
+/* the living logo in it: the round cover plays, then becomes the logo again */
+#contact .ll-disc>video,#contact .ll-disc>canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;display:block;object-fit:cover}
+#contact .ll-disc>video{opacity:0}#contact .ll-disc>video.on{opacity:1}
+#contact .ll-disc>canvas{pointer-events:none;opacity:0}#contact .ll-disc>canvas.on{opacity:1}
+#contact .ll-glow{position:absolute;inset:-22%;border-radius:50%;pointer-events:none;z-index:-1;opacity:0;transition:opacity .6s ease;will-change:opacity}#contact .ll-glow.on{opacity:.6}
+#contact .ll-rim{position:absolute;inset:-4%;width:108%;height:108%;pointer-events:none;z-index:0}
+@media (max-width:760px){#contact .ll-glow{inset:-12%}}
+@media (prefers-reduced-motion:reduce){#contact .ll-glow,#contact .ll-rim{display:none}}
+#contact .ll-pause{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#contact .ll-pause:focus-visible{width:auto;height:auto;margin:0;padding:10px 16px;overflow:visible;clip-path:none;z-index:20;background:#1A1614;color:#FAF6EA;font-family:inherit;font-size:14px;font-weight:600;line-height:1.3;border-radius:6px;outline:3px solid #E8B82C;outline-offset:2px}
+
+/* ---- the plum head: the painting's own ground and the lettering of the logo, on every page that has a title of its own ---- */
+.plumhead{position:relative;isolation:isolate;overflow:hidden;background:#5B3A63;color:var(--cream);font:400 17px/1.55 var(--fs);padding:clamp(104px,16vh,176px) var(--g) clamp(44px,7.4vh,84px)}
+.plumhead>.f-wall{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;z-index:-2}
+.plumhead::after{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:104px;background:linear-gradient(180deg,rgba(27,12,36,.4),rgba(27,12,36,0));pointer-events:none}
+.plumhead a{color:inherit;text-underline-offset:5px;text-decoration:underline 1px}
+.plumhead h1{font-family:var(--fd);font-variation-settings:"SOFT" 60,"WONK" 0,"opsz" 144;font-weight:820;color:var(--name);font-size:clamp(40px,min(5.4vw,9.6vh),104px);line-height:.92;letter-spacing:-.04em;word-spacing:.05em;text-wrap:balance}
+.plumhead h1.huge{font-size:clamp(96px,min(17.3vw,27.7vh),330px);line-height:.79;letter-spacing:-.045em}
+.plumhead .in{font-family:var(--fd);font-variation-settings:"SOFT" 60,"WONK" 0;font-weight:540;font-size:clamp(20px,1.7vw,30px);line-height:1.28;letter-spacing:-.01em;text-wrap:pretty;max-width:31em}
+.plumhead .way{font-weight:500;font-size:16px;line-height:1.5}
+.plumhead .way a{display:inline-block;padding:6px 0;text-decoration:none}
+
+/* ---- the foot: where to listen, and who to write to ---- */
+#listen.fin{position:relative;isolation:isolate;overflow:hidden;background:var(--night);color:var(--cream);font:400 17px/1.55 var(--fs);letter-spacing:normal;text-align:left;padding:clamp(52px,9vh,104px) var(--g) clamp(28px,4.6vh,48px)}
+#listen.fin>.f-wall{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;z-index:-1;opacity:.52}
+#listen.fin h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#listen.fin li{width:max-content;max-width:100%}
+#listen.fin .where{display:flex;flex-wrap:wrap;gap:.1em clamp(30px,4.4vw,84px);font-family:var(--fd);font-variation-settings:"SOFT" 60,"WONK" 0,"opsz" 144;font-weight:820;font-size:clamp(36px,5.1vw,92px);line-height:1.1;letter-spacing:-.044em;word-spacing:.05em;color:var(--name)}
+#listen.fin .where a,#listen.fin .also a{display:flex;align-items:center;text-decoration:none}
+#listen.fin .where a{gap:.24em;transition:transform .5s var(--ease)}
+#listen.fin .where svg{width:.74em;height:.74em;flex:none;margin-top:.07em;transition:transform .5s var(--ease)}
+#listen.fin svg,.sprite symbol{overflow:visible}
+#listen.fin .also{display:flex;flex-wrap:wrap;gap:8px clamp(18px,2.4vw,46px);margin-top:clamp(18px,3vh,34px);font-family:var(--fd);font-variation-settings:"SOFT" 60,"WONK" 0;font-weight:600;font-size:clamp(17px,1.45vw,25px);letter-spacing:-.02em;line-height:1.1}
+#listen.fin .also a{gap:.46em;padding:.36em 0;transition:color .2s linear}
+#listen.fin .also svg{width:1.16em;height:1.16em;flex:none}
+#listen.fin .f-foot{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px clamp(30px,5vw,90px);margin-top:clamp(34px,6.4vh,72px)}
+#listen.fin .f-foot a{display:inline-block;padding:5px 0;text-underline-offset:5px;text-decoration:underline 1px}
+#listen.fin .f-foot p{text-wrap:balance}
+#listen.fin sup{font-size:.6em;line-height:0}
+
+/* what a mouse does over a thing stays with the mouse: a finger leaves nothing behind */
+@media (hover:hover){
+  #bar nav a:hover,#bar .find:hover,#contact .l-shut:hover,#contact .l-letter a:hover,.plumhead a:hover,#listen.fin .also a:hover,#listen.fin .f-foot a:hover{color:var(--name)}
+  #bar .mark:hover span{color:var(--cream)}
+  #form .l-send button:hover{transform:scale(1.04)}
+  #listen.fin .where a:hover{transform:translateX(.12em)}#listen.fin .where a:hover svg{transform:rotate(-8deg) scale(1.06)}
+}
+
+/* ---- phone, and a tablet held upright ---- */
+@media (max-aspect-ratio:1/1),(max-width:760px) and (min-height:471px),(max-width:600px){
+  #bar{height:56px;gap:0;font-size:16px}#bar::before,#bar.tall::before{height:53px}#bar.over,#bar.tall{height:56px;padding-top:0}
+  /* letters that the phone has made larger: when the name no longer fits it leaves the bar as a whole, and "Menu" stays */
+  #bar .mark{position:relative;z-index:2;min-width:34px;height:34px;flex-wrap:wrap;overflow:hidden;padding-right:4px}#bar .mark span{line-height:34px}#bar .menu,#bar .find{flex:none}
+  #bar .mark img{transition:opacity .3s,transform .5s var(--ease)}
+  #bar .menu{display:block;position:relative;z-index:2;min-height:44px;padding:0 15px;margin:0 -15px 0 3px;font-weight:600}#bar .menu:focus-visible{outline-width:2px;outline-offset:-5px;border-radius:20px}
+  .menu-open #bar .find{visibility:hidden}
+  #bar .find{position:relative;z-index:2;min-width:44px;justify-content:center}#bar .find span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#bar .find svg{width:22px;height:22px}
+  #bar nav{position:fixed;inset:0;z-index:1;flex-direction:column;gap:0;padding:66px var(--g) 34px;background:linear-gradient(rgba(36,17,46,.4),rgba(36,17,46,.4)),var(--plum) url(/assets/home/m/plum.webp) center/cover;overflow:hidden auto;overscroll-behavior:contain;color:var(--cream);font:640 clamp(30px,min(calc(9.6*var(--vw,1vw)),calc(5.8*var(--vh,1vh))),52px)/1.1 var(--fd);letter-spacing:-.024em;opacity:0;visibility:hidden;transition:opacity .26s .07s,visibility .26s .07s}
+  #bar nav a{padding:.2em 0;opacity:0;transform:translateY(.5em);transition:opacity .12s,transform .3s}
+  #bar nav a:first-child{margin-top:auto}#bar nav a:last-child{margin-bottom:auto}      /* in the middle, and scrolled where the window is too low for all six */
+  #bar nav a[aria-current]{color:var(--name)}#bar nav a[aria-current]::after{display:none}
+  .menu-open #bar nav{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .24s,visibility .24s}.menu-open #bar nav a{opacity:1;transform:none;transition:opacity .34s calc(.14s + var(--i)*.03s),transform .6s calc(.14s + var(--i)*.03s) var(--ease)}
+  .menu-open #bar{transition:none}html.menu-open{background:#5B3A63}
+
+  #contact .l-both{display:block;padding:62px var(--g) 34px}
+  #contact .l-shut{top:8px}
+  #contact::before{content:"";position:fixed;z-index:2;left:0;right:0;top:0;height:74px;background:linear-gradient(180deg,rgba(27,12,36,.94) 46%,rgba(27,12,36,0));pointer-events:none}
+  #logo{width:min(82vw,48vh);margin:0 auto 30px}
+  #contact h2{font-size:clamp(56px,calc(17*var(--vw,1vw)),110px)}
+  #contact .l-ask{font-size:22px}
+  #form{grid-template-columns:minmax(0,1fr);gap:18px;margin-top:26px!important}
+  #form .l-send{text-align:left}#form .l-send button{width:100%}
+  @media (min-width:600px){#contact .l-letter{max-width:none}#form{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 34px}#form .l-send{text-align:right}#form .l-send button{width:auto}}
+
+  .plumhead{padding:92px var(--g) 38px}
+  .plumhead h1{font-size:clamp(38px,11.4vw,84px);line-height:.95}
+  .plumhead h1.huge{font-size:min(28.4vw,250px)}
+  .plumhead .in{font-size:clamp(20px,5.3vw,28px);line-height:1.26}
+
+  #listen.fin{padding:56px var(--g) 30px}
+  #listen.fin .where{display:block;font-size:clamp(38px,11.4vw,84px)}
+  #listen.fin .also{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;margin-top:22px;font-size:20px}
+  #listen.fin .also a{min-height:46px;padding:0}
+  @media (min-width:600px){#listen.fin .also{display:flex;gap:4px 4vw;font-size:clamp(18px,3vw,28px)}}
+  #listen.fin .f-foot{display:block;margin-top:30px}#listen.fin .f-foot p{margin-top:12px}
+}
+/* the letter fits a low laptop window without scrolling */
+@media (min-width:761px) and (max-height:720px) and (min-aspect-ratio:1/1){#contact .l-both{padding-top:22px;padding-bottom:12px}#contact .l-ask{margin:.6em 0 .4em}#form{gap:11px 34px;margin-top:12px!important}}
+/* where the seven links and the name do not fit side by side, the round logo stands for the name */
+@media (min-aspect-ratio:1/1) and (min-width:761px) and (max-width:965px),(min-aspect-ratio:1/1) and (min-width:601px) and (max-height:470px){#bar .mark span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+/* half a screen, a phone held sideways: the letter takes more of the width than the logo */
+@media (min-aspect-ratio:1/1) and (min-width:601px) and (max-width:940px){#contact .l-both{grid-template-columns:minmax(0,40fr) minmax(0,60fr)}}
+@media (min-aspect-ratio:1/1) and (min-width:601px) and (max-width:739px){#contact .l-both{grid-template-columns:minmax(0,32fr) minmax(0,68fr)}}
+/* a page made so large that the menu is higher than the window: it scrolls under the bar */
+@media (max-width:600px) and (max-height:420px){.menu-open #bar::before,.menu-open #bar.over::before{opacity:1}#bar nav{top:56px;padding-top:8px;padding-bottom:16px}}
+/* the seven smaller places stand in one row, or four and three */
+@media (min-aspect-ratio:1/1) and (min-width:601px) and (max-width:940px){#listen.fin .also::before{content:"";order:1;flex:0 0 100%;height:0}#listen.fin .also li:nth-child(n+5){order:2}#listen.fin .also{row-gap:3px}}
+/* ---- a phone held sideways ---- */
+@media (max-height:470px) and (min-aspect-ratio:1/1) and (min-width:601px){
+  #bar{font-size:15px;gap:18px}#bar nav{gap:clamp(11px,2vw,24px)}#bar.over,#bar.tall{height:58px;padding-top:0}#bar.tall::before{height:55px}
+  #contact .l-shut{right:auto;left:var(--g);top:8px}
+  #contact .l-both{align-items:start;padding-top:18px;padding-bottom:18px}
+  #logo{position:sticky;top:62px;width:min(100%,62vh)}
+  #contact h2{font-size:clamp(34px,13vh,54px)}#contact .l-letter p{font-size:15px}#contact .l-letter .l-ask{font-size:18px;margin:.5em 0 .35em}
+  #form .l-robot label{gap:9px;font-size:15px;white-space:nowrap}#form .l-send button{min-height:46px;padding:10px 20px;white-space:nowrap}
+  .plumhead{padding-top:78px;padding-bottom:26px}
+}
+@media (max-height:470px) and (min-aspect-ratio:1/1) and (min-width:601px) and (max-width:720px){#bar{font-size:14px;gap:13px}#bar nav{gap:10px}#bar .mark img{width:28px;height:28px}}
+/* the smallest phones */
+@media (max-width:345px){#listen.fin .also{font-size:17px}#bar .mark{gap:8px}#bar .mark span{font-size:17px}}
+/* a page made large on a small phone: the way to the other pages comes before the name */
+@media (max-width:314px){#bar .mark span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+/* the page made twice as large on a phone */
+@media (max-width:239px){#listen.fin .also{grid-template-columns:minmax(0,1fr)}#listen.fin .where a{font-size:25px}#listen.fin .f-foot a{overflow-wrap:anywhere}}
+@media (prefers-reduced-motion:reduce){#bar,#bar *,#bar::before,#contact *,#listen.fin *{transition-duration:.01ms!important;transition-delay:0s!important}}
+@media print{#bar{position:static;color:#1B0C24}#bar::before,#bar nav,#bar .menu,#bar .find,#contact,.plumhead>.f-wall,#listen.fin>.f-wall{display:none!important}.plumhead,.plumhead h1,#listen.fin{background:none;color:#1B0C24}}

@@ -1,0 +1,382 @@
+/* home.css: the main page. The bar, the letter window and the lettering come from frame.css. */
+:root{--plum:#5B3A63;--night:#1B0C24;--paper:#F3ECDA;--red:#B92822;--blue:#1D4A7E;--yellow:#F2D41B;--orange:#E08A34;--name:#FFE512;--cream:#FBF5E6;--g:clamp(20px,5.4vw,120px);--vw:1vw;--vh:1vh;--u:min(var(--vw),1.6*var(--vh));--pu:min(var(--vw),.5*var(--vh));--ease:cubic-bezier(.32,.72,0,1);--fd:"SD Serif","SD Fit",Georgia,serif;--fs:"SD Sans",system-ui,sans-serif}
+@supports (height:1svh){:root{--vh:1svh}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--night);color:var(--night);font:400 17px/1.55 var(--fs);-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent;scrollbar-gutter:stable;scrollbar-color:#8A6A94 #1B0C24}
+body{overflow-x:clip}
+.mast,blockquote,.lead,.not,.index li,.say,.play b,.spine,.big,.noun,.sums,.where,.also,.hear,.who b{font-family:var(--fd);font-variation-settings:"SOFT" 60,"WONK" 0}
+.mast,.spine,.big,.noun,.sums b,.where,blockquote,.index i{font-variation-settings:"SOFT" 60,"WONK" 0,"opsz" 144}
+a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer}ol,ul{list-style:none}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:3px}
+.out:not(dialog){position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wall{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+/* a person: the still, and the film of the same moment over it, which never stops while it can be seen */
+.p{position:absolute;bottom:0;pointer-events:none}
+.p img,.p video{position:absolute;inset:0;width:100%;height:100%;display:block}
+.p video{opacity:.01}.p.on video:not(.said){opacity:1}.p.off img{visibility:hidden}.p.off video{transition:opacity .2s linear}
+.p img{transition:opacity .2s linear}.p.speaks img{opacity:0}
+.p .said{visibility:hidden;mix-blend-mode:plus-lighter;transition:opacity .2s linear}.p.hears .said{visibility:visible}.p.speaks .said{opacity:1}.p.on.speaks video:not(.said){opacity:.01}
+
+/* ---- the cover ---- */
+.cover{position:relative;background:var(--night);color:var(--cream);overflow:clip}
+.run .cover{height:calc((var(--run,2.86) + 2)*100*var(--vh))}
+.stage{position:relative;height:calc(100*var(--vh));overflow:hidden;background:var(--plum)}
+.run .stage{position:sticky;top:0}
+.stage::after{content:"";position:absolute;z-index:0;left:0;right:0;top:0;height:104px;background:linear-gradient(180deg,rgba(27,12,36,.4),rgba(27,12,36,0));pointer-events:none}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse 62% 74% at 50% 44%,rgba(27,12,36,.12) 0,rgba(27,12,36,.62) 62%,rgba(27,12,36,.86) 100%);opacity:0}
+.mast{position:absolute;z-index:1;left:0;right:0;top:max(62px,calc(100*var(--vh) - 56.85*var(--u)));text-align:center;color:var(--name);font-weight:820;font-size:calc(17.3*var(--u));line-height:.79;letter-spacing:-.045em;white-space:nowrap}
+.noun i{display:inline-block;transform-origin:0 50%;font-style:normal}
+.mast span{display:inline-block;transform-origin:0 0;padding-right:.1em;margin-right:.07em}
+.mast span:nth-child(2){margin-right:-.1em}.mast span:last-child{display:block;width:max-content;margin:0 auto;left:.05em}.mast span{position:relative}
+.spine{position:absolute;z-index:1;left:0;top:0;transform-origin:0 0;color:var(--name);font-weight:820;font-size:calc(6.5*var(--u));line-height:.79;letter-spacing:-.045em;white-space:nowrap;visibility:hidden}
+.spine span{display:inline-block;margin-right:.2em}.spine span:last-child{margin:0}
+.big{position:absolute;z-index:1;left:0;top:0;color:var(--name);font-weight:820;line-height:.7;letter-spacing:-.05em;white-space:nowrap}
+.big.fore{pointer-events:none}
+#big{inset:0;width:100%;height:100%}
+.big b,.noun b{position:absolute;left:0;top:0;font-weight:inherit;visibility:hidden}
+.big b:nth-child(1){font-size:calc(31*var(--u));letter-spacing:-.03em}
+.big b:nth-child(2){font-size:calc(23.6*var(--u))}
+.big b:nth-child(3){font-size:calc(34*var(--u));letter-spacing:-.04em}
+.run .mast span,.run .big b,.run .noun b,.run .cast,.run .stage>.wall{will-change:transform}
+.cast{position:absolute;z-index:2;left:50%;bottom:0;width:0;height:calc(35.2*var(--cu));transform-origin:0 100%;--cu:var(--u)}
+.cast .p{left:calc(var(--c)*var(--cu));height:calc(var(--ph)*var(--cu));aspect-ratio:var(--r);transform:translateX(calc(var(--fx)*-1))}
+.t{--c:-20;--fx:41.1%;--ph:33.7;--r:1000/902}
+.k{--c:0;--fx:44.6%;--ph:34.7;--r:880/806}
+.a{--c:18.5;--fx:47.9%;--ph:31.4;--r:1180/916}
+.shade,.dusk{position:absolute;z-index:3;left:0;right:0;bottom:0;pointer-events:none}
+.shade{height:17%;background:linear-gradient(0deg,rgba(27,12,36,.82),rgba(27,12,36,0))}
+.dusk{height:46%;background:linear-gradient(0deg,rgba(27,12,36,.95) 0,rgba(27,12,36,.8) 34%,rgba(27,12,36,0));opacity:0}
+.noun{position:absolute;z-index:4;left:0;top:0;color:var(--cream);font-weight:680;line-height:.9;letter-spacing:-.045em;white-space:nowrap;pointer-events:none}
+.noun b{font-size:calc(9.6*var(--u))}
+.say{position:absolute;z-index:5;left:var(--g);bottom:calc(14.4*var(--u));width:clamp(9.4em,calc((50*var(--vw) - 30.8*var(--u) - var(--g) - 12.2em)*1000),13em);font-weight:540;font-size:max(15.5px,min(calc(1.56*var(--u)),calc((50*var(--vw) - 30.8*var(--u) - var(--g))/13.1)));line-height:1.17;letter-spacing:-.01em;text-wrap:balance}
+/* a tablet held sideways: the three a little smaller, so that the sentence keeps clear of Thomas; the name still stands behind their heads */
+@media (min-aspect-ratio:1/1) and (max-aspect-ratio:3/2){.cast{--cu:calc(.94*var(--u))}.mast{top:max(62px,calc(100*var(--vh) - 54.9*var(--u)))}}
+.sums{position:absolute;z-index:5;left:calc(8.5*var(--u));bottom:calc(5.7*var(--u))}
+.sums li+li{margin-top:calc(1.7*var(--u))}
+.run .sums li{opacity:var(--o,0)}.run .sums li:not(.in) a{pointer-events:none}
+.sums a{text-decoration:none;display:inline-block}
+.sums b,.sums span{display:block;width:max-content}
+.sums b{color:var(--name);font-weight:820;font-size:calc(3.1*var(--u));line-height:.78;letter-spacing:-.045em}
+.sums span{font-weight:640;font-size:max(15px,calc(1.42*var(--u)));line-height:1.12;letter-spacing:-.02em;margin-top:.34em}
+
+.play{position:absolute;z-index:5;left:calc(50% + 32.8*var(--u));bottom:calc(16.4*var(--u));width:calc(17*var(--u));text-decoration:none;display:block}
+.play svg,.hear svg{display:block;flex:none;border-radius:50%;background:var(--name);fill:var(--night);transition:transform .25s var(--ease)}
+.play svg{width:max(52px,calc(4.7*var(--u)));aspect-ratio:1;padding:max(12px,calc(1.05*var(--u)));margin-bottom:calc(1.1*var(--u))}
+
+.play .three{display:none}
+.play>span{font-size:max(15px,calc(1.1*var(--u)));font-weight:500}
+/* clear of Ali at every moment, and the words keep their margin at the right also in less wide windows */
+.play b{display:block;font-weight:540;font-size:max(16px,min(calc(1.92*var(--u)),calc((50*var(--vw) - 32.8*var(--u) - var(--g) - 8px)/8.85)));line-height:1.12;letter-spacing:-.01em;margin-bottom:.32em}
+@media (min-aspect-ratio:1/1) and (max-aspect-ratio:13/8) and (min-height:471px){.play b{font-size:max(16px,calc(1.92*var(--u)))}.play .one{display:none}.play .three{display:inline}}
+@media (min-aspect-ratio:1/1) and (max-aspect-ratio:3/2) and (min-height:471px){.play{left:calc(50% + 32*var(--u))}}
+/* until everything is there only the ground is seen; should the script never come, the finished cover stands there after six seconds */
+.run:not(.go) .stage>:not(.wall,.vig,.dusk){animation:wait .01s 6s both}
+.run .stage>.wall{animation:wait .01s 6s both}.run .stage>.wall.in{animation:fade .9s linear both}
+@keyframes wait{from{opacity:0}}
+.go .mast{animation:name 1.1s var(--ease) both}
+.go .cast .p{animation:rise 1.05s .12s var(--ease) both}.go .cast .k{animation-delay:.28s}.go .cast .a{animation-delay:.2s}
+.go .play,.go .say{animation:fade .6s .35s linear both}.go .shade{animation:fade .6s linear both}
+.mid .stage>:not(.wall,.vig,.dusk){animation:fade .6s linear both}.mid .cast .p{animation:none}
+@keyframes name{from{opacity:0;transform:translateY(9%)}}
+@keyframes rise{from{transform:translate(calc(var(--fx)*-1),34%)}}
+@keyframes fade{from{opacity:0}}
+
+/* ---- the pages, each laid over the last ---- */
+main{position:relative;z-index:2}
+.run main{margin-top:calc(-100*var(--vh))}
+.run .sheet{position:sticky;top:0}
+.sheet{position:relative}
+.page{position:relative;overflow:hidden}
+.why .page{min-height:calc(100*var(--vh));padding:clamp(80px,15vh,180px) var(--g) clamp(56px,9vh,100px);background:#F9F1DF url(/assets/home/m/paper.webp?v=2) center/cover;background-blend-mode:multiply}
+.lead{font-weight:440;font-size:clamp(22px,calc(2.02*var(--vw)),38px);line-height:1.32;letter-spacing:-.006em;max-width:27em;text-wrap:pretty}
+.not{margin-top:clamp(56px,11vh,128px);font-weight:640;font-size:clamp(38px,calc(4.72*var(--vw)),92px);line-height:1.1;letter-spacing:-.034em}
+.not li{margin-top:.36em}
+.not b{font-weight:640;color:var(--red)}
+.not li:nth-child(2) b{color:#7A4A12}.not li:nth-child(3) b{color:var(--blue)}
+.x{position:relative;display:inline-block;white-space:nowrap}
+.x img{position:absolute;left:-4%;top:.41em;width:109%;height:.5em;transform:rotate(-1.1deg);mix-blend-mode:multiply;filter:brightness(1.75) saturate(1.05)}
+.not li:nth-child(2) img{left:-7%;width:116%;height:.7em;top:.34em;transform:none;filter:brightness(1.5)}
+.not li:nth-child(3) img{transform:rotate(1deg);filter:brightness(1.7)}
+.run .x img{clip-path:inset(-30% 101% -30% 0);transition:clip-path .75s .3s cubic-bezier(.5,.05,.2,1)}
+.run .in .x img{clip-path:inset(-30% -2% -30% 0)}
+.credit{margin-top:clamp(48px,9vh,104px);font-size:16px}
+.credit a{display:inline-block;padding:10px 0;margin:-10px 0;text-underline-offset:5px;text-decoration-thickness:1px}
+/* the painting hangs beside the opening words, on a laptop; its page opens in a tab of its own */
+.hung{display:none}
+@media (min-aspect-ratio:1/1) and (min-width:861px) and (min-height:471px){
+  .open{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(36px,6vw,150px);align-items:center}
+  .hung{position:relative;display:block;width:clamp(230px,min(27vw,46.5vh),620px);color:var(--night);text-decoration:none}
+  .wood{position:relative;display:block;box-shadow:0 1px 2px rgba(27,12,36,.5),0 14px 22px -8px rgba(27,12,36,.5),0 44px 60px -26px rgba(27,12,36,.55);transition:transform .7s cubic-bezier(.32,.72,0,1),box-shadow .7s cubic-bezier(.32,.72,0,1)}
+  .wood img{display:block;width:100%;height:auto;transition:filter .7s linear}
+  .wood::after{content:"";position:absolute;inset:0;background:radial-gradient(78% 74% at 50% -4%,rgba(255,222,150,.62),rgba(255,222,150,.2) 48%,rgba(255,222,150,0) 76%);mix-blend-mode:soft-light;opacity:0;transition:opacity .7s linear}
+  .hung .name{position:absolute;left:0;top:calc(100% + 14px);font-size:16px;line-height:1.3;white-space:nowrap;text-decoration:underline 1px transparent;text-underline-offset:5px;transition:text-decoration-color .3s linear}
+  .hung:focus-visible{outline:3px solid #5B3A63;outline-offset:8px}
+  .why .credit{display:none}
+  .why .page{padding-top:max(82px,11.4vh)}.not{margin-top:clamp(40px,7.4vh,96px)}
+}
+@media (hover:hover){.hung:hover .wood{transform:translateY(-5px);box-shadow:0 1px 2px rgba(27,12,36,.5),0 22px 30px -10px rgba(27,12,36,.46),0 60px 74px -28px rgba(27,12,36,.55)}.hung:hover img{filter:brightness(1.13)}.hung:hover .wood::after{opacity:1}.hung:hover .name{text-decoration-color:currentColor}}
+.hung:focus-visible img{filter:brightness(1.13)}.hung:focus-visible .wood::after{opacity:1}
+/* a wide, low window: a little closer together, so that every word stands between the bar and the edge at once */
+/* a wide window: every word of the page fits, the painter's name too */
+@media (min-aspect-ratio:19/10) and (min-height:471px){.why .page{padding-top:max(74px,10.6vh)}.not{margin-top:6.4vh}}
+@media (min-aspect-ratio:19/10) and (min-height:471px) and (max-height:760px){.not{margin-top:6.6vh}}
+
+.list .page{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--night);color:var(--paper);min-height:calc(100*var(--vh))}
+.show{position:relative;overflow:hidden;background:#2a1735;cursor:pointer}
+.show img,.show video,.show div{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--x,50%) 50%;background:var(--x,50%) 50%/cover no-repeat;opacity:0;transition:opacity .45s linear}.show .on,.show div img{opacity:1}.show video.on{transition:none}
+.index{padding:clamp(48px,8.5vh,100px) var(--g) clamp(44px,7.5vh,90px) clamp(28px,4.4vw,90px);display:flex;flex-direction:column;justify-content:center}
+.index h2{font:500 clamp(17px,calc(1.18*var(--vw)),22px)/1.4 var(--fs);color:#CDB6D3}
+.index ol{margin-top:clamp(10px,2vh,22px)}
+.index li a{display:grid;grid-template-columns:1.72em minmax(0,1fr);align-items:center;text-decoration:none;padding:clamp(7px,1.25vh,14px) 0;font-size:clamp(44px,calc(5.1*var(--vw)),98px)}
+.index i{font-style:normal;font-weight:820;line-height:.86;letter-spacing:-.05em;color:var(--name);opacity:.42;transition:opacity .25s linear}
+.index span{text-wrap:balance;font-weight:560;font-size:clamp(23px,calc(2.15*var(--vw)),42px);line-height:1.1;letter-spacing:-.018em}
+.index small{display:block;text-wrap:wrap;font:400 clamp(16px,calc(1.1*var(--vw)),21px)/1.45 var(--fs);letter-spacing:0;color:#CDB6D3;margin-top:3px}
+.index a.on i,.index li a:focus-visible i{opacity:1}
+.all{align-self:flex-start;margin-top:clamp(18px,3vh,32px);font-weight:500;font-size:clamp(17px,calc(1.18*var(--vw)),22px);padding:8px 0;text-underline-offset:5px;text-decoration-thickness:1px}
+
+/* ---- the seven voices ---- */
+.spread .page{height:calc(100*var(--vh));min-height:540px;display:flex;align-items:center;padding:0 var(--g);background:var(--bg);color:var(--fg);--say:var(--fg)}
+.paper{--bg:var(--paper);--fg:var(--night)}.red{--bg:var(--red);--fg:var(--cream)}.blue{--bg:var(--blue);--fg:var(--cream)}.yellow{--bg:var(--yellow);--fg:var(--night)}
+.plum{--bg:var(--plum);--fg:var(--cream)}.orange{--bg:var(--orange);--fg:var(--night)}.dawn{--bg:#A99BC9;--fg:var(--night)}
+.plum blockquote{color:var(--name)}
+.spread .p{bottom:-1px;height:min(calc(var(--h)*var(--vh)),calc(var(--h)*var(--wf,.62)*1vw));aspect-ratio:var(--r);left:var(--at,75%);transform:translateX(calc(var(--fx)*-1))}
+.left .p{--at:25%}
+.talk{position:relative;z-index:1;width:min(48vw,1160px)}
+.left .talk{margin-left:auto}
+blockquote{font-weight:760;font-size:clamp(44px,min(var(--q,8.4)*calc(1*var(--vw)),var(--q,8.4)*calc(1.8*var(--vh))),190px);line-height:var(--lq,.95);letter-spacing:-.042em;word-spacing:.07em;text-wrap:balance;text-indent:-.47em;padding-left:.47em;margin-left:-.47em}
+.q1{margin-right:.05em}
+blockquote .n{display:none}
+.who{margin-top:clamp(24px,4.6vh,48px);display:flex;gap:22px clamp(24px,2.6vw,44px);align-items:center}
+.who b{display:block;font-weight:640;font-size:clamp(23px,calc(1.6*var(--vw)),34px);line-height:1.2;letter-spacing:-.014em;margin-bottom:4px}
+.who p{font-size:clamp(17px,calc(1.18*var(--vw)),24px)}.who span{display:block;text-wrap:balance}
+.who i{display:inline-block;text-wrap:balance;font-style:normal;text-decoration:underline 1px;text-underline-offset:5px}
+@media (min-aspect-ratio:1/1) and (max-width:1420px){.red .who i{display:block;width:max-content}}
+@media (min-aspect-ratio:1/1) and (max-width:1180px){.who i{display:block;width:max-content}#g14 .who i{display:inline-block;width:auto}#g11 .who i{width:auto}}
+@media (min-aspect-ratio:8/5) and (max-width:1180px) and (min-height:471px){.spread .p{height:min(calc(var(--h)*var(--vh)),calc(var(--h)*var(--wf,.62)*.87vw))}#g11 .p{--wf:.57}}
+.plum .talk{width:min(42.5vw,1030px)}
+@media (max-width:1180px) and (min-aspect-ratio:1/1){.plum .talk{width:47vw}}
+.who a{text-underline-offset:5px;text-decoration-thickness:1px;padding:4px 0;display:inline-block}.who a:focus-visible{outline-offset:0}
+.hear{display:flex;flex:none;align-items:center;gap:14px;font-weight:600;font-size:clamp(19px,calc(1.32*var(--vw)),27px);letter-spacing:-.01em;text-align:left;padding:4px 0;border-radius:40px}
+.hear svg{width:clamp(56px,calc(3.9*var(--vw)),84px);height:auto;aspect-ratio:1;padding:clamp(12px,calc(.84*var(--vw)),18px);background:var(--fg);fill:var(--bg)}
+.hear .no1,.hear.on .go1{display:none}.hear.on .no1{display:inline}
+/* the voice is on its way */
+.hear.waits svg{animation:waits .8s ease-in-out infinite alternate}@keyframes waits{to{opacity:.45}}
+.hear small{display:block;width:5.6em;font-size:16px;font-weight:500;line-height:1.25;letter-spacing:0;white-space:normal}
+
+/* ---- where to listen ---- */
+.back .page{background:var(--night);color:var(--cream);min-height:calc(100*var(--vh));display:flex;flex-direction:column;justify-content:center;padding:clamp(76px,11vh,130px) var(--g) clamp(30px,5vh,56px)}
+.back .page>*:not(.wall){position:relative}
+/* the painting grows darker towards the small words */
+.back .wall{-webkit-mask-image:linear-gradient(180deg,#000 24%,rgba(0,0,0,.56) 62%,rgba(0,0,0,.4));mask-image:linear-gradient(180deg,#000 24%,rgba(0,0,0,.56) 62%,rgba(0,0,0,.4))}
+.where{font-weight:820;font-size:clamp(46px,min(calc(9.2*var(--vw)),calc(14.4*var(--vh))),200px);line-height:1.04;letter-spacing:-.046em;word-spacing:.05em;color:var(--name)}
+.where li,.also li{width:max-content;max-width:100%}
+.where a{display:flex;align-items:center;gap:.24em;text-decoration:none;transition:transform .5s var(--ease)}
+.where svg,.also svg{overflow:visible}
+.where svg{width:.74em;height:.74em;flex:none;margin-top:.07em;transition:transform .5s var(--ease)}
+
+.also{display:flex;flex-wrap:wrap;gap:14px clamp(18px,2.5vw,56px);margin-top:clamp(24px,4.2vh,48px);font-weight:600;font-size:clamp(17px,calc(1.72*var(--vw)),32px);letter-spacing:-.02em;line-height:1.1}
+.also a{display:flex;align-items:center;gap:.46em;text-decoration:none;padding:.3em 0;transition:color .2s linear}
+.also svg{width:1.16em;height:1.16em;flex:none}
+
+.foot{display:flex;flex-wrap:wrap;gap:22px clamp(40px,7vw,130px);margin-top:clamp(34px,7vh,84px)}
+.foot sup{font-size:.6em;line-height:0}.foot b{display:block;font-weight:600}.foot b a{padding:0}
+.foot a{display:inline-block;text-underline-offset:5px;text-decoration-thickness:1px;padding:5px 0}
+
+.foot .with{align-self:flex-end;padding-bottom:5px}
+
+/* ---- the player: a page laid over this one ---- */
+dialog:not([open]){display:none}
+dialog{position:fixed;z-index:200;left:0;top:0;right:0;bottom:0;border:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;color:var(--cream);background:var(--night);overflow:hidden auto;overscroll-behavior:contain}
+dialog:focus-visible{outline:0}
+dialog::backdrop{background:#12071A;opacity:0}
+.run dialog[open]{animation:over .66s var(--ease)}.run dialog[open]::backdrop{animation:dim .5s linear both}
+.run dialog.out{animation:under .44s cubic-bezier(.5,0,.8,.4) forwards}.run dialog.out::backdrop{animation:lift .44s linear both}
+@keyframes over{from{transform:translateY(100%)}}
+@keyframes under{to{transform:translateY(100%)}}
+@keyframes lift{from{opacity:.72}to{opacity:0}}
+.shut{position:fixed;z-index:3;top:14px;right:var(--g);font-weight:600;margin:0 -15px;padding:0 15px;min-height:44px}.shut:focus-visible{outline-width:2px;outline-offset:-5px;border-radius:20px}
+
+.film[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0E0514}
+.screen{width:min(100vw,calc((100vh - 150px)*16/9));width:min(100vw,calc((100svh - 150px)*16/9));aspect-ratio:16/9;background:#000}
+.screen iframe{display:block;width:100%;height:100%;border:0}
+.film p a{padding:8px 0;text-underline-offset:5px;text-decoration-thickness:1px}
+
+/* what a mouse does over a thing stays with the mouse: a finger leaves nothing behind */
+@media (hover:hover){
+  .sums a:hover span{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+  .play:hover svg,.hear:hover svg{transform:scale(1.07)}
+  .all:hover{color:var(--name)}
+  .who a:hover i{text-decoration-thickness:2px}
+  .who a:hover{text-decoration-thickness:2px}
+  .where a:hover{transform:translateX(.12em)}.where a:hover svg{transform:rotate(-8deg) scale(1.06)}
+  .also a:hover{color:var(--name)}
+  .foot a:hover{color:var(--name)}
+  .shut:hover{color:var(--name)}
+  .film p a:hover{color:var(--name)}
+  .index li a:hover i{opacity:1}
+}
+
+/* ---- pages laid over one another: the one beneath sinks into the dark, the person on the new one rises into place ---- */
+/* on a phone whose browser bar is gone the next page already looks in from below; the one that stands there sinks only when it has come to rest */
+@supports (animation-timeline:view()) and (timeline-scope:--a){
+@media (prefers-reduced-motion:no-preference){
+  #page{timeline-scope:--s1,--s2,--s3,--s4,--s5,--s6,--s7,--s8,--s9,--s10}
+  .run .sheet{view-timeline-name:var(--me)}
+  .run .sheet::before{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:calc(100% - 2px);height:calc(100vh + 2px);background:#12071A;pointer-events:none;animation:dim linear both;animation-timeline:var(--me);animation-range:entry calc(100vh - 100*var(--vh)) entry 100%}
+  .run .spread .p{animation:come linear both;animation-timeline:var(--me);animation-range:entry 10% entry 100%}
+  .run .sheet:not(.back) .page{animation:sink linear both;animation-timeline:var(--next,none);animation-range:entry calc(100vh - 100*var(--vh)) entry 100%}
+}}
+@keyframes dim{from{opacity:0}to{opacity:.72}}
+@keyframes sink{to{transform:translateY(-9%)}}
+@keyframes come{from{transform:translate(calc(var(--fx)*-1),16%)}}
+
+/* ---- without motion: the same pages, one after the other ---- */
+html:not(.run) .stage{overflow:visible}
+html:not(.run) .cover{padding-bottom:max(calc(11*var(--u) + 40px),112px)}
+html:not(.run) .sums{left:var(--g);right:var(--g);bottom:auto;top:calc(100% + 34px);display:flex;justify-content:space-between}
+html:not(.run) .sums li+li{margin-top:0}
+html:not(.run) :is(.spine,.big,.noun,.vig){display:none}
+html:not(.run) *,html:not(.run) ::before{transition:none!important;animation-duration:.01ms!important;animation-delay:0s!important}
+
+@media (min-aspect-ratio:1/1) and (min-width:761px),(min-aspect-ratio:1/1) and (min-width:601px) and (max-height:470px){
+  /* the figures rise out of a soft dark line behind the three; the side where they park stays in the light */
+  /* between the heads they are seen from further down than at the two sides, where the figures already parked and the play button stand */
+  #big{--m:linear-gradient(4deg,transparent calc(26.6*var(--u)),#000 calc(32*var(--u))) 0 0/calc(50% + 30*var(--u) + 1px) 100% no-repeat,linear-gradient(0deg,transparent calc(28.2*var(--u)),#000 calc(32.6*var(--u))) 100% 0/calc(50% - 30*var(--u)) 100% no-repeat,linear-gradient(0deg,transparent calc(21*var(--u)),#000 calc(28.4*var(--u))) calc(50% + 2.25*var(--u)) 0/calc(40.5*var(--u)) 100% no-repeat;-webkit-mask:var(--m);mask:var(--m)}
+  .run .shade,.run .dusk{-webkit-mask-image:linear-gradient(90deg,transparent calc(16.4*var(--u)),#000 calc(25*var(--u)));mask-image:linear-gradient(90deg,transparent calc(16.4*var(--u)),#000 calc(25*var(--u)))}
+  .sums span i{display:block;font-style:normal}
+  /* the great name stands on the cover itself, so the bar leaves its own out and the links take the whole width */
+  #bar.over{view-transition-name:none}      /* over the cover the menu is a part of the cover, and goes and comes with it */
+  #bar .mark{transition:opacity .3s .4s linear}#bar.over .mark{position:absolute;opacity:0;visibility:hidden;transition:opacity .15s linear,visibility 0s .15s}#bar.over nav{flex:1;justify-content:space-between;gap:16px}
+}
+
+/* ---- phone, and a tablet held upright ---- */
+@media (max-aspect-ratio:1/1),(max-width:760px) and (min-height:471px),(max-width:600px){
+  #bar.over .mark{visibility:hidden;transition:visibility 0s .3s}#bar.over .mark span{visibility:hidden}#bar.over .mark img{opacity:0;transform:scale(.6)}
+  #bar.over.named .mark,.menu-open #bar.over .mark{visibility:visible;transition:none}#bar.over.named .mark span,.menu-open #bar.over .mark span{visibility:visible}#bar.over.named .mark img,.menu-open #bar.over .mark img{opacity:1;transform:none}
+
+
+  .mast{top:calc(52px + 1*var(--pu));font-size:calc(28.4*var(--pu));line-height:.785;letter-spacing:-.05em}
+  .mast span,.mast span:nth-child(2),.mast span:last-child{display:block;width:max-content;margin:0 auto;left:.05em}
+  /* as large as the width allows: the three heads are always whole, whatever the height of the window */
+  .stage{--cu:min(calc(2.34*var(--pu)),calc(1.99*var(--vw)))}
+  .cast{top:calc(52px + 60.5*var(--pu));bottom:auto;height:calc(35.2*var(--cu));--cu:inherit}
+  .t{--c:-13.45}.k{--c:-.1}.a{--c:17.15}
+  .go .shade{animation:none}      /* the pictures end above the edge of the screen: what covers that is there before they are */
+  .shade{height:auto;top:calc(52px + 18.8*var(--pu) + 35.2*var(--cu));background:linear-gradient(0deg,#1B0C24 calc(100% - 41*var(--pu)),rgba(27,12,36,.88) calc(100% - 31*var(--pu)),rgba(27,12,36,0))}
+  .dusk{height:auto;top:calc(52px - 1.2*var(--pu) + 35.2*var(--cu));background:linear-gradient(0deg,rgba(27,12,36,.96) 40%,rgba(27,12,36,0))}
+  .big.fore{z-index:4;inset:0;width:100%;height:100%}
+  #big{-webkit-mask-image:linear-gradient(180deg,#000 calc(52px + 72*var(--pu)),transparent calc(52px + 86*var(--pu)));mask-image:linear-gradient(180deg,#000 calc(52px + 72*var(--pu)),transparent calc(52px + 86*var(--pu)))}
+  .sums span i{font-style:normal}
+  .big b:nth-child(1){font-size:calc(53*var(--pu))}.big b:nth-child(2){font-size:calc(25.4*var(--pu))}.big b:nth-child(3){font-size:calc(62*var(--pu))}
+  .noun b{font-size:calc(15.4*var(--pu));line-height:.88}.noun b:nth-child(2){font-size:calc(9.3*var(--pu))}
+  .say{left:var(--g);right:var(--g);width:auto;max-width:21em;bottom:114px;font-size:clamp(20px,5.5*var(--pu),30px);line-height:1.2}
+  .play{left:var(--g);right:var(--g);bottom:26px;width:auto;display:flex;align-items:center;gap:14px}
+  .play svg{width:58px;padding:14px;margin:0}
+  /* a long title of a newest episode stops after its second line, so that it never runs into the sentence above */
+  .play b{font-size:clamp(17px,calc(4.87*var(--vw)),20px);margin-bottom:calc(1px - .14em);padding-bottom:.14em;letter-spacing:-.016em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.play span{font-size:16px;line-height:1.35}
+  .run .sums{left:var(--g);right:var(--g);bottom:106px;display:flex;justify-content:space-between}
+  .run .sums li+li{margin:0}
+  .sums b{font-size:clamp(25px,7.2*var(--pu),40px)}.sums span{font-size:clamp(14.5px,3.85*var(--pu),20px);margin-top:.28em}
+
+  .why .page{padding:76px var(--g) 54px}
+  .lead{font-size:21px;line-height:1.38}
+  .not{font-size:clamp(38px,calc(11.4*var(--vw)),80px);line-height:1.04;margin-top:58px}
+  .not li{margin-top:.8em}.not b{display:block}
+  .credit{margin-top:60px}
+  .list .page{display:block}
+  .show{min-height:0;aspect-ratio:16/10.5}
+  .index{padding:34px var(--g) 54px}
+  .index ol{margin-top:12px}
+  .index li a{font-size:52px;grid-template-columns:1.62em minmax(0,1fr);padding:10px 0}
+  .index i{opacity:1}.index span{font-size:23px}
+
+  .spread .page{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr);align-items:start;min-height:0;padding:0}
+  .spread .talk,.left .talk{width:auto;margin:0;padding:calc(6.4*var(--vh) + 18px) var(--g) 0}
+  blockquote{font-size:min(calc(var(--qp,15.4)*calc(1*var(--vw))),calc(var(--qp,15.4)*calc(.52*var(--vh))),calc(var(--cap,30)*var(--vw)));line-height:var(--lp,.945);text-indent:0;padding-left:0;margin-left:0}
+  .who{margin-top:2.6vh;gap:14px 20px;justify-content:space-between;align-items:flex-start}
+  .who b{font-size:21px;margin-bottom:2px}.who p{font-size:16px;line-height:1.42}
+  .hear{flex-direction:column;gap:6px;font-size:16px;text-align:center;padding:2px 0 0;white-space:nowrap}
+  .hear svg{width:58px;height:58px}
+  .spread .p,.left .p{position:relative;grid-area:2/1;align-self:end;justify-self:start;left:50%;height:min(calc(var(--hp)*var(--vh)),calc(100% - 10px))}
+  /* his raised hand is part of the picture: it stays whole up to the edge of the screen */
+  #g13 .p{--fx:0%!important;left:0;justify-self:end;height:min(calc(var(--hp)*var(--vh)),calc(100% - 10px),84vw)}
+  .spread .talk{grid-area:1/1}.who br{display:none}
+  blockquote .n{display:inline}blockquote .w{display:none}.q2{position:relative;top:.07em}
+
+  .back .page{padding:84px var(--g) 34px;justify-content:flex-start}
+  .back .wall{-webkit-mask-image:linear-gradient(180deg,#000 16%,rgba(0,0,0,.5) 40%,rgba(0,0,0,.36));mask-image:linear-gradient(180deg,#000 16%,rgba(0,0,0,.5) 40%,rgba(0,0,0,.36))}
+  .where{font-size:clamp(40px,calc(12.4*var(--vw)),96px);line-height:1.06}
+  .where a{gap:.3em}
+  .also{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;margin-top:26px;font-size:20px}
+  .also a{min-height:46px}
+  @media (min-width:600px){.also{display:flex;gap:4px 4vw;font-size:clamp(18px,3.15vw,33px);margin-top:30px}}
+  .foot{display:block;margin-top:auto;padding-top:30px}.foot p{margin-top:16px}.foot .with{padding:0;font-size:16px;line-height:1.45}
+
+  .shut{top:8px}
+  .screen{width:100vw}
+}
+/* upright and rather wide (tablets, short phones): the three use the room beside them */
+@media (min-aspect-ratio:33/50) and (max-aspect-ratio:99/100){.t{--c:-15.1}.k{--c:.35}.a{--c:18.1}}
+@media (max-width:760px) and (max-height:620px){.say{bottom:100px;max-width:none;font-size:clamp(16px,4.6vw,18px)}}
+@media (max-width:760px) and (max-height:620px) and (min-aspect-ratio:1/1){.say{display:none}}
+/* ---- half a laptop screen: the word stands under its button, and the seven smaller places in two rows ---- */
+@media (min-aspect-ratio:1/1) and (min-width:601px) and (max-width:940px) and (min-height:471px){
+  .not{font-size:4.6vw}
+  .hear{flex-direction:column;gap:6px;font-size:15.5px;text-align:center;white-space:nowrap}
+  .also::before{content:"";order:1;flex:0 0 100%;height:0}.also li:nth-child(n+5){order:2}.also{row-gap:0}
+}
+/* ---- a phone held sideways: the cover of the laptop, set for a low screen, and every page whole ---- */
+@media (max-height:470px) and (min-aspect-ratio:1/1) and (min-width:601px){
+  .say{display:none}
+  .play{left:auto;right:var(--g);bottom:14px;width:138px}
+  .cast{--cu:calc(.84*var(--u))}
+  .play svg{width:46px;padding:11px;margin-bottom:7px}.play b{font-size:16px}.play span{font-size:14px}
+  .spine{font-size:min(calc(6.5*var(--u)),calc((100*var(--vh) - 92px)/7.9))}
+  .big b:nth-child(1){font-size:calc(26*var(--u))}.big b:nth-child(2){font-size:calc(20*var(--u))}.big b:nth-child(3){font-size:calc(28.6*var(--u))}
+  .noun b:nth-child(2){font-size:calc(6.4*var(--u))}
+  .sums span{font-size:14px}
+
+  .why .page{padding:66px var(--g) 34px}
+  .lead{font-size:clamp(18px,2.5vw,22px)}.not{margin-top:34px;font-size:clamp(24px,4.72vw,40px)}.credit{margin-top:34px;font-size:14px}
+  .index{padding:14px var(--g) 10px 26px}.index h2{font-size:14px}.index ol{margin-top:2px}
+  .index li a{font-size:clamp(28px,9vh,38px);padding:clamp(1px,.8vh,4px) 0}.index span{font-size:clamp(15px,4.9vh,20px)}.index small{font-size:14px;line-height:1.3;margin-top:0}
+  .all{margin-top:2px;padding:6px 0;font-size:14.5px}
+
+  .spread .page{min-height:0}
+  blockquote{font-size:min(calc(var(--q,8.4)*.62vw),10.6vh);line-height:1.04}
+  .who{margin-top:3.6vh;gap:16px}.who b{font-size:18px;margin-bottom:1px}.who p{font-size:14.5px;line-height:1.36}.who a{padding:2px 0}
+  .hear{flex-direction:column;gap:4px;font-size:14.5px;text-align:center;white-space:nowrap;padding:0}.hear svg{width:46px;height:46px;padding:11px}
+
+  .back .page{padding:58px var(--g) 16px}
+  .where{font-size:clamp(32px,12.4vh,52px)}
+  .also{margin-top:12px;gap:2px clamp(12px,1.75vw,24px);font-size:clamp(15px,1.86vw,17px)}.also a{min-height:36px}
+  .foot{margin-top:12px;gap:6px clamp(24px,5vw,60px);font-size:14.5px}.foot a{padding:3px 0}
+
+  .shut{right:auto;left:var(--g);top:8px}
+  /* the film as high as the screen, Close and the way to its page beside it */
+  .screen{width:min(calc(100vw - 224px),calc(100vh*16/9));width:min(calc(100vw - 224px),calc(100svh*16/9))}
+  .film p{position:fixed;left:var(--g);bottom:10px;width:min(64px,calc(108px - var(--g)));font-size:14.5px;line-height:1.3}
+}
+@media (max-height:470px) and (min-width:740px) and (min-aspect-ratio:1/1){.say{display:block;left:var(--g);bottom:16px;width:14.2em;font-size:15px;line-height:1.2}}
+@media (min-aspect-ratio:1/1) and (min-width:601px) and (max-width:800px){.also::before{content:"";order:1;flex:0 0 100%;height:0}.also li:nth-child(n+5){order:2}.also{row-gap:0}}
+@media (max-height:470px) and (min-aspect-ratio:1/1) and (min-width:601px) and (max-width:720px){.play .one{display:none}.play .three{display:inline}.noun b:nth-child(2){font-size:calc(5.2*var(--u))}}
+/* a laptop page made very large: the small words of the list grow with it */
+@media (max-height:470px) and (min-aspect-ratio:1/1) and (min-width:601px) and (hover:hover){.index small{font-size:16px}.index span{font-size:20px}}
+@media (max-width:345px){.also{font-size:17px}}
+/* a finger finds the low links in a field of 44 pixels round them */
+@media (pointer:coarse){.foot a,.who a{position:relative}.foot a::after,.who a::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;height:44px;margin-top:-22px}}
+/* a tablet held upright: the small words grow with the large ones */
+@media (min-width:600px) and (max-aspect-ratio:1/1){.lead{font-size:clamp(25px,calc(3.6*var(--vw)),34px)}.who b{font-size:25px}.who p,.hear{font-size:19px}.index h2,.all{font-size:20px}.index small{font-size:18px}.index span{font-size:29px}.index li a{font-size:62px}}
+#why:focus{outline:0}
+@media (forced-colors:active){.stage *{forced-color-adjust:none}}
+@media (pointer:coarse) and (min-height:471px){.foot b{margin-bottom:12px}.foot b a{margin-bottom:0}}
+/* the page made twice as large on a phone */
+@media (max-width:239px){
+  .say{font-size:14.5px;bottom:74px}.play{bottom:14px;gap:10px}.play svg{width:44px;padding:10px}.play b{font-size:13px}.play span{font-size:13.5px}
+  .not{font-size:12vw}.index li a{font-size:38px}.index span{font-size:19px;overflow-wrap:anywhere}
+  .who{flex-wrap:wrap}.also{grid-template-columns:minmax(0,1fr)}.foot a{overflow-wrap:anywhere}
+}
+/* browsers that do not know the shape of a picture before it is there (Safari 14, Chrome 87) */
+@supports not (aspect-ratio:1/1){.p img{position:relative;width:auto}.screen{height:min(56.25vw,calc(100vh - 150px))}
+@media (max-aspect-ratio:1/1),(max-width:760px) and (min-height:471px),(max-width:600px){.show{height:65.6vw}}}

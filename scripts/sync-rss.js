@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+throw new Error('Out of use: it would delete slug, spotify, apple, transcript and hosts from js/data.js. New episodes are written into js/data.js by hand.');
 /**
  * sync-rss.js
  * ─────────────────────────────────────────────────────────────

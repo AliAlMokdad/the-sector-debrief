@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Practicing Tomorrow’s Humanity · The Sector Debrief</title>
+<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
+<title>Practicing Tomorrow’s Humanity | The Sector Debrief</title>
 <meta name="description" content="Six conversations with people building what comes next. A spotlight series from The Sector Debrief and the Centre for Humanitarian Leadership."/>
 <link rel="canonical" href="https://thesectordebrief.com/practicing-tomorrows-humanity/"/>
 <meta property="og:type" content="website"/>
@@ -16,7 +17,7 @@
 <meta property="og:image:height" content="630"/>
 <meta property="og:image:alt" content="Practicing Tomorrow’s Humanity. Conversations with those building what comes next."/>
 <meta name="twitter:card" content="summary_large_image"/>
-<meta name="theme-color" content="#FAF6EA"/>
+<meta name="theme-color" content="#24112E"/>
 <script>document.documentElement.className+=" js";</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"/>
@@ -120,26 +121,32 @@
 }
 </script>
 <link rel="preload" as="image" href="/assets/series/broll-poster.jpg?v=8" fetchpriority="high"/>
-<link rel="stylesheet" href="/assets/series/series.css?v=78"/>
-<script src="/assets/series/series.js?v=79" defer onerror="document.documentElement.classList.remove('js')"></script>
+<!-- frame:head -->
+<meta name="color-scheme" content="only light"/>
+  <link rel="preload" href="/assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin/>
+  <link rel="stylesheet" href="/css/frame.css?v=5bfe5667"/>
+  <link rel="stylesheet" href="/assets/series/series.css?v=1dc619a0"/>
+  <script src="/js/frame.js?v=69081c19" defer></script>
+  <script src="/assets/series/series.js?v=0198e308" defer onerror="document.documentElement.classList.remove('js')"></script>
+  <noscript><link rel="stylesheet" href="/css/noscript.css"/></noscript>
+<!-- /frame:head -->
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="nav">
-  <div class="nav-in">
-    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 10.5v1.5a6.5 6.5 0 0 0 13 0v-1.5"/><line x1="12" y1="18.5" x2="12" y2="21.5"/><line x1="8.5" y1="21.5" x2="15.5" y2="21.5"/></svg></span><span>The Sector Debrief<sup>&trade;</sup></span></a>
-    <button class="menu" type="button" aria-expanded="false" aria-controls="primary-links" aria-label="Menu"><span></span><span></span><span></span></button>
-    <nav aria-label="Primary">
-      <ul id="primary-links">
-        <li><a href="/">Home</a></li>
-        <li><a href="/episodes/">Episodes</a></li>
-        <li><a href="/practicing-tomorrows-humanity/" aria-current="page">Spotlight series</a></li>
-        <li><a href="/blog/">Blog</a></li>
-        <li><a href="/about/">About</a></li>
-      </ul>
-    </nav>
-  </div>
+<!-- frame:bar -->
+<header class="bar tall" id="bar" data-own>
+  <a class="mark" href="/"><img src="/assets/episodes/mark.webp" alt="" width="34" height="34"/><span translate="no">The Sector Debrief</span></a>
+  <nav id="nav" aria-label="Main">
+    <a href="/episodes/">Episodes</a>
+    <a href="/practicing-tomorrows-humanity/" aria-current="page">Spotlight Series</a>
+    <a href="/audience/">Audience Reach</a>
+    <a href="/blog/">Blog</a>
+    <a href="/about/">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="nav" onclick="window.early=1">Menu</button>
 </header>
+<!-- /frame:bar -->
 
 <main id="main">
   <div class="dive">
@@ -225,8 +232,34 @@
     <p>&copy; 2026. All rights reserved.</p>
   </div>
   <div class="wrap">
-    <p class="foot-credits">Footage and images on this page and in the promo videos: Peter&nbsp;McKinnon, WFP Innovation Accelerator, International Rescue Committee, Centre for Humanitarian Leadership, NASA, VOA&nbsp;News, The Metropolitan Museum of&nbsp;Art, and Bobbyphotographer via Wikimedia&nbsp;Commons. Painting by Cian&nbsp;Butler.</p>
+    <p class="foot-credits">Footage and images on this page and in the films: Peter&nbsp;McKinnon, WFP Innovation Accelerator, International Rescue Committee, Centre for Humanitarian Leadership, NASA, VOA&nbsp;News, The Metropolitan Museum of&nbsp;Art, and Bobbyphotographer via Wikimedia&nbsp;Commons. Painting by Cian&nbsp;Butler.</p>
   </div>
 </footer>
+<!-- frame:letter -->
+<dialog id="contact" aria-labelledby="postT">
+  <button class="l-shut" type="button" data-shut>Close</button><noscript><a class="l-shut" href="#">Close</a></noscript>
+  <div class="l-both">
+  <div id="logo"><a class="l-disc" href="/" tabindex="-1" aria-hidden="true"><img src="/assets/cover.jpg" alt="" width="1280" height="1280" loading="lazy"/></a></div>
+  <div class="l-letter">
+    <h2 id="postT" tabindex="-1" autofocus>Say hello</h2>
+    <p class="l-ask">Want to be on the show? Have a story we should tell? Disagree with something we said?</p>
+    <p>Messages go straight to the three of us. We read everything. Use the form, or write to us directly at <a href="mailto:hello@thesectordebrief.com">hello@thesectordebrief.com</a>.</p>
+    <form id="form" action="https://alialmokdadleadership.com/sd-contact-receiver.php" method="post">
+      <input type="hidden" name="_subject" value="New Sector Debrief contact form submission"/>
+      <input type="hidden" name="_next" value="https://thesectordebrief.com/?sent=1#contact"/>
+      <p class="l-hp" aria-hidden="true"><input name="_honey" type="text" tabindex="-1" autocomplete="off"/></p>
+      <p class="l-f"><label for="c1">Your name</label><input id="c1" name="name" type="text" autocomplete="name" autocapitalize="words" spellcheck="false" enterkeyhint="next" required/></p>
+      <p class="l-f"><label for="c2">Your email</label><input id="c2" name="email" type="email" autocomplete="email" inputmode="email" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" title="An address such as name@example.org" autocapitalize="off" spellcheck="false" enterkeyhint="next" required/></p>
+      <p class="l-f"><label for="c3">Organisation (optional)</label><input id="c3" name="organization" type="text" autocomplete="organization" autocapitalize="words" spellcheck="false" enterkeyhint="next"/></p>
+      <p class="l-f"><label for="c4">What&rsquo;s this about?</label><select id="c4" name="type" required><option value="">Select&hellip;</option><option value="Guest application">Guest application</option><option value="Episode idea">Episode idea</option><option value="Sponsorship">Sponsorship</option><option value="Press / media">Press / media</option><option value="Disagreement (welcome)">Disagreement (welcome)</option><option value="Other">Other</option></select></p>
+      <p class="l-f l-w"><label for="c5">Message</label><textarea id="c5" name="message" rows="3" placeholder="Tell us what&rsquo;s on your mind&hellip;" required></textarea></p>
+      <p class="l-robot"><label><input id="c6" type="checkbox" required/><span>I&rsquo;m not a robot</span></label></p>
+      <p class="l-send"><button type="submit">Send message</button></p>
+      <p id="note" role="status"></p>
+    </form>
+  </div>
+  </div>
+</dialog>
+<!-- /frame:letter -->
 </body>
 </html>

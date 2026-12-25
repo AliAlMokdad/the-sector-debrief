@@ -15,7 +15,9 @@
 .lp-box video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
 .lp-box video.on{opacity:1}
 @media (max-width:760px){#hosts-grid .host-avatar,#guests-grid .host-avatar{width:164px;height:164px}}
+/* on a phone the painted ring of the hosts stays inside the screen */
+@media (max-aspect-ratio:1/1) and (max-width:760px){#hosts-grid .lp-ring{left:-9%;top:-9%;width:118%;height:118%}}
 @media (prefers-reduced-motion:reduce){.lp-ring{display:none}}
 .ll-pause{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.ll-pause:focus-visible{width:auto;height:auto;margin:0;padding:10px 16px;overflow:visible;clip-path:none;z-index:20;background:#1A1614;color:#FAF6EA;font-family:inherit;font-size:14px;font-weight:600;line-height:1.3;border-radius:6px;outline:3px solid #E8B82C;outline-offset:2px}
+.ll-pause:focus-visible{width:auto;height:auto;margin:0 0 0 16px;padding:10px 16px;overflow:visible;clip-path:none;z-index:20;background:#1A1614;color:#FAF6EA;font-family:inherit;font-size:14px;font-weight:600;line-height:1.3;border-radius:6px;outline:3px solid #E8B82C;outline-offset:2px}
 @media (max-width:640px){.lp-box{width:96px;height:96px}}

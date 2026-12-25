@@ -1,5 +1,5 @@
-/* The Fourth Chair - the companion on The Sector Debrief.
-   Self-injecting widget (laptops only). It reflects with the visitor and knows every episode: answers
+/* fourthchair.js: the Fourth Chair, the companion on the Blog page, on a laptop only.
+   It puts itself into the page: a robot in the corner that lives its own day, and the window it talks in. It reflects with the visitor and knows every episode: answers
    about the episodes come back with sources that open YouTube at the moment. The conversation stays in
    this browser; replies are signed by the server so a stored conversation cannot be tampered with.
    No tracking. All text goes into the page with textContent, never as HTML. */
@@ -14,13 +14,6 @@
   var SEND_CAP = 2000;    // input characters
   var MIN_PAUSE = 900;    // the chair never answers instantly
   var TIMEOUT = 30000;
-
-  var AV = {
-    kim: "/assets/fourthchair-kim.jpg",
-    thomas: "/assets/fourthchair-thomas.jpg",
-    ali: "/assets/fourthchair-ali.jpg",
-    robot: "/assets/fourthchair-robot.jpg"
-  };
 
   var OPENERS = [
     "Pull up the fourth chair. Ask me about any episode, or tell me what is on your mind.",
@@ -65,6 +58,7 @@
   }
   // While this tab waited for its reply another tab may have moved the conversation on: take that over first, so
   // neither tab wipes out the other. Returns "same", "joined" or "gone" (forgotten, or moved to another episode).
+  var place = 0;
   function catchUp(question) {
     var raw;
     try { raw = localStorage.getItem(STORE_KEY); } catch (e) { return "same"; }
@@ -76,7 +70,8 @@
     var at = -1;
     history.forEach(function (m, i) { if (m.role === "user" && m.content === question) at = i; });
     if (at >= 0 && history[at + 1] && history[at + 1].role === "assistant") return "gone";   // answered in the other tab meanwhile
-    if (at < 0) history.push({ role: "user", content: question });
+    if (at < 0) at = history.push({ role: "user", content: question }) - 1;
+    place = at + 1;   // right behind its own question, also when another one was asked meanwhile
     return "joined";
   }
   function validTurn(m) {
@@ -121,14 +116,6 @@
   }
 
   // ---------- helpers ----------
-  function avatarRow(cls) {
-    return '<span class="' + cls + '">' +
-      '<img src="' + AV.kim + '" alt="" width="34" height="34">' +
-      '<img src="' + AV.thomas + '" alt="" width="34" height="34">' +
-      '<img src="' + AV.ali + '" alt="" width="34" height="34">' +
-      '<img src="' + AV.robot + '" alt="" width="34" height="34">' +
-      '</span>';
-  }
   function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
   function scrollLog() { if (els.log) els.log.scrollTop = els.log.scrollHeight; }
   // a long answer opens at its first line, not at its last
@@ -234,7 +221,9 @@
     return ["What was this episode really about?", "What did " + who + " argue?", "What should I sit with from it?"];
   }
   function renderHistory() {
+    els.panel.classList.toggle("fc-new", !history.length);
     els.log.innerHTML = "";
+    els.log.appendChild(hosts());
     renderFocusBar();
     if (!history.length) {
       addMsg("assistant", opener());
@@ -280,6 +269,7 @@
     els.send.disabled = true;
     clearChips();
 
+    els.panel.classList.remove("fc-new");
     addMsg("user", text);
     history.push({ role: "user", content: text });
     history = history.slice(-MAX_TURNS);
@@ -333,24 +323,263 @@
 
     var others = catchUp(text);
     if (others === "gone") { renderHistory(); return; }
-    history.push({ role: "assistant", content: reply, sig: sig, sources: sources, episodes: episodes });
+    history.splice(others === "joined" ? place : history.length, 0, { role: "assistant", content: reply, sig: sig, sources: sources, episodes: episodes });
     history = history.slice(-MAX_TURNS);
     save();
     if (others === "joined") { renderHistory(); showFrom(els.log.querySelector(".fc-msg:last-of-type") || els.log.lastElementChild); }
     else showFrom(addMsg("assistant", reply, sources, episodes));
 
-    if (els.panel.classList.contains("fc-open") && !covered()) els.input.focus();
+    // whoever has gone on to something else on the page stays there
+    var on = document.activeElement;
+    if (els.panel.classList.contains("fc-open") && !covered() && (!on || on === document.body || els.panel.contains(on))) els.input.focus();
   }
-  // an episode or essay window is open over the page
-  function covered() { return document.body.classList.contains("scroll-lock"); }
+  // the letter window is open over the page
+  function covered() { var d = document.getElementById("contact"); return !!d && !!d.open; }
+
+  // ---------- the robot in the corner ----------
+  // It lives in short films on a clear ground. Each one begins and ends in the same pose, so they follow one another without
+  // a seam. It stands at the end of the text, stuck to the lower edge of the window, and stops on the edge of the page's foot.
+  var DIR = "/assets/fourthchair/", VER = "?v=2", UA = navigator.userAgent;
+  var KIND = /iPhone|iPad|iPod/.test(UA) || (/AppleWebKit/.test(UA) && !/Chrom|Android/.test(UA)) ? ".mp4" : ".webm";
+  // how far a scene reaches in its picture, from the left and to the right, in shares of the width
+  var REACH = {
+    idle: [.15, .88], hello: [.14, .94], stand: [.13, .87], read: [.13, .87], blazer: [.11, .91], laptop: [.13, .88], coffee: [.12, .88], yoga: [.12, .88], nap: [.12, .93],
+    selfie: [.09, .99], gym: [.03, .97], dance: [0, 1], paint: [0, .86], call: [.03, .97], "visit-kim": [.02, .98], "visit-thomas": [.02, .98], "visit-ali": [.02, .98]
+  };
+  var DAY = ["read", "visit-kim", "gym", "laptop", "visit-thomas", "blazer", "paint", "call", "selfie", "yoga", "visit-ali", "coffee", "dance", "nap"];
+  var bot = null;
+
+  function stillOnly() {
+    var net = navigator.connection || {};
+    return !!(window.frame && window.frame.calm) || !!net.saveData || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+  function film(name) { return DIR + name + KIND + VER; }
+  function video(loop) {
+    var v = document.createElement("video");
+    v.muted = true; v.defaultMuted = true; v.playsInline = true; v.loop = !!loop; v.preload = "auto"; v.tabIndex = -1;
+    v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true"); v.disablePictureInPicture = true;
+    return v;
+  }
+  // tells when the first picture of a film is really on the screen
+  function shown(v, fn) {
+    var done = false, go = function () { if (!done) { done = true; fn(); } };
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(go);
+    else v.addEventListener("timeupdate", function f() { if (v.currentTime > 0) { v.removeEventListener("timeupdate", f); go(); } });
+  }
+  function ready(v, fn) {
+    if (v.readyState > 3) { fn(); return; }
+    v.addEventListener("canplaythrough", function f() { v.removeEventListener("canplaythrough", f); fn(); });
+  }
+
+  function corner(open) {
+    var main = document.querySelector("main"), el = document.createElement("div"), quiet = stillOnly();
+    el.id = "fc-bot";
+    el.innerHTML =
+      '<div class="fc-spot"><div class="fc-film"><img class="fc-pose on" src="' + DIR + "rest.webp" + VER + '" alt="" width="540" height="720"><img class="fc-pose" alt="" width="540" height="720"></div>' +
+      '<button type="button" class="fc-fab" aria-label="Open The Fourth Chair, a companion that knows every episode"></button></div>' +
+      '<div class="fc-says"><img src="' + DIR + "logo.webp" + VER + '" alt="" width="640" height="320"><span>Ask me about any episode.</span><button type="button" class="fc-nap"></button></div>';
+    if (main) main.appendChild(el); else { el.className = "fc-loose"; document.body.appendChild(el); }
+    var spot = el.querySelector(".fc-spot"), stage = el.querySelector(".fc-film"), poses = stage.querySelectorAll(".fc-pose"), fab = el.querySelector(".fc-fab"), says = el.querySelector(".fc-says"), nap = el.querySelector(".fc-nap");
+
+    // ----- its size: as large as the free margin beside the words allows -----
+    var big = 0, small = 0, w = 0, boxes = [], wide = "", tall = 0;
+    function edge() { return el.getBoundingClientRect().right; }     // the right edge of the page itself, whatever its scroll bar takes
+    function measure() {
+      var W = edge(); if (W < 200) return;      // hidden in a narrow window: nothing to measure
+      var H = window.innerHeight, y = window.scrollY, gut = Math.min(120, Math.max(20, W * .054)), range = document.createRange();
+      big = Math.round(Math.min(W * .17, H * .34, 374)); small = Math.min(big, Math.round((gut + 40) / .893));
+      boxes = [];
+      if (main) main.querySelectorAll("h1,h2,h3,p,blockquote,li,figcaption,.words,.cover,.still").forEach(function (n) {
+        if (el.contains(n)) return;
+        var pic = n.matches(".cover,.still"), list = pic ? [n.getBoundingClientRect()] : (range.selectNodeContents(n), range.getClientRects());
+        [].forEach.call(list, function (r) { if (r.width > 1 && r.right > W - big - 290) boxes.push([r.top + y, r.bottom + y, W - r.right + (pic ? 56 : 0)]); });
+      });
+      el.style.setProperty("--big", big + "px");
+    }
+    function floor() { return Math.min(window.innerHeight, main ? main.getBoundingClientRect().bottom : 1e6); }
+    function room(h, from) {      // what is free beside the words, from the edge it stands on up to a height
+      var b = floor() + window.scrollY, free = edge();
+      boxes.forEach(function (x) { if (x[1] > b - h && x[0] < b - (from || 0)) free = Math.min(free, x[2]); });
+      return free;
+    }
+    function high(n) { return /^(visit|call)/.test(n) ? 2.03 : 1.24; }
+    function wants(n) { var r = REACH[n]; return r[1] > .95 || r[0] < .1; }     // it needs the whole picture
+    function fits(n, top) {      // it asks for a tenth more room than it takes: a little air between it and the words
+      var need = n ? 1 - REACH[n][0] - (REACH[n][1] > .95 ? 0 : .055) : .8, up = n ? high(n) : 1.24, gap = n ? -4 : 9;
+      for (var x = top; x > 40 && x >= small * (n ? .85 : .97); x *= .98) if (floor() - up * x > (up > 2 ? 64 : 0) && room(up * x) - gap >= need * x / .9) return Math.round(x);
+      return 0;
+    }
+    function lay() {
+      if (!big || edge() < 200) return;
+      var x = wide ? tall : fits("", big) || small, off = wide && REACH[wide][1] > .95 ? -2 : .055 * x;
+      if (w && !wide && x > w && x < w * 1.18) x = w;      // no restless little steps
+      w = x; el.style.setProperty("--w", w + "px");
+      spot.style.transform = "translate3d(" + off.toFixed(1) + "px,0,0) scale(" + (w / big).toFixed(4) + ")";
+    }
+
+    // ----- its day -----
+    var vids = [], on = -1, turn = 0, now = "", then = "", idles = 0, born = Date.now(), busy = Date.now(), held = {}, at = 0, met = false, asleep = false, waiting = false;
+    try { at = parseInt(sessionStorage.getItem("fourthchair_day"), 10) || 0; met = sessionStorage.getItem("fourthchair_day") !== null; asleep = localStorage.getItem("fourthchair_rest") === "1"; } catch (e) {}
+    function stopped() { return Object.keys(held).some(function (k) { return held[k]; }); }
+    function pose(src) {      // a still instead of a film
+      turn++;
+      if (src) { poses[1].src = DIR + src + VER; } poses[0].classList.toggle("on", !src); poses[1].classList.toggle("on", !!src); el.classList.remove("fc-guest");
+      vids.forEach(function (v) { v.classList.remove("on"); v.pause(); });
+      on = -1; now = "";
+    }
+    function following() {
+      var long = (Date.now() - born) / 1000;
+      if (idles < (long < 70 ? 1 : long < 200 ? 2 : 4)) return "idle";
+      for (var i = 0; i < DAY.length; i++) { var n = DAY[(at + i) % DAY.length]; if (!wants(n) || fits(n, w || big)) return n; }
+      return "idle";
+    }
+    function play(n) {
+      if (quiet || asleep) return;
+      var i = on === 0 ? 1 : 0, v = vids[i], old = vids[on], mine = ++turn;
+      waiting = false;
+      if (v.getAttribute("data-n") !== n) { v.setAttribute("data-n", n); v.src = film(n); v.load(); }
+      ready(v, function () {
+        if (mine !== turn) return;
+        if (stopped()) { waiting = n; return; }
+        var size = wants(n) ? fits(n, w || big) : 0;
+        if (wants(n) && !size) { idles = 0; play("idle"); return; }
+        if (v.currentTime > .01) v.currentTime = 0;
+        shown(v, function () {
+          if (mine !== turn) return;
+          v.classList.add("on"); poses[0].classList.remove("on"); poses[1].classList.remove("on");
+          if (old && old !== v) { old.classList.remove("on"); old.pause(); }
+          on = i; now = n; wide = wants(n) ? n : ""; tall = size; lay(); el.classList.toggle("fc-guest", high(n) > 2);
+          if (n === "idle") idles++; else if (DAY.indexOf(n) >= 0) { idles = 0; at = (DAY.indexOf(n) + 1) % DAY.length; try { sessionStorage.setItem("fourthchair_day", String(at)); } catch (e) {} }
+          // the next film comes in meanwhile
+          then = following(); var o = vids[1 - i];
+          if (o.getAttribute("data-n") !== then) { o.setAttribute("data-n", then); o.src = film(then); o.load(); }
+        });
+        var p = v.play(); if (p && p.catch) p.catch(function (e) { if (mine === turn && e && e.name === "NotAllowedError") { pose(""); document.addEventListener("pointerdown", function () { if (!now) play("idle"); }, { once: true }); } });
+      });
+    }
+    function over() {
+      if (wide) { wide = ""; lay(); }
+      if (Date.now() - busy > 240000) { waiting = "idle"; return; }     // nobody there: it waits
+      play(then && (then === "idle" || !wants(then) || fits(then, w)) ? then : following());
+    }
+    function hold(why, yes, first) {
+      var was = stopped(); held[why] = yes;
+      if (quiet || asleep) return;
+      if (stopped()) {
+        if (on >= 0) vids[on].pause();
+        if (why === "talk" && yes) { turn++; var o = vids[on === 0 ? 1 : 0]; if (o.getAttribute("data-n") !== "stand") { o.setAttribute("data-n", "stand"); o.src = film("stand"); o.load(); } }     // so it can get up the moment the window closes
+        return;
+      }
+      if (!was) return;
+      if (first) play(first); else if (waiting) play(waiting); else if (on >= 0) { var v = vids[on]; if (v.ended) over(); else { var p = v.play(); if (p && p.catch) p.catch(function () {}); } }
+    }
+    function alive() { busy = Date.now(); if (waiting && !stopped()) play(waiting); }
+
+    // ----- it speaks: on arrival, under the mouse, under the keyboard -----
+    var quietly = 0, mute = false;
+    // its balloon: over its head, at the foot of the page beside it; with its name where there is room, else only the words
+    function free(side, name, x) { var low = side ? w * .3 : w * 1.2 + 12, high = (name ? x * .55 + 49 : x < 126 ? 86 : 68) + Math.min(28, Math.max(19, w * .1)); return floor() - low - high > 14 && room(low + high, low) - (side ? w + 22 : 18) >= x; }
+    function bubble() {
+      var first = floor() - w * 1.2 - 140 < 0, k, side, x;      // above its head; where there are words, beside it
+      for (k = 0; k < 2; k++) {
+        side = k ? !first : first;
+        for (x = Math.round(Math.max(152, Math.min(w * .84, 236))); x >= 128; x -= 4) if (free(side, true, x)) return { side: side, name: true, x: x, ok: true };
+        for (x = 148; x >= 102; x -= 2) if (free(side, false, x)) return { side: side, name: false, x: x, ok: true };
+      }
+      return { side: first, name: false, x: first ? 128 : 102 };
+    }
+    function place() { var b = bubble(); el.classList.toggle("fc-side", b.side); el.classList.toggle("fc-plain", !b.name); el.style.setProperty("--says", b.x + "px"); }      // only where it hangs: the clock that closes it runs on
+    function talk(ms) { place(); clearTimeout(quietly); el.classList.add("fc-talk"); if (ms) quietly = setTimeout(hush, ms); }
+    var said = false, since = 0, step = 0;
+    function greet() { if (!said && !el.classList.contains("fc-near") && !el.classList.contains("fc-away") && bubble().ok) { said = true; since = Date.now(); talk(7000); } }     // it introduces itself once, where nothing has to be covered for it
+    function aside() {      // words came under the balloon while the page moved: it goes, and says the rest where there is room
+      if (step || !el.classList.contains("fc-talk") || el.classList.contains("fc-near")) return;
+      step = requestAnimationFrame(function () {
+        step = 0; if (!el.classList.contains("fc-talk") || el.classList.contains("fc-near") || free(el.classList.contains("fc-side"), !el.classList.contains("fc-plain"), parseFloat(el.style.getPropertyValue("--says")) - 4)) return;
+        hush(); if (Date.now() - since < 3500) said = false;
+      });
+    }
+    var keyed = false;      // the keyboard opened the balloon: then it stays for as long as the keyboard is in it
+    function hush() { clearTimeout(quietly); keyed = false; el.classList.remove("fc-talk", "fc-near"); }
+    function near() { el.classList.add("fc-near"); talk(); if (sitter) sitter.load(); }
+    function leave() { clearTimeout(quietly); quietly = setTimeout(function () { if (!keyed || !el.contains(document.activeElement)) hush(); }, 420); }
+    [fab, says].forEach(function (x) { x.addEventListener("pointerenter", near); x.addEventListener("pointerleave", leave); });
+    el.addEventListener("focusin", function (e) { if (!mute && e.target.matches(":focus-visible")) { keyed = true; near(); } }); el.addEventListener("focusout", leave);
+    fab.addEventListener("keydown", function (e) { if (e.key === "Tab" && !e.shiftKey) { keyed = true; near(); } });     // the balloon has a button of its own: the keyboard gets there too
+    function word() { nap.textContent = asleep ? "Wake me up" : "Let me rest"; }
+    nap.hidden = quiet; word();
+    nap.addEventListener("click", function () {
+      asleep = !asleep; word(); try { if (asleep) localStorage.setItem("fourthchair_rest", "1"); else localStorage.removeItem("fourthchair_rest"); } catch (e) {}
+      if (asleep) { wide = ""; lay(); pose("asleep.webp"); } else { pose(""); play("hello"); }
+    });
+    fab.addEventListener("click", function () { hush(); open(); });
+
+    // ----- it begins -----
+    measure(); lay();
+    var still = 0, again = 0;
+    function seated() { if (wide) tall = fits(wide, big) || small; lay(); var n = el.classList.contains("fc-near"); if (n) place(); return n; }
+    function settle() { clearTimeout(still); still = setTimeout(function () { if (!seated()) greet(); }, 200); }     // also in the middle of a visit: it steps back from the words
+    function anew() { clearTimeout(again); again = setTimeout(function () { measure(); if (!seated()) aside(); }, 160); }
+    window.addEventListener("scroll", function () { alive(); aside(); settle(); }, { passive: true });
+    window.addEventListener("resize", anew); window.addEventListener("load", anew);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(anew);
+    ["pointermove", "keydown"].forEach(function (n) { document.addEventListener(n, alive, { passive: true }); });
+    document.addEventListener("visibilitychange", function () { hold("tab", document.hidden); }); held.tab = document.hidden;
+    window.addEventListener("frame:open", function () { hold("letter", true); }); window.addEventListener("frame:close", function () { hold("letter", false); }); held.letter = covered();
+    window.addEventListener("pageshow", function (e) { if (e.persisted) { held.tab = document.hidden; if (on >= 0 && !stopped() && !vids[on].ended) { var p = vids[on].play(); if (p && p.catch) p.catch(function () {}); } } });
+    if (!quiet) {
+      vids = [video(), video()];
+      vids.forEach(function (v) { v.addEventListener("ended", function () { if (v === vids[on]) over(); }); stage.appendChild(v); });
+      if (asleep) pose("asleep.webp"); else play(met ? "idle" : "hello");
+    }
+    said = met;
+    if (!met) { setTimeout(greet, 900); try { sessionStorage.setItem("fourthchair_day", String(at)); } catch (e) {} }
+    return {
+      fab: fab, hold: hold,
+      focus: function () { mute = true; fab.focus(); mute = false; },
+      away: function (yes) { el.classList.toggle("fc-away", yes); if (yes) hush(); }
+    };
+  }
+
+  // ---------- the robot on its chair in the head of the window: it sits down, then it is all ears ----------
+  var sitter = null;
+  function seat(box) {
+    var pic = box.querySelector("img"), a = null, b = null, turn = 0;
+    function make() { if (a || stillOnly()) return; a = video(); b = video(true); a.src = film("sit"); b.src = film("steady"); box.appendChild(a); box.appendChild(b); }
+    function look(v) { [pic, a, b].forEach(function (x) { if (x) x.classList.toggle("on", x === v); }); }
+    function go(v, then) { var mine = ++turn; v.currentTime = 0; shown(v, function () { if (mine === turn) { look(v); if (then) then(); } }); var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    return {
+      load: make,
+      sit: function () {
+        make(); if (!a) { look(pic); return; }
+        if (a.readyState > 2) { a.onended = function () { go(b, function () { a.pause(); }); }; look(null); go(a); }
+        else { look(pic); var mine = ++turn; ready(b, function () { if (mine === turn) go(b); }); }
+      },
+      rise: function () { turn++; if (a) { a.pause(); b.pause(); a.onended = null; } }
+    };
+  }
+  // the three hosts, drawn as a comic, at the head of the conversation
+  function hosts() {
+    var row = document.createElement("div");
+    row.className = "fc-hosts"; row.setAttribute("role", "img"); row.setAttribute("aria-label", "Kim Kucinskas, Thomas Jepson-Lay and Ali Al Mokdad, drawn as a comic");
+    ["kim", "thomas", "ali"].forEach(function (k) {
+      var s = document.createElement("span"), v;
+      if (stillOnly()) { v = document.createElement("img"); v.alt = ""; v.src = DIR + "host-" + k + ".webp" + VER; }
+      else { v = video(true); v.poster = DIR + "host-" + k + ".webp" + VER; v.src = DIR + "host-" + k + ".mp4" + VER; v.autoplay = true; }
+      s.appendChild(v); row.appendChild(s);
+    });
+    return row;
+  }
+  function wake(yes) { [].forEach.call(els.log.querySelectorAll(".fc-hosts video"), function (v) { if (yes) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); }); }
 
   // ---------- panel ----------
   function openPanel() {
-    lastFocus = document.activeElement;
+    var on = document.activeElement;
+    lastFocus = on && !on.contains(els.fab) ? on : els.fab;      // Safari gives a button that was clicked no focus, only what lies around it
     els.panel.classList.add("fc-open");
-    els.fab.style.display = "none";
+    bot.hold("talk", true); bot.away(true); sitter.sit();
     els.panel.setAttribute("aria-hidden", "false");
-    if (!els.log.childNodes.length) renderHistory();
+    if (!els.log.childNodes.length) renderHistory(); else wake(true);
     autoGrow();   // the hint in the box needs two lines
     clearTimeout(focusTimer);
     focusTimer = setTimeout(function () {
@@ -361,8 +590,8 @@
     clearTimeout(focusTimer);
     els.panel.classList.remove("fc-open");
     els.panel.setAttribute("aria-hidden", "true");
-    els.fab.style.display = "inline-flex";
-    if (lastFocus && lastFocus.focus && document.contains(lastFocus)) lastFocus.focus(); else els.fab.focus();
+    sitter.rise(); wake(false); bot.away(false); bot.hold("talk", false, "stand");
+    if (lastFocus && lastFocus.focus && lastFocus !== els.fab && document.contains(lastFocus)) lastFocus.focus(); else bot.focus();
   }
   // Start a new conversation: cancel any reply still on its way and free the input at once.
   function reset() {
@@ -389,18 +618,6 @@
     save();
     renderHistory();
   }
-  // A new episode starts a new conversation: replies are signed for the episode they were written in.
-  function openEpisode(slug, label, guest) {
-    if (!/^[a-z0-9-]{1,80}$/.test(slug)) return;
-    if (!focus || focus.slug !== slug) {
-      reset();
-      history = [];
-      focus = { slug: slug, label: String(label || "this episode").slice(0, 120), guest: String(guest || "").slice(0, 80) };
-      save();
-      renderHistory();
-    }
-    openPanel();
-  }
   function autoGrow() {
     els.input.style.height = "auto";
     var edge = els.input.offsetHeight - els.input.clientHeight;   // the border is not part of what scrollHeight counts
@@ -412,13 +629,6 @@
     var root = document.createElement("div");
     root.id = "fc-root";
 
-    var fab = document.createElement("button");
-    fab.type = "button";
-    fab.className = "fc-fab";
-    fab.setAttribute("aria-label", "Open The Fourth Chair, a companion that knows every episode");
-    fab.innerHTML = avatarRow("fc-fab-avatars") +
-      '<span class="fc-fab-label">Pull up a chair<small>The Fourth Chair</small></span>';
-
     var panel = document.createElement("div");
     panel.className = "fc-panel";
     panel.setAttribute("role", "dialog");
@@ -426,33 +636,33 @@
     panel.setAttribute("aria-label", "The Fourth Chair");
     panel.setAttribute("aria-hidden", "true");
     panel.innerHTML =
-      '<div class="fc-head">' +
-        avatarRow("fc-head-avatars") +
-        '<div class="fc-head-title"><b>The Fourth Chair</b><span>Ask about any episode, or pause and reflect.</span></div>' +
+      '<div class="fc-sitter" aria-hidden="true"><img class="on" src="' + DIR + "seat.webp" + VER + '" alt="" width="540" height="720"></div>' +
+      '<div class="fc-box"><div class="fc-head">' +
+        '<img class="fc-logo" src="' + DIR + "logo.webp" + VER + '" alt="The Fourth Chair" width="640" height="320">' +
         '<button type="button" class="fc-close" aria-label="Close">&times;</button>' +
       '</div>' +
       '<div class="fc-focus" hidden><span class="fc-focus-text"></span><button type="button" class="fc-focus-x" aria-label="Leave this episode and start over">Leave</button></div>' +
       '<div class="fc-log" role="log" aria-live="polite"></div>' +
       '<div class="fc-input-wrap">' +
         '<div class="fc-input-row">' +
-          '<textarea class="fc-input" rows="1" maxlength="' + SEND_CAP + '" placeholder="Ask about an episode, or say what is on your mind" aria-label="Your message"></textarea>' +
+          '<textarea autocomplete="off" class="fc-input" rows="1" maxlength="' + SEND_CAP + '" placeholder="Ask about an episode, or say what is on your mind" aria-label="Your message"></textarea>' +
           '<button type="button" class="fc-send" aria-label="Send" title="Send">&#8593;</button>' +
         '</div>' +
         '<div class="fc-foot"><span>An AI companion, not a person</span><button type="button" class="fc-forget">Forget this conversation</button></div>' +
-      '</div>';
+      '</div></div>';
 
-    root.appendChild(fab);
     root.appendChild(panel);
     document.body.appendChild(root);
+    sitter = seat(panel.querySelector(".fc-sitter"));
+    bot = corner(openPanel);
 
-    els.root = root; els.fab = fab; els.panel = panel;
+    els.root = root; els.fab = bot.fab; els.panel = panel;
     els.log = panel.querySelector(".fc-log");
     els.input = panel.querySelector(".fc-input");
     els.send = panel.querySelector(".fc-send");
     els.focusBar = panel.querySelector(".fc-focus");
     els.focusText = panel.querySelector(".fc-focus-text");
 
-    fab.addEventListener("click", openPanel);
     panel.querySelector(".fc-close").addEventListener("click", closePanel);
     panel.querySelector(".fc-forget").addEventListener("click", forget);
     panel.querySelector(".fc-focus-x").addEventListener("click", forget);
@@ -466,7 +676,7 @@
     }, true);
     // the same conversation in another tab: what is forgotten there is forgotten here too
     window.addEventListener("storage", function (e) { if (e.key !== STORE_KEY && e.key !== null) return; if (processing && /"history":\[\{/.test(e.newValue || "")) return; reread(); });
-    window.addEventListener("pageshow", function (e) { if (e.persisted) reread(); });
+    window.addEventListener("pageshow", function (e) { if (e.persisted && !processing) reread(); });      // an answer still on its way goes on arriving
 
     load();
     var last = history[history.length - 1];
@@ -492,11 +702,12 @@
   }
   function collapse() {
     if (!els.root) return;
-    var hadFocus = els.root.contains(document.activeElement);
+    var hadFocus = els.root.contains(document.activeElement), was = els.panel.classList.contains("fc-open");
     clearTimeout(focusTimer);
     els.panel.classList.remove("fc-open");
     els.panel.setAttribute("aria-hidden", "true");
-    els.fab.style.display = "inline-flex";
+    if (was) { sitter.rise(); wake(false); bot.away(false); bot.hold("talk", false); }
+    bot.hold("narrow", true);
     if (hadFocus && lastFocus && lastFocus.focus &&
         document.contains(lastFocus) && !els.root.contains(lastFocus)) {
       lastFocus.focus();
@@ -504,19 +715,8 @@
   }
   function sync() {
     var on = laptop();
-    if (on) boot(); else collapse();
-    // The "Talk about this episode" buttons are shown only while the chair exists and the device qualifies.
-    document.documentElement.classList.toggle("fc-ready", !!(on && els.root));
+    if (on) { boot(); if (bot) bot.hold("narrow", false); } else collapse();
   }
-
-  // Episode buttons anywhere on the page: <button data-fc-episode="slug" data-fc-title="..." data-fc-guest="...">
-  document.addEventListener("click", function (e) {
-    var t = e.target && e.target.closest ? e.target.closest("[data-fc-episode]") : null;
-    if (!t) return;
-    if (!laptop() || !els.root) return;
-    e.preventDefault();
-    openEpisode(t.getAttribute("data-fc-episode") || "", t.getAttribute("data-fc-title") || "", t.getAttribute("data-fc-guest") || "");
-  });
 
   if (mq) {
     if (mq.addEventListener) mq.addEventListener("change", sync);

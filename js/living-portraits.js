@@ -4,7 +4,7 @@
    when the phone will not play a film a moving picture (.webp) takes its place. */
 (function(){
   var V='?v='+((document.currentScript&&document.currentScript.src.split('v=')[1])||1);
-  var mq=matchMedia('(prefers-reduced-motion: reduce)'),off=false,still=mq.matches;
+  var mq=matchMedia('(prefers-reduced-motion: reduce)'),off=false,still=mq.matches||!!(navigator.connection&&navigator.connection.saveData);
   var phone=innerWidth<760||matchMedia('(pointer: coarse)').matches,all=[],moving=false,rest=0,loop=0;
   function rnd(s){return function(){s=(s*16807)%2147483647;return s/2147483647;};}
   function ease(t){return t<.5?2*t*t:1-Math.pow(2-2*t,2)/2;}
@@ -21,6 +21,7 @@
   }
   function load(p){
     if(p.v||p.bad>1)return;var v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='auto';v.tabIndex=-1;v.setAttribute('aria-hidden','true');v.disablePictureInPicture=true;v.src='/assets/living/people/'+p.card.id+'.mp4'+V;p.v=v;p.disc.appendChild(v);
+    if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(function(){if(p.v===v){v.classList.add('on');unpaint(p);}});      /* from its very first picture, which is the photograph: the head does not jump */
     v.addEventListener('timeupdate',function(){if(p.v===v&&!v.paused&&v.currentTime>0&&(p.m||!v.classList.contains('on'))){v.classList.add('on');unpaint(p);}});
     v.addEventListener('error',function(){if(p.v!==v)return;p.bad++;var on=p.to===1;drop(p);if(on){paint(p);if(p.bad<2){load(p);wake(p,0);}}});
   }

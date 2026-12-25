@@ -1,0 +1,107 @@
+{
+ "15": {
+  "keywords": "end of year, year in review, reflection, reflective practice, discernment, not knowing, time teller and clock builder, AI, localisation, role of INGOs, civil society, values, leadership, wicked problems, humble inquiry, listening questions, forced reflection, Thirteen Magical Nights, experiment"
+ },
+ "14": {
+  "keywords": "Ukraine, Hope for Ukraine, Defiant Hope, operations, overhead, value for money, volunteers, technology, humanitarian aid app, grassroots, localisation, innovation, energy as humanitarian assistance, solar, scale, replicability, fundraising, communication, moral story, storytelling, Hot Debrief"
+ },
+ "13": {
+  "keywords": "justification fatigue, change fatigue, donor fatigue, East Africa, funding cuts, displacement, localisation, field offices, strategy and operations, back office, strategic operations, values at odds, alignment, attunement, trust, psychological safety, emotional labour, leadership, Hot Debrief"
+ },
+ "12": {
+  "keywords": "conference season, UNGA, WINGS Forum, InterAction, trust, solidarity, collaboration, humility, walking the talk, act as a verb, NGO class, terminology, translation, taxpayers, change management, comfortable with change, collaboration as a discipline, crucible moments, leadership, moral purpose"
+ },
+ "11": {
+  "keywords": "St John International, Order of St John, St John Ambulance, Susan le Jeune d'Allegeershecque, localisation, locally led, federation, cooperation not coercion, leadership, values, first aid, humanitarian diplomacy, Hot Debrief",
+  "about": [
+   {
+    "@type": "Organization",
+    "name": "St John International",
+    "sameAs": "https://www.stjohninternational.org/"
+   }
+  ],
+  "guestAlso": [
+   "https://en.wikipedia.org/wiki/Susan_le_Jeune_d%27Allegeershecque"
+  ]
+ },
+ "10": {
+  "keywords": "Impact Alliance, CARE, Mercy Corps, Save the Children, Michelle Nunn, Tjada D'Oyen McKenna, Janti Soeripto, Vanessa Self, INGO collaboration, collaborative procurement, community insights engine, scale works, localisation, efficiency versus transformation",
+  "about": [
+   {
+    "@type": "Organization",
+    "name": "The Impact Alliance",
+    "sameAs": [
+     "https://www.care.org/about-us/strategic-partners/impact-alliance/",
+     "https://www.mercycorps.org/who-we-are/impact-alliance"
+    ]
+   },
+   {
+    "@type": "Organization",
+    "name": "CARE",
+    "sameAs": [
+     "https://www.care.org",
+     "https://en.wikipedia.org/wiki/CARE_(relief_agency)"
+    ]
+   },
+   {
+    "@type": "Organization",
+    "name": "Mercy Corps",
+    "sameAs": [
+     "https://www.mercycorps.org",
+     "https://en.wikipedia.org/wiki/Mercy_Corps"
+    ]
+   },
+   {
+    "@type": "Organization",
+    "name": "Save the Children",
+    "sameAs": [
+     "https://www.savethechildren.net",
+     "https://en.wikipedia.org/wiki/Save_the_Children"
+    ]
+   },
+   {
+    "@type": "Person",
+    "name": "Michelle Nunn",
+    "jobTitle": "President and CEO, CARE USA",
+    "sameAs": "https://en.wikipedia.org/wiki/Michelle_Nunn"
+   },
+   {
+    "@type": "Person",
+    "name": "Tjada D'Oyen McKenna",
+    "jobTitle": "CEO, Mercy Corps"
+   },
+   {
+    "@type": "Person",
+    "name": "Janti Soeripto",
+    "jobTitle": "President and CEO, Save the Children US"
+   }
+  ]
+ },
+ "9": {
+  "keywords": "next generation, careers, AI, purpose versus task, judgement, humanitarian diplomacy, leadership"
+ },
+ "8": {
+  "keywords": "risk management, risk sharing, risk transfer, localisation, compliance, ISO 31000, humanitarian sector"
+ },
+ "7": {
+  "keywords": "donations, collaboration, AI, social contract, humanitarian sector"
+ },
+ "6": {
+  "keywords": "civil society, transition, sense-making, humanitarian sector"
+ },
+ "5": {
+  "keywords": "identity, leadership, power, positionality, humanitarian"
+ },
+ "4": {
+  "keywords": "CEO, localisation, idealism, CARE International, locally led development"
+ },
+ "3": {
+  "keywords": "pressure, strategy, transformation, humanitarian leadership"
+ },
+ "2": {
+  "keywords": "terminology, diplomacy, change, humanitarian sector"
+ },
+ "1": {
+  "keywords": "origins, reflection, leadership"
+ }
+}

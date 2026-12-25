@@ -1,32 +1,11 @@
 (function () {
   var html = document.documentElement;
+  /* a page from before the new website that this browser has kept for a few minutes: it is fetched once more */
+  if (!document.getElementById('bar')) { try { if (!sessionStorage.getItem('anew')) { sessionStorage.setItem('anew', '1'); location.reload(); return; } } catch (e) {} }
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var forced = window.matchMedia('(forced-colors: active)');
   var fine = window.matchMedia('(hover: hover) and (pointer: fine)');
   var narrow = window.matchMedia('(max-width: 700px)');
-
-  var menu = document.querySelector('.menu');
-  var links = document.getElementById('primary-links');
-  if (menu && links) {
-    var bar = menu.closest ? menu.closest('.nav') : null;
-    var shut = function () {
-      menu.setAttribute('aria-expanded', 'false');
-      links.classList.remove('open');
-    };
-    menu.addEventListener('click', function () {
-      var open = menu.getAttribute('aria-expanded') !== 'true';
-      menu.setAttribute('aria-expanded', open ? 'true' : 'false');
-      links.classList.toggle('open', open);
-    });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && links.classList.contains('open')) { shut(); menu.focus(); }
-    });
-    var phone = window.matchMedia('(max-width: 760px)');
-    if (phone.addEventListener) phone.addEventListener('change', function (e) { if (!e.matches) shut(); });
-    if (bar) bar.addEventListener('focusout', function (e) {
-      if (links.classList.contains('open') && e.relatedTarget && !bar.contains(e.relatedTarget)) shut();
-    });
-  }
 
   var memo = {};
   function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
@@ -202,7 +181,7 @@
   (function () {
     if (!fine.matches) return;
     var cv = null, cx = null, pts = [], raf = 0, box = null, idle = 0, LIFE = 300, STEPS = 48, u = 1, outs = [];
-    var DARK = '.eps, .cinema, .foot, .nav.dark';
+    var DARK = '.eps, .cinema, .foot, #bar, #contact';
     // tip (0) to head (1). Paper: cream, tangerine, CHL purple, burgundy. Night: dusk, CHL sky, tangerine, cream.
     function rampOf(stops) {
       var out = [];
@@ -403,7 +382,7 @@
   var stage = dive ? dive.querySelector('.stage') : null;
   var hero = stage ? stage.querySelector('.hero') : null;
   var lede = hero ? hero.querySelector('.wrap > div') : null;
-  var nav = document.querySelector('.nav');
+  var nav = document.getElementById('bar');
   var h2 = document.getElementById('note-title');
   var note = h2 ? h2.parentNode : null;
   var go = note ? note.querySelector('.go') : null;
@@ -789,12 +768,11 @@
     put(rise, '--rise', clamp((r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2)).toFixed(3));
   }
 
-  var queued = false, cinema = document.querySelector('.cinema'), navDark = false, level = false;
+  var queued = false, cinema = document.querySelector('.cinema'), level = false;
   function frame() {
     queued = false;
     var dt = on ? dive.getBoundingClientRect().top : 0;
     var ct = cinema ? cinema.getBoundingClientRect().top : 0, nh = nav ? nav.offsetHeight : 0;
-    var dk = !!(nav && cinema) && ct <= nh;
     var lr = lineOn ? rowsOf().map(function (r) { return r.els[0].getBoundingClientRect().top; }) : null;
     var pr = rise ? player.getBoundingClientRect() : null;
     if (on) paint(progress(dt));
@@ -806,7 +784,6 @@
       if (flat !== level) { level = flat; cinema.classList.toggle('flat', flat); }
       if (!flat) put(cinema, '--rx', (50 / Math.sqrt(1 - (1 - arc) * (1 - arc))).toFixed(2) + '%');
     }
-    if (dk !== navDark) { navDark = dk; nav.classList.toggle('dark', dk); }
   }
   function ask() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
   if (dive || cinema || run) window.addEventListener('scroll', ask, { passive: true });

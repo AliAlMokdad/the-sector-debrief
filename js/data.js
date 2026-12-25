@@ -43,7 +43,7 @@ const EPISODES = [
     guest: 'Yuriy Boyechko',
     date: '2026-11-26',
     duration: '70 min',
-    description: 'Yuriy Boyechko, founder and CEO of Hope for Ukraine and author of the forthcoming book Defiant Hope, joins Kim Kucinskas, Thomas Jepson-Lay and Ali Al Mokdad. Ali starts with the numbers: about $5 million in revenue, around 90% of it going to programmes, and millions of people reached. Yuriy\'s answer is operations: around 1,500 volunteers on the ground, vendors reassessed every week, food bought from Ukrainian producers, and an app his team built, "DoorDash for humanitarian aid", that tracks aid from the warehouse to the distribution. He talks about 2023, when revenue dropped 75% in one year, and the decision to innovate, with programming built around what is needed most on the ground, from a solar energy programme that began with one generator bought at Costco to rescuing abandoned pets. He also tells the story of Natalia in Kherson, whose answer to every suggestion to leave is the same: if not us, then who? Thomas on how the international system rolled into Ukraine with the same model it uses everywhere else, and on the difference between scale and replicability. Kim on the intersection between impact and operations, and on whether everything needs to scale. Ali on energy as humanitarian assistance, a type of programming the sector still does not fully embrace.',
+    description: 'Yuriy Boyechko, founder and CEO of Hope for Ukraine and author of the forthcoming book Defiant Hope, joins Kim Kucinskas, Thomas Jepson-Lay and Ali Al Mokdad. Ali starts with the numbers: about $5 million in revenue, around 90% of it going to programmes, and millions of people reached. Yuriy\'s answer is operations: around 1,500 volunteers on the ground, vendors reassessed almost every week, food bought from Ukrainian producers, and an app his team built, "DoorDash for humanitarian aid", that tracks aid from the warehouse to the distribution. He talks about 2023, when revenue dropped 75% in one year, and the decision to innovate, with programming built around what is needed most on the ground, from a solar energy programme that began with one generator bought at Costco to rescuing abandoned pets. He also tells the story of Natalia in Kherson, whose answer to every suggestion to leave is the same: if not us, then who? Thomas on how the international system rolled into Ukraine with the same model it uses everywhere else, and on the difference between scale and replicability. Kim on the intersection between impact and operations, and on whether everything needs to scale. Ali on energy as humanitarian assistance, a type of programming the sector still does not fully embrace.',
     themes: ['Operations', 'Innovation', 'Hope']
   },
   {
@@ -67,6 +67,7 @@ const EPISODES = [
     spotify: '0HgP1GF8szASRzmvXNjUrl',
     apple: '1000796828461',
     slug: 'acting-or-acting',
+    short: 'Kim Kucinskas comes back from three conferences in two weeks with one line that stayed with her: act can mean doing something, or playing a part.',
     transcript: true,
     title: 'Acting, or Acting?',
     date: '2026-10-17',
@@ -94,6 +95,7 @@ const EPISODES = [
     spotify: '0IvEBmb5qiBegImcgjOdyt',
     apple: '1000786466211',
     slug: 'inside-the-impact-alliance',
+    short: 'A conversation with Vanessa Self, Project Director of the Impact Alliance: three INGOs that stopped theorising about the future of the sector and started to practise it.',
     transcript: true,
     title: 'Inside the Impact Alliance',
     guest: 'Vanessa Self',
@@ -108,6 +110,7 @@ const EPISODES = [
     spotify: '0jU46ZXjnlXPsbBbFrfint',
     apple: '1000776296972',
     slug: 'what-do-you-tell-the-next-generation',
+    short: 'The three hosts work through a question all three keep getting asked, from students, emerging leaders and colleagues who lost their jobs.',
     transcript: true,
     title: 'What Do You Tell the Next Generation?',
     guest: null,
@@ -126,12 +129,13 @@ const EPISODES = [
     title: 'Rethinking Risk Management in the Humanitarian and Development Sector',
     guest: 'Sabrina Segal',
     date: '2026-06-09',
-    duration: '55 min',
-    description: 'A conversation with Sabrina Segal, Director of The Risk Collaborative, on what risk actually is once you stop treating it as compliance. Sabrina, Kim Kucinskas, Thomas Jepson-Lay, and Ali Al Mokdad work through risk as the effect of uncertainty on objectives, which means threats and opportunities, not a register of bad things that gets dusted off once a quarter for the trustees. The conversation moves from why so much of the sector still does risk as a tick-box exercise, to risk sharing instead of risk transfer (a woven rope, not a chain where the weakest, least-resourced link is the one expected to break), to using the language of risk as a Trojan horse to get localization and power-balancing into the rooms where funders actually sit. It closes on what Ali Al Mokdad calls the generational fight: clearing out the outdated governance and process so the sector can focus on the problems that matter.',
-    themes: ['Risk', 'Risk Sharing', 'Localization']
+    duration: '51 min',
+    description: 'A conversation with Sabrina Segal, Director of The Risk Collaborative, on what risk actually is once you stop treating it as compliance. Sabrina, Kim Kucinskas, Thomas Jepson-Lay, and Ali Al Mokdad work through risk as the effect of uncertainty on objectives, which means threats and opportunities, not a register of bad things that gets dusted off once a quarter for the trustees. The conversation moves from why so much of the sector still does risk as a tick-box exercise, to risk sharing instead of risk transfer (a woven rope, not a chain where the weakest, least-resourced link is the one expected to break), to using the language of risk as a Trojan horse to get localisation and power-balancing into the rooms where funders actually sit. It closes on what Ali Al Mokdad calls the generational fight: clearing out the outdated governance and process so the sector can focus on the problems that matter.',
+    themes: ['Risk', 'Risk Sharing', 'Localisation']
   },
   {
     n: 7,
+    short: 'A family collecting for an NGO at Ali Al Mokdad’s door on a Sunday morning: not only a funding problem, a social contract problem. And AI in the workplace.',
     id: 'vPJAWTb2dPI',
     spotify: '4o54hnAjlcdYuT6QoFe32j',
     apple: '1000769882994',
@@ -140,12 +144,13 @@ const EPISODES = [
     title: 'Donations, Collaboration, and AI in the Room',
     guest: null,
     date: '2026-05-27',
-    duration: '54 min',
+    duration: '50 min',
     description: 'Ali Al Mokdad opens with a Sunday morning at his door. A family with two children, collecting donations for an NGO, and his trained brain immediately runs through overhead, restricted funds, disallowed costs. Then it stops. Kim Kucinskas, Thomas Jepson-Lay, and Ali Al Mokdad sit with what just happened: this is not only a funding problem, it is a social contract problem. The conversation widens into AI in the workplace (productivity gains that get clawed back, atrophy, agents that do not collaborate with each other) and collaboration as a discipline rather than a slogan.',
     themes: ['Donations', 'Collaboration', 'AI']
   },
   {
     n: 6,
+    short: 'Making sense of a sector in transition. What is civil society for, and why are people no longer experiencing it as a public good? Not just a funding problem.',
     id: '7w_FXEcBzs4',
     spotify: '4Ejd8obB9EnjGZYmXe0A4E',
     apple: '1000766617149',
@@ -160,6 +165,7 @@ const EPISODES = [
   },
   {
     n: 5,
+    short: 'Aisha Tambajang on identity and positionality: how people present themselves across geography and power, and “rushing to fix” versus “curiosity to solve.”',
     id: 'bv47XLE50hw',
     spotify: '0FVkSPE4Boskkc9EI7npnW',
     apple: '1000758057302',
@@ -168,8 +174,8 @@ const EPISODES = [
     title: 'Who Are You in the Room, Identity vs Positionality, and Leadership in Times of Disruption',
     guest: 'Aisha Tambajang',
     date: '2026-03-29',
-    duration: '52 min',
-    description: 'A conversation with humanitarian leader Aisha Tambajang on identity and positionality, and how individuals present themselves in different spaces across geography and power structures. The hosts examine ancestral responsibility, values-based leadership, and the distinction between "rushing to fix" versus "curiosity to solve." Reflections on institutional tensions between headquarters and field operations, and what unscripted, honest dialogue about sector challenges actually looks like.',
+    duration: '55 min',
+    description: 'A conversation with humanitarian leader Aisha Tambajang on identity and positionality, and how individuals present themselves in different spaces across geography and power structures. The hosts examine ancestral responsibility, values-based leadership, and the distinction between "rushing to fix" and "curiosity to solve." Reflections on institutional tensions between headquarters and field operations, and what unscripted, honest dialogue about sector challenges actually looks like.',
     themes: ['Identity', 'Leadership', 'Power']
   },
   {
@@ -182,9 +188,9 @@ const EPISODES = [
     title: 'The CEO Perspective, Urgent Patience, and Why Idealism Is Not Naivety',
     guest: 'Sofia Sprechmann Sineiro',
     date: '2026-03-07',
-    duration: '58 min',
+    duration: '53 min',
     description: 'Featuring Sofia Sprechmann Sineiro, former Secretary General of CARE International and locally led development advocate. Three decades of experience distilled into a conversation on balancing authenticity with institutional survival. Topics include pragmatic optimism, values integrity during crises, and what locally led development truly means beyond terminology. Ali Al Mokdad shares personal crisis management techniques.',
-    themes: ['CEO Insight', 'Localization', 'Idealism']
+    themes: ['CEO Insight', 'Localisation', 'Idealism']
   },
   {
     n: 3,
@@ -196,7 +202,7 @@ const EPISODES = [
     title: 'Humanitarian Leadership Under Pressure, Identity vs Strategy, and What Comes Next',
     guest: null,
     date: '2026-02-07',
-    duration: '46 min',
+    duration: '44 min',
     description: 'Leadership within pressurised humanitarian systems. The hosts contrast grassroots innovation with large institutional survival modes. Discussion addresses values under stress, reputational risks, and organisational sustainability during transformation. A focus on systems breaking down and emerging alternatives, and the uncomfortable but necessary changes the sector keeps deferring.',
     themes: ['Pressure', 'Strategy', 'Transformation']
   },
@@ -210,12 +216,13 @@ const EPISODES = [
     title: 'What Does Sector Mean, Leadership Tension, and Change',
     guest: null,
     date: '2026-01-19',
-    duration: '49 min',
+    duration: '51 min',
     description: 'Responding to listener feedback by examining what "sector" terminology actually encompasses and whether it still holds relevance. Addresses humanitarian diplomacy, escalating leadership friction, and reputational challenges. A discussion of systemic breakdown and emerging alternatives, considering transition damages and the necessity of abandoning outdated approaches.',
     themes: ['Terminology', 'Diplomacy', 'Change']
   },
   {
     n: 1,
+    short: 'The first episode. Kim Kucinskas, Thomas Jepson-Lay and Ali Al Mokdad on why this space exists. It won’t be a polished podcast. It will be honest.',
     id: 'FqxeBin5bbQ',
     spotify: '7pW2MHu6LQOKrd0AnN1zaP',
     apple: '1000741523685',
@@ -224,7 +231,7 @@ const EPISODES = [
     title: 'What This Space Is About, Leadership and Reflections',
     guest: null,
     date: '2025-12-13',
-    duration: '38 min',
+    duration: '48 min',
     description: 'The inaugural episode introduces the programme\'s purpose. Hosts Kim Kucinskas, Thomas Jepson-Lay, and Ali Al Mokdad introduce their leadership perspectives and the personal reflection methodologies they use to think systematically about sector challenges. The opening note: this won\'t be a polished podcast. It will be honest.',
     themes: ['Origins', 'Reflection', 'Leadership']
   }
@@ -297,6 +304,7 @@ const BLOG_POSTS = [
   {
     epId: null,
     epN: 90,
+    out: true,                 // left out of the site; its address leads to the blog
     pinned: true,
     slug: 'pause-button-and-ai',
     published: '2026-05-27',   // the day it went online; for search engines, not shown on the page
@@ -403,7 +411,7 @@ const BLOG_POSTS = [
 
 <p>Why would somebody give an hour to three people thinking out loud with no conclusion at the end? Why share it? Why subscribe after one episode?</p>
 
-<p>A few days ago, the question got bigger. <a target="_blank" rel="noopener noreferrer" href="https://youtu.be/oc6JpmMzj1o?si=KZHnXrdd0b_Q_iXj">The counter of the Sector Debrief had passed 100,000 views on YouTube.</a></p>
+<p>A few days ago, the question got bigger. <a target="_blank" rel="noopener noreferrer" href="https://youtu.be/oc6JpmMzj1o?si=KZHnXrdd0b_Q_iXj">The counter of The Sector Debrief had passed 100,000 views on YouTube.</a></p>
 
 <p>Later that day I went looking at the other platforms. <a target="_blank" rel="noopener noreferrer" href="https://thesectordebrief.com/#audience">Spotify. The website. It reached more than seventy countries.</a></p>
 
@@ -583,7 +591,7 @@ const BLOG_POSTS = [
 
 <p>We had a domain. I started playing with code. One AI agent worked on the website. Another AI agent looked at what the first had done. Others looked at cybersecurity, transcripts, reflections and data. A strange little AI community on the website started growing around three humans having conversations.</p>
 
-<p>My laptop was not consulted about any of this. It froze halfway through a task, filled the screen with insufficient RAM alarm, and asked to be restarted.</p>
+<p>My laptop was not consulted about any of this. It froze halfway through a task, filled the screen with an insufficient RAM alarm, and asked to be restarted.</p>
 
 <p>Of course, none of those AI agents woke up one morning passionate about humanitarianism or transformation. I was prompting them, giving them a sequence, correcting them, deleting things, getting annoyed, starting again, breaking things and fixing them. But I enjoyed experimenting with it and watching it.</p>
 
@@ -743,6 +751,7 @@ const BLOG_POSTS = [
     epId: 'UUnDc94T1bk',
     epN: 14,
     slug: 'if-not-us-then-who',
+    seoDescription: 'Yuriy Boyechko of Hope for Ukraine on making each dollar go further, a woman in Kherson whose answer is always the same, and why Ali called it a moral story.',
     title: 'If Not Us, Then Who? A Moral Story',
     excerpt: 'Notes from our conversation with Yuriy Boyechko of Hope for Ukraine. An organisation that makes each dollar go further through volunteers, careful buying and its own technology, a woman in Kherson whose answer is always the same, and why Ali called it a moral story.',
     readTime: '9 min',
@@ -971,7 +980,7 @@ const BLOG_POSTS = [
 
 <p>Thomas brought the conversation home to Somerset, where he had spent the day before in two conversations about community resilience. Everyone agreed on the problem: economically deprived areas that need an uplift. Everyone was well connected: education, health, emergency services, the council, faith groups, local business, all warmly in touch. And nothing was coming of it beyond nice chats.</p>
 
-<blockquote>you need the connectivity in the relational element but you also then need the action to go along with that.</blockquote>
+<blockquote>…you need the connectivity in the relational element but you also then need the action to go along with that.</blockquote>
 
 <p>Kim's reply was that collaboration is a discipline and a skill set, not just an aspiration and a hope, and that it needs to be recognised, resourced, and built. She also brought back two things from the conferences: the growing role of middle actors, from middle states to companies and high net worth individuals, and the number of people who named tax reform as the single change that would matter most. And she connected it to where our previous episode ended, with Thomas and Kim disagreeing about whether the problem is structural or psychological. Real change costs something, she said, and saying the right things is easier than letting it cost you.</p>
 
@@ -979,7 +988,7 @@ const BLOG_POSTS = [
 
 <p>Thomas answered with a phrase about taking pleasure in our own displeasure: we are more comfortable bemoaning what we know does not work than moving into a place of unknown discomfort. Then he turned it on leaders.</p>
 
-<blockquote>are you actually comfortable with change or are you just familiar with running change processes? Because those are two very different things.</blockquote>
+<blockquote>Are you actually comfortable with change or are you just familiar with running change processes? Because those are two very different things.</blockquote>
 
 <p>Ali's view from two to three years of transformation work was that it is a mix. Sometimes knowledge and organisational history are the barrier. Sometimes we forget that organisations are people with their own worries and rhythms. Sometimes the structure itself, field, country, region, headquarters, working groups, task forces, makes a decision almost impossible, and consultation turns into a loop that never produces one. His sharpest example was a simple workflow he had designed, and the comments that came back defending roles rather than improving the flow.</p>
 
@@ -1095,6 +1104,7 @@ const BLOG_POSTS = [
     epId: 'zr4ZHoHXXrg',
     epN: 10,
     slug: 'practising-the-future',
+    seoDescription: 'Notes from our conversation with Vanessa Self: three INGOs decided to stop theorising about the future of the sector and practise it instead.',
     title: 'Practising the Future: Inside the Impact Alliance',
     excerpt: 'Notes from our conversation with Vanessa Self, Project Director of the Impact Alliance. Three INGOs decided to stop theorising about the future of the sector and practise it instead, and she was honest about how much harder that is than the slogans suggest.',
     readTime: '8 min',
@@ -1245,6 +1255,7 @@ const BLOG_POSTS = [
     epId: 'm8wvagMeDQs',
     epN: 8,
     slug: 'risk-in-the-round',
+    seoDescription: 'Notes from our conversation with Sabrina Segal: once risk is the effect of uncertainty on objectives, the tick-box register stops making sense.',
     title: 'Risk in the Round: From Compliance to Strategy, and the Generational Fight',
     excerpt: 'Notes from our conversation with Sabrina Segal, Director of The Risk Collaborative. Once risk is the effect of uncertainty on objectives, the tick-box register stops making sense, and the question becomes who carries the power.',
     readTime: '7 min',
@@ -1299,7 +1310,7 @@ const BLOG_POSTS = [
 
 <blockquote>Those who came before us set the foundation. Our job is to clear out the outdated governance and the nonsense, so the people who come after us can focus on the real problems. This is our generational fight.</blockquote>
 
-<p>The annexes nobody will ever implement, the process fetish, the structures that exist because they have always existed. Clear them out, so the next people can spend their energy on climate, on hunger, on health. Sabrina's answer ran tactical: if the language of risk is the Trojan horse that gets risk sharing and localization into the rooms where funders actually sit, use it. People in power lean in when you say risk. They glaze over at psychology and they run from systems change. Use the entry point you actually have. Kim Kucinskas had her own name for the same move: a crack of opportunity.</p>
+<p>The annexes nobody will ever implement, the process fetish, the structures that exist because they have always existed. Clear them out, so the next people can spend their energy on climate, on hunger, on health. Sabrina's answer ran tactical: if the language of risk is the Trojan horse that gets risk sharing and localisation into the rooms where funders actually sit, use it. People in power lean in when you say risk. They glaze over at psychology and they run from systems change. Use the entry point you actually have. Kim Kucinskas had her own name for the same move: a crack of opportunity.</p>
 
 <p>Thomas Jepson-Lay closed by reducing the whole hour to one shift. Stop managing risk as a compliance strategy. Start managing the risk of not meeting your objectives. Kim called it risk in the round. It is a small reframe with a large door behind it.</p>
 
@@ -1355,11 +1366,11 @@ const BLOG_POSTS = [
 
 <h2>The Productivity Trap</h2>
 
-<p>About three years ago, Ali Al Mokdad ran a small experiment inside an international NGO. He was using AI tools and automation in his grants role and his workload had measurably dropped. He went to his line manager with a documented case. He had about thirty percent of his time back. He proposed reinvesting half of it in HR work on diversity and inclusion, and the other half in raising organisational awareness about AI.</p>
+<p>About three years ago, Ali Al Mokdad ran a small experiment inside an international NGO. He was using AI tools and automation in his grants role and his workload had measurably dropped. He went to his line manager with a documented case. He had about 30% of his time back. He proposed reinvesting half of it in HR work on diversity and inclusion, and the other half in raising organisational awareness about AI.</p>
 
 <p>HR said yes. IT said yes. The line manager said yes. Everyone was excited.</p>
 
-<p>Then NGO culture did what NGO culture does. Within months, the freed time had been filled with three additional roles. Compliance work here. Document review there. The thirty percent that was supposed to go into thoughtful new work was repurposed into "we need someone to cover this." The productivity gain showed up on the org chart as more responsibilities for the same person, not as space.</p>
+<p>Then NGO culture did what NGO culture does. Within months, the freed time had been filled with three additional roles. Compliance work here. Document review there. The 30% that was supposed to go into thoughtful new work was repurposed into "we need someone to cover this." The productivity gain showed up on the org chart as more responsibilities for the same person, not as space.</p>
 
 <p>If AI helps the sector do more with less, the honest question is what happens to the savings. So far, the answer in too many places is the same: the savings get clawed back into workload, and the original case for AI quietly dissolves.</p>
 
@@ -1616,7 +1627,7 @@ const BLOG_POSTS = [
 
 <h2>Locally Led, Or Locally Said?</h2>
 
-<p>The conversation turns inevitably to localization. It always does. Sofia spent a significant part of her career trying to make CARE genuinely locally led, and she's honest about how hard it was, how slow it remains, and how much of the public discourse is performative.</p>
+<p>The conversation turns inevitably to localisation. It always does. Sofia spent a significant part of her career trying to make CARE genuinely locally led, and she's honest about how hard it was, how slow it remains, and how much of the public discourse is performative.</p>
 
 <p>Locally led development isn't a programme model. It's a power transfer. And power, she reminds us, is rarely transferred voluntarily, even by the people who write the strategy documents calling for it.</p>
 
@@ -1746,7 +1757,7 @@ const BLOG_POSTS = [
 
 <p><strong>One:</strong> The word holds, but its centre of gravity moves. The "sector" survives, but the legitimate actors inside it shift dramatically. More local, more federated, less London-Geneva-New York. The institutional language stays; the institutional power moves.</p>
 
-<p><strong>Two:</strong> The word fragments. We stop talking about "the sector" because there is no longer one. We get a humanitarian field, a development field, a localization field, a climate-adjacent field, each with its own identity, donor base, and professional logic. The cluster model dies quietly. New coordination forms emerge.</p>
+<p><strong>Two:</strong> The word fragments. We stop talking about "the sector" because there is no longer one. We get a humanitarian field, a development field, a localisation field, a climate-adjacent field, each with its own identity, donor base, and professional logic. The cluster model dies quietly. New coordination forms emerge.</p>
 
 <p><strong>Three:</strong> The word becomes a brand. "The sector" becomes shorthand for the legacy institutions that survived consolidation. Everyone outside that label does similar work but doesn't claim the title. The word narrows. So does its political weight.</p>
 
@@ -1792,7 +1803,7 @@ const BLOG_POSTS = [
 
 <h2>What We're Going to Talk About</h2>
 
-<p>Political shifts. Shrinking budgets. Power dynamics. Localization. Operational pressure. Leadership that survives versus leadership that lasts. The future of crisis response. The futures, plural. There isn't one.</p>
+<p>Political shifts. Shrinking budgets. Power dynamics. Localisation. Operational pressure. Leadership that survives versus leadership that lasts. The future of crisis response. The futures, plural. There isn't one.</p>
 
 <p>We'll bring guests on. Some of them you'll know. Some you won't. The rule is the same for all of them: come honest, or don't come.</p>
 
@@ -1818,7 +1829,6 @@ const BLOG_POSTS = [
   }
 ];
 
-// Translations placeholder · for true production, would auto-translate via Claude API
 const TRANSLATIONS = {
   en: { name: 'English', dir: 'ltr' },
   fr: { name: 'Français', dir: 'ltr' },
@@ -1846,7 +1856,7 @@ const HOSTS = [
     slug: 'kim-kucinskas',
     live: '#9E3527', // plays /assets/living/people/<slug>.mp4 over <slug>.jpg on the About pages
     role: 'Co-Host',
-    bio: 'Systems thinker connecting strategy and implementation. Based at Humentum in Washington, working on operational change in international development. Spends her time in the messy middle of organisational change. Interested in the difference between strategy on paper and strategy that actually moves a building. Cares about what equitable, locally-led work looks like once the slides are turned off and someone has to choose. A practitioner who keeps asking who the system is currently designed for.',
+    bio: 'Systems thinker connecting strategy and implementation. Based at Humentum in Washington, working on operational change in international development. Spends her time in the messy middle of organisational change. Interested in the difference between strategy on paper and strategy that actually moves a building. Cares about what equitable, locally led work looks like once the slides are turned off and someone has to choose. A practitioner who keeps asking who the system is currently designed for.',
     linkedin: 'https://www.linkedin.com/in/kim-kucinskas/',
     accent: 'crimson'
   },
@@ -1859,7 +1869,7 @@ const HOSTS = [
     live: '#B98516', // plays /assets/living/people/<slug>.mp4 over <slug>.jpg on the About pages
     role: 'Co-Host',
     bio: 'Independent leadership coach for the humanitarian sector. Former senior operational lead across multiple international NGOs. Eighteen years of senior leadership across some of the most demanding humanitarian environments on earth. Now coaches the people who carry that kind of weight. Brings a calm, irreverent, and structural read on what leadership under pressure actually costs, and what it can still do when most of the certainty has left the room.',
-    linkedin: 'https://www.linkedin.com/in/thomas-jepson-lay-1588211b4/',
+    linkedin: 'https://www.linkedin.com/in/thomas-jepson-lay/',
     accent: 'mustard'
   }
 ];

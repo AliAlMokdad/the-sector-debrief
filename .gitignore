@@ -19,3 +19,10 @@ node_modules/
 !assets/wall/*.mp4
 # the short films of the Episodes page (cards, big pictures, the coming series), about 45 MB
 !assets/episodes/*.mp4
+!assets/paint/*.mp4
+# the films of the main page, of the portraits on About and of the coming series
+!assets/home/m/*.mp4
+!assets/living/**/*.mp4
+!assets/series/*.mp4
+# the robot of the Fourth Chair and the three hosts as a comic, for Safari and iPhone (about 9 MB)
+!assets/fourthchair/*.mp4
