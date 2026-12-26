@@ -150,6 +150,9 @@ video.once.on{opacity:1}
 .card.grown{z-index:5}
 .card.grown .pic{transform:translate(var(--dx),var(--dy)) scale(var(--sc))}
 .card.grown .hit{inset:var(--dy) auto auto var(--dx);width:var(--bw);height:var(--bh);border-radius:12px}
+/* an opened card is what can be seen of it and the place it opened from: the arrow at the end of the row beside it stays in reach */
+.card.grown{pointer-events:none}.card.grown :is(.hit,.go){pointer-events:auto}
+.card.grown .hit::after{content:"";position:absolute;inset:min(0px,calc(var(--dy)*-1)) max(0px,calc(var(--dx) + var(--bw) - var(--aw))) min(0px,calc(var(--dy) + var(--bh) - var(--ah))) max(0px,calc(var(--dx)*-1))}
 /* the row of episodes: the title on a colour, and under it everyone who speaks, small and equal */
 .tall .card{width:var(--cw)}
 .card .tile{display:flex;flex-direction:column;align-items:flex-start;aspect-ratio:auto;height:var(--ch);padding:calc(var(--cw)*.075) calc(var(--cw)*.075) calc(var(--cw)*.08);border-radius:12px;isolation:isolate;background:var(--ground);box-shadow:0 16px 40px -18px rgba(8,2,12,.8);transition:opacity var(--fast) linear;color:var(--paper)}
@@ -275,7 +278,7 @@ video.once.on{opacity:1}
 .cinema .wash{position:absolute;inset:-6%;width:112%;height:112%;object-fit:fill;opacity:.34;z-index:-1}
 .screen,.below{width:min(100%,calc((100svh - 146px)*1.7778))}
 .screen{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000 center/cover;box-shadow:0 40px 120px -30px #000}
-.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .3s linear;animation:player 1ms 30s linear forwards}.screen iframe.here{opacity:1;animation:none}@keyframes player{to{opacity:1}}
 .below{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:24px}
 .below>div{min-width:0}
 .below p{font-family:var(--fd);font-size:19px;line-height:1.25;text-wrap:balance}
@@ -348,6 +351,7 @@ video.once.on{opacity:1}
   .veil{background:rgba(12,4,16,.7);transition-duration:var(--slow)}
   .sheet{inset:calc(env(safe-area-inset-top) + 10px) 0 0;padding:0;border-radius:16px 16px 0 0;background:#1d0e25;transform:translate3d(0,102%,0);transition:transform var(--slow) var(--ease);scrollbar-width:none;touch-action:pan-y;will-change:transform}
   .sheet::-webkit-scrollbar{display:none}
+  .sheet{scroll-padding:calc(min(56.25vw,62svh) + 14px) 0 14px}      /* what the keyboard reaches comes to stand below the film */
   .sheet.on{transform:translate3d(0,var(--pull,0px),0)}
   .sheet.held{transition:none}
   .sheet.rise .page{animation:none}
@@ -374,7 +378,7 @@ video.once.on{opacity:1}
   .other{grid-template-columns:128px minmax(0,1fr);gap:14px;padding:0;border-radius:10px;align-items:center}
   .other strong{font-size:16.5px;line-height:1.2}
   .other div>span{display:none}
-  .other div em,.other div i{font-size:13.5px}.other div em{white-space:normal}.other div em{margin:5px 0 0;color:var(--lilac)}
+  .other div em,.other div i{font-size:13.5px}.other div em,.other div i:first-child{white-space:normal}.other div em{margin:5px 0 0;color:var(--lilac)}
   .other>em{display:none}
 
   .finder{padding:0 var(--g) calc(48px + env(safe-area-inset-bottom))}
@@ -391,8 +395,9 @@ video.once.on{opacity:1}
   .hits{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:20px 12px;scroll-margin-top:calc(env(safe-area-inset-top) + 76px)}
   .hits b{font-size:14px}
 
-  .cinema{grid-template-rows:auto auto;align-content:center;padding:max(16px,env(safe-area-inset-top)) 0 max(16px,env(safe-area-inset-bottom));gap:20px}
-  .screen{width:min(100%,calc((100svh - 32px)*1.7778));border-radius:0}
+  .cinema{grid-template-rows:max-content max-content;align-content:center;align-content:safe center;overflow:hidden auto;overscroll-behavior:contain;padding:max(16px,env(safe-area-inset-top)) 0 max(16px,env(safe-area-inset-bottom));gap:20px}
+  .cinema .wash{position:fixed}
+  .screen{width:min(100%,calc((100svh - 104px)*1.7778));border-radius:0}
   .below{width:100%;padding:0 18px;align-items:flex-start}
   .below p{font-size:18px}
 }
@@ -415,6 +420,9 @@ video.once.on{opacity:1}
 @media (max-width:760px) and (max-height:600px) and (max-aspect-ratio:1/1){.bill h2{font-size:clamp(26px,8vw,34px)}.bill .facts{margin-top:9px}.bill .acts{margin-top:14px}.bill .acts>*{height:44px}.bill .face{-webkit-mask-image:linear-gradient(180deg,#000 62%,rgba(0,0,0,.78) 76%,rgba(0,0,0,.26) 90%,transparent);mask-image:linear-gradient(180deg,#000 62%,rgba(0,0,0,.78) 76%,rgba(0,0,0,.26) 90%,transparent)}.bill .face::after{inset:62% 0 0}}
 @media (max-width:415px){.soon .acts>*{padding:0 8px}}
 @media (max-width:389px){.soon .acts>*{font-size:14.5px}}
+/* a phone whose page its reader has made very large: under the film the words first, then Close */
+@media (max-width:760px) and (max-height:470px) and (hover:hover){.screen{width:min(100%,calc((100svh - 128px)*1.7778))}}
+@media (max-width:300px){.cinema{gap:14px;grid-template-columns:minmax(0,1fr)}.below{flex-direction:column;align-items:flex-start;gap:12px}.below p{font-size:16px}}
 @media (max-width:430px){.soon .acts{flex-direction:column}.soon .acts>*{flex:none}}
 
 /* a phone on its side */
@@ -426,20 +434,26 @@ video.once.on{opacity:1}
   .card{width:30vw}.row.tall{--cw:29vw}
   .soon{height:auto;padding:56px var(--g) 44px;margin-top:0}.reel{left:34%}.soon h2{font-size:46px}.soon .acts>*{flex:none;padding:0 24px}
   .hero{display:grid;height:auto;grid-template-columns:1fr 1fr;align-items:start}
+  .sheet{scroll-padding:64px 0 14px}
   .hero .scene{position:relative}
   .hero .scene .box{max-height:none}
   .hero .say{padding-right:64px}
   .other{padding-right:48px}
   .hero .acts{flex-direction:row}.hero .acts>*{width:auto;flex:1}
-  .cinema{grid-template-rows:auto}
+  .cinema{grid-template-rows:auto}.screen{--w:min(calc(100vw - 112px),calc((100svh - 32px)*1.7778));width:var(--w);justify-self:end;margin-right:max(calc((100vw - var(--w))/2),100px)}      /* a small phone: the film makes room for the button beside it */
   .below{position:absolute;right:0;top:0;width:auto;padding:12px}
   .below p{display:none}
 }
+/* a low window on a laptop, or a page its reader has enlarged */
+@media (min-width:761px) and (max-height:470px) and (hover:hover){.screen,.below{width:min(100%,calc((100svh - 168px)*1.7778))}}
+@media (min-width:761px) and (max-height:400px) and (hover:hover){.cinema{grid-template-rows:auto;padding:16px 0}.screen{--w:min(calc(100vw - 112px),calc((100svh - 32px)*1.7778));width:var(--w);justify-self:end;margin-right:max(calc((100vw - var(--w))/2),100px)}.below{position:absolute;right:0;top:0;width:auto;padding:12px}.below p{display:none}}
 @media (min-width:761px){.other div i,.other div .solo{display:none}}
 
 @keyframes near{from{opacity:0;transform:scale(1.06)}}@keyframes up{from{opacity:0;transform:translateY(14px)}}@keyframes back{to{opacity:.16;transform:translate3d(0,30%,0)}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}
+  .cap b{transition:none!important}      /* measured right after its size is set: fit() in episodes.js */
+  .screen iframe:not(.here){animation:player 1ms 30s linear forwards!important}
 }
 
 /* browsers from before the small viewport unit */
@@ -471,3 +485,6 @@ video.once.on{opacity:1}
   .scene .box{height:calc(var(--w)*.5625)}.screen{height:0;padding-bottom:56.25%}
   @media (max-width:760px) and (max-aspect-ratio:1/1){.reel{height:0;padding-bottom:125%}}
 }
+/* letters made large on a phone: picture and words of the other episodes share the width, on a very narrow page they stand one below the other */
+@media (max-width:343px){.other{grid-template-columns:minmax(0,35%) minmax(0,1fr);gap:12px}.other div em{white-space:normal}}
+@media (max-width:250px){.other{grid-template-columns:minmax(0,1fr);gap:8px}.other strong,.other div em{overflow-wrap:anywhere}.facts>span{white-space:normal}.facts span span{display:inline-block;white-space:nowrap;margin:0 14px 0 0!important}#sheet .words h2{font-size:min(28px,11.2vw)}}

@@ -16,7 +16,7 @@ const EP = window.EP, N = EP.length, by = n => EP.find(e => e.n === n);
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const phone = matchMedia('(max-width: 760px), (max-height: 500px) and (pointer: coarse)');
-const upright = matchMedia('(max-width: 760px) and (max-aspect-ratio: 1/1)'), bill = document.getElementById('bill'), billPic = document.getElementById('billPic');
+const upright = matchMedia('(max-width: 760px) and (max-aspect-ratio: 1/1)'), narrow = matchMedia('(max-width: 520px) and (max-aspect-ratio: 1/1)'), bill = document.getElementById('bill'), billPic = document.getElementById('billPic');
 const mouse = matchMedia('(hover: hover) and (pointer: fine)');
 const keyed = el => { try { return el.matches(':focus-visible'); } catch (e) { return true; } };      // Safari before 15.4 does not know the word
 /* everything can be made to stand still, for those who need it; the choice holds for the visit, on every page */
@@ -85,7 +85,7 @@ const theme = t => t === 'Localization' ? 'Localisation' : t;
 const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2v15.6L20 12z"/></svg>';
 const CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
 const nice = t => t.replace(/'/g, '\u2019');
-const ttl = s => esc(s).replace(/ of The Sector Debrief/, '\u00a0of <span class="nw">The Sector Debrief</span>');
+const ttl = s => esc(s).replace(/ of The Sector Debrief/, '\u00a0of <span class="nw" translate="no">The Sector Debrief</span>');
 const facts = e => `<p class="facts"><b>Episode ${e.n}${e.guest ? ' with ' + esc(nice(e.guest)) : ''}</b><span><span>${day(e.date)}</span><span>${esc(e.duration)}</span></span></p>`;
 
 /* ---------- the room: one tiny picture per speaker, blurred when it was made, so nothing is blurred here ---------- */
@@ -150,7 +150,7 @@ function choose() {
   if (document.hidden || !cinema.hidden || !finder.hidden || laid()) return hush();
   if (!sheet.hidden) { const b = $('.hero .mv', sheet); return sheet.classList.contains('there') && seen(b, .35) ? run(b, shown, '') : hush(); }
   if (grown) return run($('.mv', grown), +grown.dataset.n, devicePixelRatio > 1.2 ? '' : '-s');
-  if (phone.matches) return seen(billPic, .3) ? thin() ? hush() : run($('.pan', billPic), EP[0].n, upright.matches ? '-top' : '') : teaser();
+  if (phone.matches) return seen(billPic, .3) ? thin() ? hush() : run($('.pan', billPic), EP[0].n, narrow.matches ? '-top' : '') : teaser();
   if (seen(stage, .4)) return run($('.scene .mv', scenes), EP[0].n, '');
   teaser();
 }
@@ -268,12 +268,13 @@ $('#stAbout').addEventListener('click', () => open(EP[0].n, $('.scene .box', sce
 $('#stWatch').addEventListener('click', () => watch(EP[0].n));
 /* ---------- the phone: the newest episode fills the screen, then rows under the thumb ---------- */
 { const e = EP[0]; bill.style.setProperty('--tone', tone(e.n));
-  billPic.innerHTML = `<span class="pan mv"><picture><source media="${upright.media}" srcset="${m(e.n, 'top')}"><img ${phone.matches ? 'fetchpriority="high"' : 'loading="lazy"'} src="${m(e.n, 'b')}" alt=""></picture></span>`;
+  billPic.innerHTML = `<span class="pan mv"><picture><source media="${narrow.media}" srcset="${m(e.n, 'top')}"><img ${phone.matches ? 'fetchpriority="high"' : 'loading="lazy"'} src="${m(e.n, 'b')}" alt=""></picture></span>`;
   $('#billWords').innerHTML = `<h2 class="${size(e.title)}">${ttl(e.title)}</h2>${facts(e)}`; }
 $('#hdWatch').addEventListener('click', () => watch(EP[0].n));
 [billPic, $('#hdAbout')].forEach(b => b.addEventListener('click', () => open(EP[0].n, null)));
 
 /* ---------- what is coming ---------- */
+narrow.addEventListener('change', () => { hush(); decide(200); });      // the phone is folded or unfolded while the film runs
 const upCard = upright, soon = document.createElement('section');
 soon.className = 'soon'; soon.setAttribute('aria-labelledby', 'soonT');
 soon.innerHTML = `<div class="reel mv"><img alt="" decoding="async"></div>
@@ -329,7 +330,7 @@ ROWS.forEach(([name, list, pic]) => {
       c.addEventListener('pointerleave', () => { armed = null; clearTimeout(growT); if (grown === c) growT = setTimeout(ungrow, 90); });
     }
     /* _w: only the window lost the focus, and hands it back to the card later: no step of the keyboard. _k: the keyboard stands on this card */
-    $('.hit', c).addEventListener('focus', x => { const h = x.target; if (h._w) return void (h._w = false); if (!given && keyed(h) && !phone.matches) { h._k = true; c.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: still.matches ? 'auto' : 'smooth' }); heat(film); point(c, 420); } });
+    $('.hit', c).addEventListener('focus', x => { const h = x.target; if (h._w) return void (h._w = false); if (given || !keyed(h)) return; c.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: still.matches ? 'auto' : 'smooth' }); if (!phone.matches) { h._k = true; heat(film); point(c, 420); } });
     $('.hit', c).addEventListener('blur', x => { const h = x.target; h._w = document.activeElement === h; h._k = false; clearTimeout(growT); if (hot === film) heat(null); if (grown === c) ungrow(); });
     track.append(c);
   });
@@ -365,7 +366,7 @@ function grow(c) {
     go.addEventListener('mousedown', x => x.preventDefault()); go.addEventListener('click', () => { hand($('.hit', c)); watch(e.n); });      // the focus stays with the card, or it would close under the press
     c.insertBefore(b, c.firstChild); c.append(go); b.offsetWidth;
   }
-  c.style.setProperty('--bw', W + 'px'); c.style.setProperty('--sc', W / w); c.style.setProperty('--dx', dx + 'px');
+  c.style.setProperty('--aw', w + 'px'); c.style.setProperty('--ah', c.offsetHeight + 'px'); c.style.setProperty('--bw', W + 'px'); c.style.setProperty('--sc', W / w); c.style.setProperty('--dx', dx + 'px');
   const tall = $('.big', c).offsetHeight, top = Math.max(76, Math.min(t ? r.top + (h - tall) / 2 : r.top - (W * .5625 - h) * .3, innerHeight - tall - 14));      // whole on the screen: clear of the header, clear of the foot
   { const k = c.parentNode, more = Math.max(0, r.top - top - 340), less = Math.max(0, top + tall - r.top - c.offsetHeight - 230);      // room for a card that opens far above or below its row
     k.style.padding = more || less ? `${360 + more}px var(--g) ${260 + less}px` : ''; k.style.margin = more || less ? `${-360 - more}px 0 ${-260 - less}px` : ''; }
@@ -397,6 +398,7 @@ function lockPage(y) {                          // nothing behind an open sheet 
   } else { h.style.overflow = ''; h.style.removeProperty('--sbw'); const p = b.style.position; b.style.cssText = ''; if (p) scrollTo(0, keptY); putBack();
     if (p && innerWidth !== keptW && keptE && keptE.isConnected) { const c = keptE.closest('.card,.bill') || keptE, r = c.getBoundingClientRect(); if (r.height) scrollTo(0, scrollY + r.top - Math.max(70, (innerHeight - r.height) / 2)); } }      // the phone was turned meanwhile: the number belongs to the other side, the card does not
 }
+const slim = () => sheet.style.setProperty('--sbs', sheet.offsetWidth - sheet.clientWidth + 'px');      // the panel's own scrollbar takes room: measured while the panel is there
 function fill(n) {
   const e = by(n); shown = n; document.title = `${e.title} | The Sector Debrief`;
   const listen = `<a href="https://open.spotify.com/${e.spotify ? 'episode/' + e.spotify : 'show/1igMsRaLcEY9DN64GBDKbW'}" target="_blank" rel="noopener">Spotify</a><a href="https://podcasts.apple.com/podcast/id1861790994${e.apple ? '?i=' + e.apple : ''}" target="_blank" rel="noopener">Apple Podcasts</a>`;
@@ -408,23 +410,29 @@ function fill(n) {
       <dl class="side">${e.guest ? `<dt>Guest</dt><dd>${esc(nice(e.guest))}${e.role ? '<br>' + esc(e.role) : ''}</dd>` : ''}<dt>Themes</dt><dd>${e.themes.map(t => `<button type="button" data-t="${esc(theme(t))}">${esc(theme(t))}</button>`).join('')}</dd><dt>Listen</dt><dd>${listen}</dd></dl></div>
     <div class="others"><h3>Other episodes</h3><ol>${EP.filter(o => o.n !== n).map(o => `<li><button class="other" type="button" data-n="${o.n}"><img src="${m(o.n, 'g')}" alt="" loading="lazy" width="800" height="450"><div><strong>${ttl(o.title)}</strong><em${o.guest ? '' : ' class="solo"'}>${o.guest ? `${esc(nice(o.guest))}<i>, </i>` : ''}<i>${esc(o.duration)}</i></em><span>${esc(line(o))}</span></div><em>${esc(o.duration)}</em></button></li>`).join('')}</ol></div>
   </div>`;
-  sheet.style.setProperty('--sbs', sheet.offsetWidth - sheet.clientWidth + 'px');
+  slim();
   $('.watch', sheet).onclick = () => watch(n); $('.shut', sheet).onclick = () => history.back();
   $$('.side [data-t]', sheet).forEach(b => b.onclick = () => find(b.dataset.t));
   $$('.other', sheet).forEach(b => b.onclick = () => { const k = +b.dataset.n; history.replaceState({ v: 'ep', n: k }, '', HOME + '#episode-' + k); swap(k); });
 }
 const tall = matchMedia('(min-width: 761px) and (max-aspect-ratio: 1/1)');
 const glide = { duration: 400, easing: 'cubic-bezier(.32,.72,0,1)' };
+/* a picture wider than the panel ends where the panel ends, and gets there on its way: its edges go straight from the card's to the panel's, or back. Measured in the picture's own size, which grows meanwhile */
+const beyond = (p, h) => { const r = p.right - h.right, l = h.left - p.left; return r > .5 || l > .5 ? [Math.max(0, r), Math.max(0, l)] : null; };
+const cut = ([r, l], v = 1) => `inset(0 ${r * v}px 0 ${l * v}px round ${l ? 20 * v : 0}px ${r ? 20 * v : 0}px 0 0)`;
+const edged = (past, s, out) => Array.from({ length: 11 }, (_, i) => { const e = i / 10; return { clipPath: cut(past, (out ? 1 - e : e) / (s + (1 - s) * e)) }; });
 function flyer(n, a, b, { opt, pic, was, into, soft } = {}) {   // one picture, from where it was to where it will be
   const f = document.createElement('div'), hero = into && into.getBoundingClientRect(); f.className = 'flyer';
   f.style.cssText = `left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px;background-image:url(${m(n, 'w')});${hero ? `--L:${b.left - hero.left}px;--tone:${tone(n)}` : ''}`;
+  const past = hero && beyond(b, hero); if (past) f.style.clipPath = cut(past);
   if (pic) f.append(pic); else f.innerHTML = `<img src="${m(n, 'b')}" alt="">${was ? `<img class="was" src="${was}" alt="">` : ''}`;
   if (into) { if (soft) f.classList.add('soft'); else if (!tall.matches) f.classList.add('melts'); into.insertBefore(f, $('.say', into)); } else document.body.append(f);
+  if (past) f.animate(edged(past, a.width / b.width), { ...glide, ...opt });
   return [f, f.animate([{ transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width})` }, { transform: 'none' }], { ...glide, ...opt })];
 }
 function open(n, el, push = true) {
   if (sheet._end) sheet._end(true); if (!sheet.hidden) return; want = 0; back = here(); from = el; const a = el && spotOf(el), pic = grab(el), im = el && $('img', el), was = im && /-g\./.test(im.src) ? im.src : null; ungrow(); clearTimeout(growT); hush(); nap();
-  fill(n); lockPage(true); sheet.inert = false; veil.hidden = sheet.hidden = false; sheet.scrollTop = 0; sheet.classList.remove('on', 'there');
+  fill(n); lockPage(true); sheet.inert = false; veil.hidden = sheet.hidden = false; slim(); sheet.scrollTop = 0; sheet.classList.remove('on', 'there');
   if (push) history.pushState({ v: 'ep', n }, '', HOME + '#episode-' + n);
   const w = $('.words', sheet), there = () => { if (shown !== n || !sheet.classList.contains('on')) return; sheet.classList.add('there'); decide(40); }, move = !still.matches, fly = move && !phone.matches && a && a.width;
   sheet.classList.toggle('rise', move && !fly); sheet.style.removeProperty('--pull');
@@ -460,7 +468,7 @@ function shut() {
   if (phone.matches) { sheet.classList.remove('held', 'on'); setTimeout(() => done(), still.matches ? 0 : 400); }              // down, from wherever the finger left it
   else if (b && b.width && near && b.bottom > 0 && b.top < innerHeight && !still.matches) {
     const hero = $('.hero', sheet).getBoundingClientRect(), [f, an] = flyer(n, a, b, { pic }), card = src.classList.contains('tile');
-    if (!tall.matches) { const s = a.width / b.width; f.style.setProperty('--tone', tone(n)); f.style.setProperty('--C', hero.width / s + 'px'); f.style.setProperty('--L', (a.left - hero.left) / s + 'px'); f.classList.add('leaves'); }      // it leaves as soft as it stood there, and clears on the way
+    if (!tall.matches) { const s = a.width / b.width; f.style.setProperty('--tone', tone(n)); f.style.setProperty('--C', hero.width / s + 'px'); f.style.setProperty('--L', (a.left - hero.left) / s + 'px'); f.classList.add('leaves'); const past = beyond(a, hero); if (past) f.animate(edged(past, s, 1), glide); }      // it leaves as soft as it stood there, and clears on the way
     left.push(f, sheet.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }));
     $('.hero .scene', sheet).style.visibility = 'hidden'; $$('.say,.body,.others', sheet).forEach(x => x.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: 'forwards' }));      // the picture flies alone
     if (card) f.animate([{ opacity: 1 }, { opacity: 1, offset: .35 }, { opacity: 0, offset: .9 }, { opacity: 0 }], { duration: glide.duration, fill: 'forwards' });                          // and melts into the paint of its card
@@ -493,7 +501,7 @@ let wback = null;
 let playing = 0;
 function watch(n, push = true) {
   if (cinema._end) cinema._end(); if (sheet._end) sheet._end(true); const e = by(n); playing = n; if (!cinema.contains(document.activeElement)) wback = here(); ungrow(); clearTimeout(growT); hush(); nap();
-  cinema.innerHTML = `<img class="wash" src="${dim(n, 'l')}" alt=""><div class="screen" style="background-image:url(${m(n, 'w')})"><iframe title="${esc(e.title)}" src="https://www.youtube-nocookie.com/embed/${e.youtube}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+  cinema.innerHTML = `<img class="wash" src="${dim(n, 'l')}" alt=""><div class="screen" style="background-image:url(${m(n, 'w')})"><iframe title="${esc(e.title)}" src="https://www.youtube-nocookie.com/embed/${e.youtube}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen onload="this.classList.add('here')"></iframe></div>
     <div class="below"><div><p>${ttl(e.title)}</p>${facts(e)}</div><button type="button">Close</button></div>`;
   cinema.setAttribute('aria-label', `Watch episode ${n}, ${e.title}`);
   cinema.hidden = false; cinema.offsetWidth; cinema.classList.add('on'); if (sheet.hidden) lockPage(true); sheet.inert = true;
@@ -549,7 +557,7 @@ function unfind() {
   if (finder.hidden || finder._end) return; clearTimeout(askT); finder.classList.remove('on'); sheet.inert = false; if (sheet.hidden) lockPage(false); const t = setTimeout(finder._end = () => { clearTimeout(t); finder._end = null; finder.hidden = true; decide(); }, still.matches ? 0 : 300);
   const to = fback && fback.isConnected && fback !== document.body && !finder.contains(fback) ? fback : sheet.hidden ? $('#findOpen') : $('.shut', sheet); if (to) to.focus({ preventScroll: true });
 }
-$('#findOpen').addEventListener('click', () => find());
+$('#findOpen').addEventListener('click', () => find()); if (window.sought) setTimeout(() => { if (finder.hidden && sheet.hidden) find(); }, 0);      // pressed before this script was there
 
 /* ---------- back, escape, arrows ---------- */
 history.scrollRestoration = 'manual'; window.ownPlace = true;                 // the page is put back by hand, exactly where it was; js/frame.js, which comes after, leaves it so

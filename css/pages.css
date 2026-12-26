@@ -160,8 +160,8 @@ main .next.plain{display:block;text-decoration:none}
 .plumhead.slim.for-episode{padding-bottom:clamp(104px,16vh,190px)}
 .episode{padding:0 var(--x) clamp(76px,13vh,160px)}
 .doc-video{position:relative;z-index:1;margin-top:clamp(-140px,-11.4vh,-66px);aspect-ratio:16/9;background:var(--night) center/cover;border-radius:4px;overflow:hidden}
-.doc-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .35s .25s linear;animation:player 1ms 4s linear forwards}
-.doc-video iframe.here{opacity:1}@keyframes player{to{opacity:1}}
+.doc-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .35s .25s linear;animation:player 1ms 30s linear forwards}
+.doc-video iframe.here{opacity:1;animation:none}@keyframes player{to{opacity:1}}
 .tell{display:grid;grid-template-columns:minmax(0,calc(var(--read)*34)) minmax(max-content,1fr);gap:0 clamp(40px,5vw,110px);margin-top:clamp(36px,5.8vh,70px)}
 .tell .about{font-size:var(--read);line-height:1.62;text-wrap:pretty}
 .tell .themes{margin-top:1.1em;font-weight:500;color:var(--soft)}
@@ -179,7 +179,7 @@ main .all a{display:inline-block;padding:.4em 0}
 .doc-transcript{display:grid;grid-template-columns:minmax(0,calc(var(--read)*34)) minmax(250px,1fr);grid-template-rows:auto auto 1fr;gap:0 clamp(40px,5vw,110px);margin-top:clamp(70px,11.5vh,140px)}
 .doc-transcript>h2{grid-column:1/-1;font-family:var(--fd);font-variation-settings:"SOFT" 60,"WONK" 0,"opsz" 144;font-weight:820;font-size:clamp(42px,4.4vw,84px);line-height:.95;letter-spacing:-.04em}
 .tr-note{grid-column:1;margin-top:1.1em;color:var(--soft);text-wrap:balance}
-.tr-jump{grid-column:2;grid-row:2/4;align-self:start;position:sticky;top:86px;max-height:calc(100vh - 110px);overflow:auto;scrollbar-width:thin;scrollbar-color:#B9A4BE transparent;margin:1.1em 0 0 -4px;padding:0 4px 4px}
+.tr-jump{grid-column:2;grid-row:2/4;align-self:start;position:sticky;top:86px;max-height:calc(100vh - 110px);overflow:auto;scrollbar-width:thin;scrollbar-color:#B9A4BE transparent;margin:1.1em -4px 0 -8px;padding:0 8px 8px}
 .tr-jump-h{font-weight:600}
 .tr-jump li{margin-top:.3em}
 .tr-jump a{display:block;padding:.28em 0;font-size:16px;line-height:1.36;text-decoration:none;text-wrap:balance}
@@ -207,6 +207,8 @@ main .tr-ts{font-size:15.5px;font-feature-settings:"tnum";color:var(--soft);text
 .one-screen .for-audience{padding-top:56px;height:100vh;height:100dvh;box-sizing:border-box}
 .one-screen #audience-frame{height:100%}
 .one-screen .for-audience~#listen.fin{display:none}
+/* printed from a phone: what is open there, as wide as the phone and in its whole length */
+@media print{.one-screen,.one-screen body{height:auto;overflow:visible}.one-screen .for-audience{height:auto;overflow:clip;padding-top:0;background:none}.one-screen #audience-frame{width:var(--wide,390px);height:var(--tall,3400px);margin:0 auto;background:none}body:has(.for-audience) #bar{display:none}}
 
 /* ---- an address that does not exist ---- */
 .plumhead.lost{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
@@ -217,7 +219,7 @@ main .tr-ts{font-size:15.5px;font-feature-settings:"tnum";color:var(--soft);text
 /* what a mouse does over a thing stays with the mouse */
 @media (hover:hover){
   .card:hover .cover>*,.next:hover :is(.cover,.still)>*{transform:scale(1.025)}
-  .card:hover :is(h2,h3),.next:hover b,.pager a:hover b,.tr-jump a:hover,main .tr-name:hover{text-decoration:underline 1.5px;text-underline-offset:.16em}
+  .card:hover :is(h2,h3),.next:hover b,.pager a:hover b,.tr-jump a:hover,main .tr-name:hover,.card:hover :is(h2,h3) .ph,.next:hover b .ph,.pager a:hover b .ph{text-decoration:underline 1.5px;text-underline-offset:.16em}
   .painting-band:hover .painting-pic img{transform:scale(1.012)}
   .prose a:hover,.person .go a:hover,.go a:hover,.state .lead a:hover,.hear a:hover span,.all a:hover,.quiet a:hover,.tr-note a:hover,main .tr-ts:hover{text-decoration-thickness:2px}
 }
@@ -364,4 +366,6 @@ main .tr-ts{font-size:15.5px;font-feature-settings:"tnum";color:var(--soft);text
 }
 .nb{white-space:nowrap}
 /* the page made twice as large on a phone */
-@media (max-width:239px){.tell .hear span{white-space:normal}#hosts-grid .host-avatar{width:150px;height:150px}#guests-grid .host-avatar{--q:140px}}
+@media (max-width:280px){.tell .hear span{white-space:normal}}
+@media (max-width:239px){.nb,.plumhead .facts a,.facts a{white-space:normal}#hosts-grid .host-avatar{width:150px;height:150px}#guests-grid .host-avatar{--q:140px}}
+@media (max-width:300px){#guests-grid .person h3{font-size:min(28px,9.3vw)}}

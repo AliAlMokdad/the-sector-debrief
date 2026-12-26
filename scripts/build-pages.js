@@ -303,7 +303,7 @@ const BLOG_COVER_THEMES = {
 };
 // own: on the essay's own page, where the cover has a name; next to the title of a card it is decoration
 // a title turns after its first phrase ("If Not Us, Then Who?") and never inside the name of the show
-const phrased = t => { const at = t.search(/[.:?]\s/), nw = x => say(x).replace(/( of)? (The Sector Debrief)/, (m, of, name) => (of ? '&nbsp;of ' : ' ') + '<span class="nw">' + name + '</span>'); return at < 0 ? nw(t) : `<span class="ph">${nw(t.slice(0, at + 1))}</span> ${nw(t.slice(at + 2))}`; };
+const phrased = t => { const at = t.search(/[.:?]\s/), nw = x => say(x).replace(/( of)? (The Sector Debrief)/, (m, of, name) => (of ? '&nbsp;of ' : ' ') + '<span class="nw" translate="no">' + name + '</span>'); return at < 0 ? nw(t) : `<span class="ph">${nw(t.slice(0, at + 1))}</span> ${nw(t.slice(at + 2))}`; };
 function blogCoverSVG(post, own) {
   if (post.cover) return `<img src="/${esc(post.cover)}" alt="${own ? esc(post.title) : ''}" width="${post.coverW || 1280}" height="${post.coverH || 720}"${own ? '' : ' loading="lazy"'}/>`;
   const n = Number.isFinite(Number(post.epN)) ? Number(post.epN) : 1;

@@ -22,14 +22,14 @@ const TL = { hinge: [.02, .47], size: [.03, .42], line: [.03, .42], climb: [.34,
 const TP = { hinge: [.06, .39], size: [.015, .35], line: [.075, .35], climb: [.31, .46], swing: [9, 10], named: .46, n: [[.38, .66, .78, 1.05], [.97, 1.25, 1.39, 1.66], [1.58, 1.86, 3.1, 3.2]], run: 2, last: 1.93 };
 
 function measure() {
-  const W = stage.clientWidth, small = upright.matches; H = stage.clientHeight; T = small ? TP : TL; U = Math.min(W * .01, H * .016); PU = Math.min(W * .01, H * .005); root.style.setProperty('--run', T.run);
+  const W = stage.clientWidth, small = upright.matches; H = stage.clientHeight; T = small ? TP : TL; U = Math.min(W * .01, H * .016); PU = Math.min(W * .01, H * .005, (H - 100) * .0061); root.style.setProperty('--run', T.run);
   const at = e => { let x = 0, y = 0, o = e; while (o && o !== stage) { x += o.offsetLeft; y += o.offsetTop; o = o.offsetParent; } return { x, y, w: e.offsetWidth, h: e.offsetHeight }; };
   /* where the letters of a parked figure or label really stand (y: the middle of its first line), so that nothing jumps when the big one hands over to it */
   const O = stage.getBoundingClientRect(), box = e => { const g = document.createRange(); g.selectNodeContents(e); const r = e.getBoundingClientRect(), l = g.getClientRects()[0]; return { x: r.left - O.left, y: l.top + l.height / 2 - O.top, w: r.width, h: r.height }; }, size = e => { const c = getComputedStyle(e); return [c.width, c.height, c.letterSpacing].map(q => parseFloat(q) || 0); };
   const fs = e => parseFloat(getComputedStyle(e).fontSize), k = small ? fs(brand) / fs(mast) : fs(spine) / fs(mast); let P;
   if (small) hush(() => { const was = bar.className; bar.className = 'bar over hush'; const r = B[0].getBoundingClientRect(); P = { x: r.left, y: r.top + (r.height - fs(brand) * .785) / 2 }; bar.className = was; });
   else { P = { x: 1.9 * U + spine.offsetHeight, y: Math.max(74, (H + 44 - spine.offsetWidth) / 2) }; spine.style.transform = `translate(${P.x}px,${P.y}px) rotate(90deg)`; }
-  const L = small ? B : S, m0 = at(M[0]), heads = 52 + 60.5 * PU, foot = small ? H - at($('#sums')).y + 7.5 * PU : 0;
+  const L = small ? B : S, m0 = at(M[0]), heads = 52 + 60.5 * PU, foot = small ? H - at($('#sums')).y + (H < 520 ? 2.5 : 7.5) * PU : 0;
   const m = M.map((e, i) => { const a = at(e); return { x: a.x, y: a.y, rx: a.x - m0.x, ry: a.y - m0.y, w: a.w, lx: (L[i].offsetLeft - L[0].offsetLeft) / k }; });
   G = {
     small, W, P, k, m0, m, drift: W < 720 || H < 471 ? 0 : 3.3 * U,
@@ -76,13 +76,16 @@ function lay() {
 }
 /* where a sweep ends, however strong it is: at the next picture of the opening, at the head of the next page, and at the foot of one that is taller than the screen, which is read freely in between */
 const stopsE = document.createElement('div'); stopsE.id = 'stops'; stopsE.setAttribute('aria-hidden', 'true');
+let tight = false;
 function places(V) {
   const full = Math.max(V, innerHeight, stopsE.offsetHeight), L = rests().map(r => [whole(r * V), 0]);
   sheets.forEach(s => { const more = s.h - full > 6; L.push([s.y, more ? s.h : 0]); if (more) L.push([s.y + s.h - full, 0]); });
+  /* a page only a little taller than the screen (letters the reader has made large, long translated words) would be jumped over by one sweep: then nothing is held, and every page is read like any other */
+  tight = sheets.slice(0, -1).some(s => s.h - full > 6 && s.h < 1.5 * full); if (tight) root.classList.remove('sweeps');          // once there is room again, the next touch brings it back
   const t = L.map(([y, h]) => `<i style="top:${y}px;height:${h}px"></i>`).join(''); if (stopsE.was !== t) { stopsE.was = t; stopsE.innerHTML = t; }
 }
 const natural = e => { const s = sheets.find(s => s.e === e || s.e.contains(e)); return s ? (s.e === e ? s.y : s.y + e.getBoundingClientRect().top - s.e.getBoundingClientRect().top) : e.getBoundingClientRect().top + scrollY; };
-let y0 = 0, gone = 0;
+let y0 = 0, gone = 0, away = 0; const lowly = matchMedia('(max-height: 470px) and (min-aspect-ratio: 1/1), (max-height: 600px) and (max-width: 600px)');
 /* over the cover the bar is a part of it, further down it has a ground of its own; it changes while it is out of sight, or else the name goes first and the links glide to their new places */
 function dress(over, unseen) {
   if (unseen) { hush(() => bar.classList.toggle('over', over)); return; }
@@ -96,6 +99,8 @@ function roll() {
   if (over !== bar.classList.contains('over') && (unseen || show || !off)) dress(over, unseen);
   if (show) bar.classList.remove('off'); else if (y > y0 + 4 && !off) { bar.classList.add('off'); gone = performance.now() + 450; }
   if (Math.abs(y - y0) > 4 || y < end) y0 = y;
+  /* on a low screen (a phone held sideways, a very small one) the bar would stay on the first line or on the film of the page that stands there: there it goes again by itself after a moment */
+  if (lowly.matches && y >= end && !bar.classList.contains('off')) { clearTimeout(away); away = setTimeout(() => { if (lowly.matches && scrollY >= end && !bar.matches(':hover,:focus-within') && !root.classList.contains('menu-open')) { bar.classList.add('off'); gone = performance.now() + 450; } }, 2200); }
   three.forEach(p => move(p, y < sheets[0].y - 2));
   sheets.forEach((s, i) => { if (!s.p) return; const next = sheets[i + 1]; s.seen = y > s.y - .97 * H && (!next || y < next.y - 2); move(s.p, s.seen); if (!s.seen && s.hear) { s.hear.stop(); s.hear.drop(); } });
   /* whoever is on the page gets the line first; the neighbours and the voice load after, and whoever has gone makes room */
@@ -110,18 +115,21 @@ let wide = innerWidth, tall = stage.clientHeight, spot = null, turned = 0;
 /* the page somebody is on, how far into it (a), and how far the next one lies over it already (b): kept while the window changes, so that a phone that is turned shows the same page again */
 const mark = () => { const y = scrollY, i = sheets.findIndex((s, k) => y >= s.y - 2 && (!sheets[k + 1] || y < sheets[k + 1].y - 2)); if (i < 0) { spot = { r: calm ? -1 : near24(rests(), y) }; return; } const s = sheets[i], w = Math.max(0, s.h - H), d = y - s.y; spot = { i, a: w ? clamp(d / w) : 0, b: Math.max(0, d - w) / H }; };
 const refit = () => { if (!spot) mark(); const m = spot, s = sheets[m.i]; clearTimeout(turned); turned = setTimeout(() => { turned = 0; }, 500); fit(true); const to = s ? whole(s.y + m.a * Math.max(0, s.h - H) + m.b * H) : m.r > 0 ? rests()[m.r] * H : -1; if (to >= 0) { scrollTo({ top: to, behavior: 'instant' }); if (!calm) { cur = tgt = clamp(scrollY / H, 0, T.run + 1); draw(cur); } } roll(); };
-addEventListener('resize', () => { if (innerWidth === wide && hand.matches && Math.abs(stage.clientHeight - tall) < 2) return; wide = innerWidth; tall = stage.clientHeight; if (own) { cancelAnimationFrame(own); own = 0; } refit(); });
+/* a style sheet that came late sends the same note (AGAIN in scripts/parts.js): the screen has kept its size then, but everything has to be measured again */
+addEventListener('resize', e => { if (e.isTrusted && innerWidth === wide && hand.matches && Math.abs(stage.clientHeight - tall) < 2) return; wide = innerWidth; tall = stage.clientHeight; if (own) { cancelAnimationFrame(own); own = 0; } refit(); });
 /* Safari tells only a moment later that the phone was turned */
 if (upright.addEventListener) upright.addEventListener('change', refit);
 /* a page that the browser translates gets longer and shorter words: everything takes its measure anew once they stand there and nobody is scrolling */
 { let t = 0; const later = () => { clearTimeout(t); t = setTimeout(() => { if (own || held || going && !calm) later(); else refit(); }, 400); }; new MutationObserver(l => { if (l.some(m => [...m.addedNodes].some(n => n.nodeName === 'FONT'))) later(); }).observe(document.body, { childList: true, subtree: true }); }
 /* whoever stops halfway never sees a half finished picture: the opening goes on by itself to the next place where everything stands (or back to one just passed over); a touch, the wheel or a key takes over at once */
+/* Safari may run this file before the style sheets have come: then nothing moves by itself yet, and everything is measured once more as soon as they are there */
+const undressed = () => $$('link[rel=stylesheet]').some(l => !l.sheet); $$('link[rel=stylesheet]').filter(l => !l.sheet).forEach(l => ['load', 'error'].forEach(k => l.addEventListener(k, () => fit(), { once: true })));
 let own = 0, aim = 0, held = false, idle = 0, going = false, way = 1, ya = scrollY, yb = scrollY; const ends = 'onscrollend' in window;
 const rests = () => T.last ? [0, ...T.n.slice(0, 2).map(n => (n[1] + .06 + n[2]) / 2), Math.max(T.n[2][1] + .005, Math.min(T.last, T.run - Math.max(0, stopsE.offsetHeight - H) / H - .008))] : [0, ...T.n.map(n => (n[1] + .06 + n[2]) / 2), T.n[2][3] + .01], near24 = (R, y) => R.findIndex(r => Math.abs(r * H - y) < 24);
 const ended = ms => { clearTimeout(idle); idle = setTimeout(settle, ms); };
 function settle() {
   if (snaps() && !held) going = false;      /* there the browser itself brings the page to its place */
-  if (calm || snaps() || own || held || document.hidden || cover.hold || $('dialog[open]') || root.classList.contains('menu-open')) return; const y = scrollY, R = rests(); going = false; if (y >= R[R.length - 1] * H) return;
+  if (calm || undressed() || snaps() || own || held || document.hidden || cover.hold || $('dialog[open]') || root.classList.contains('menu-open')) return; const y = scrollY, R = rests(); going = false; if (y >= R[R.length - 1] * H) return;
   let i = near24(R, y); if (i < 0) { const h = R.findIndex(r => r * H > y), l = h - 1, a = y - R[l] * H, b = R[h] * H - y; i = way > 0 ? (ya < R[l] * H - 40 && a < b ? l : h) : (ya > R[h] * H + 40 && b < a ? h : l); }
   const to = whole(R[i] * H); if (Math.abs(to - y) >= 1) travel(to, 460, 1000);
 }
@@ -146,8 +154,11 @@ addEventListener('keydown', e => {
   const from = own ? aim : scrollY, S = stops(), n = d > 0 ? S.find(v => v[0] > from + 24) : S.reverse().find(v => v[1] < from - 24); if (!n) { halt(e); return; }
   e.preventDefault(); clearTimeout(idle); going = false; way = d; travel(whole(n[d > 0 ? 1 : 0]), 420, 620);
 });
-addEventListener('touchstart', () => { held = true; if (sweeps) root.classList.add('sweeps'); halt(); }, { passive: true }); if (sweeps) ['keydown', 'wheel'].forEach(k => addEventListener(k, () => root.classList.remove('sweeps'), { capture: true, passive: true }));      /* keys and wheels scroll freely */ ['touchend', 'touchcancel'].forEach(k => addEventListener(k, e => { held = e.touches.length > 0; ended(160); }, { passive: true }));
-if (sweeps) document.body.append(stopsE); P.after = roll; fit(); if (document.fonts) document.fonts.ready.then(fit); addEventListener('load', fit);
+addEventListener('touchstart', () => { held = true; if (sweeps && !tight) root.classList.add('sweeps'); halt(); }, { passive: true }); if (sweeps) ['keydown', 'wheel'].forEach(k => addEventListener(k, () => root.classList.remove('sweeps'), { capture: true, passive: true }));      /* keys and wheels scroll freely */ ['touchend', 'touchcancel'].forEach(k => addEventListener(k, e => { held = e.touches.length > 0; ended(160); }, { passive: true }));
+if (sweeps) document.body.append(stopsE); P.after = roll; fit();
+/* lettering and pictures arrive while somebody may already be scrolling: the pages are measured again only once nobody is, or the sweep under the finger would lose its aim */
+const busyNow = () => !calm && (held || going), calmly = () => { if (busyNow()) setTimeout(calmly, 200); else fit(); };
+if (document.fonts) document.fonts.ready.then(calmly); addEventListener('load', calmly);
 /* once the three on the cover are there, or as soon as somebody scrolls on, the pictures of all the guests come in, before anything else: also who scrolls fast finds everybody there; and who is quicker still sees them come up softly */
 if (!net.saveData) addEventListener('load', () => { const t = performance.now(), id = setInterval(() => { if (stills || P.paused || scrollY > 8 || performance.now() - t > 25000 || three.every(p => p.full)) { clearInterval(id); rest(); } }, 100); });
 function rest() {
@@ -156,8 +167,8 @@ function rest() {
   $$('.sheet img[loading=lazy]').forEach(i => { i.loading = 'eager'; });
 }
 /* the cover sets itself once its lettering and the three are there, so that nothing is seen twice; it waits four seconds at the most, and the painting comes when it comes; whoever comes back into the middle finds everything in its place */
-const come = i => i.decode().catch(() => {}); come(wall).then(() => wall.classList.add('in'));
-if (calm) root.classList.add('go'); else Promise.race([Promise.all([document.fonts.load('820 40px "SD Serif"'), ...$$('img', cast).map(come)]).catch(() => {}), new Promise(r => setTimeout(r, 2800))]).then(() => { fit(); root.classList.toggle('mid', cur > .02); root.classList.add('go'); });
+const come = i => i.decode().catch(() => {}); /* the script came so late that the style sheet has already put the finished cover there: it stays as it stands */ const stood = () => { const s = getComputedStyle(mast); if (!calm && !root.classList.contains('go') && s.animationName === 'wait' && +s.opacity > .5) root.classList.add('stood'); }; stood(); come(wall).then(() => { stood(); wall.classList.add('in'); });
+if (calm) root.classList.add('go'); else Promise.race([Promise.all([document.fonts.load('820 40px "SD Serif"'), ...$$('img', cast).map(come)]).catch(() => {}), new Promise(r => setTimeout(r, 2800))]).then(() => { if (busyNow()) { measure(); draw(cur); calmly(); } else fit(); stood(); root.classList.toggle('mid', cur > .02); root.classList.add('go'); });
 window.cover = { at: () => cur, run: () => T && T.run, H: () => H, sheets, whole };
 
 /* a link inside the page goes to where that page lies, also when it is under others; so does the keyboard, and the figures of the cover are reached where they have taken their place */
@@ -216,6 +227,7 @@ sheets.forEach(s => {
   s.hear = { stop, drop() { const v = s.p.s; if (!v || talking === s) return; s.p.s = null; s.p.classList.remove('speaks', 'hears'); v.removeAttribute('src'); v.load(); v.remove(); } };
   b.addEventListener('click', () => {
     if (talking === s) { stop(); return; } if (talking) talking.hear.stop(true);      /* never two voices at once */
+    { /* the face that speaks is on the screen, also when the next page already lies over it (end < 0) */ const r = s.p.getBoundingClientRect(), end = s.y + s.h - innerHeight - scrollY, over = end < 0 && r.bottom - innerHeight - end > 12, low = over ? end : Math.min(r.bottom - innerHeight, end); if (upright.matches && !snaps() && (over || low > 12)) scrollBy({ top: low, behavior: calm ? 'auto' : 'smooth' }); }
     clearTimeout(told); word.textContent = own; talking = s; b.classList.add('on', 'waits'); b.setAttribute('aria-pressed', 'true'); clearTimeout(dog); dog = setTimeout(fail, 20000);      /* nobody waits for ever */
     if (stills) { read(); return; }
     const v = said(s.p); if (v.error) v.load(); if (v.currentTime) v.currentTime = 0; s.p.classList.add('hears'); v.onended = stop; v.onpause = () => { if (talking === s && v.paused && !v.ended && !v.error) stop(); }; v.onerror = () => { if (talking === s) { s.p.classList.remove('speaks'); read(); } };

@@ -50,7 +50,7 @@ const ALSO = [
   ['gf', 'grep.fm', 'https://grep.fm/podcasts/the-sector-debrief/'],
   ['pf', 'Podfollow', 'https://podfollow.com/the-sector-debrief/view'],
 ];
-const place = ([id, name, url]) => `<li><a href="${url}" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#${id}"/></svg><span>${name}</span></a></li>`;
+const place = ([id, name, url]) => `<li><a href="${url}" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#${id}"/></svg><span translate="no">${name}</span></a></li>`;
 const marks = () => fs.readFileSync(path.join(__dirname, 'marks.svg'), 'utf8').trim().replace('<svg ', '<svg class="sprite" aria-hidden="true" ');
 const where = () => `<ul class="where" id="where">
       ${ON.map(place).join('\n      ')}
@@ -63,10 +63,24 @@ const where = () => `<ul class="where" id="where">
 const SOFT = '<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>';
 // where the script of the bar does not arrive, the page stands there as it does without scripts: with its links instead of a menu that does not answer
 const LOST = "var l=document.createElement('link');l.rel='stylesheet';l.href='/css/noscript.css';document.head.appendChild(l)";
+// what a broken line has kept back is asked for again (a train, a lift): a picture by itself, from the second time on under an address that Safari does not yet know as a failure. A style sheet is fetched until it can be had and takes its place in the open page. For a script the page is opened anew, once, and only if nobody has gone on with it
+const AGAIN = `<script>(function(){var W=[1500,3e3,6e3,12e3,24e3,4e4],P=[],Q={},used=0,late=0,K='sd-again:'+location.pathname;try{window.fresh=sessionStorage.getItem(K)}catch(e){}
+  function add(u,k){return u+(u.indexOf('?')<0?'?':'&')+'again='+k}
+  function put(e,a,k){var s=e.getAttribute(a);if(!s)return;s=s.replace(/[?&]again=\\d+/g,'');e.removeAttribute(a);e.setAttribute(a,k<2?s:s.replace(/[^\\s,]+\\.(webp|jpe?g|png)[^\\s,]*/g,function(u){return add(u,k)}))}
+  function pic(t){if(!t.getAttribute('src')||!t.isConnected||!t.complete||t.naturalWidth)return;var p=t.parentNode,k=t.lost;if(p.nodeName=='PICTURE')p.querySelectorAll('source').forEach(function(s){put(s,'srcset',k)});put(t,'srcset',k);put(t,'src',k)}
+  function anew(){for(var u in Q)return;try{if(sessionStorage.getItem(K)||document.querySelector('dialog[open]')||used||scrollY>40)return;sessionStorage.setItem(K,1);history.scrollRestoration='manual'}catch(e){return}location.reload()}
+  function dress(e,u){var n=e.cloneNode();n.onload=function(){[0,400].forEach(function(t){setTimeout(function(){dispatchEvent(new Event('resize'))},t)})};n.href=u;e.replaceWith(n)}
+  function get(u){var q=Q[u],l,a;if(!q||q.on)return;clearTimeout(q.t);q.on=1;q.k++;l=q.e.nodeName=='LINK';a=l?add(u,q.k):u;fetch(a).then(function(r){if(!r.ok)throw 0;delete Q[u];if(l)dress(q.e,a);else late=1;if(late)anew()}).catch(function(){if(Q[u]){q.on=0;q.t=setTimeout(get,W[Math.min(q.k,5)],u)}})}
+  function all(){P.splice(0).forEach(pic);for(var u in Q)get(u)}
+  addEventListener('error',function(e){var t=e.target,n=t&&t.nodeName,k,u;if(n=='IMG'){k=t.lost=(t.lost||0)+1;P.push(t);if(W[k-1])setTimeout(pic,W[k-1],t)}else if((n=='SCRIPT'&&!t.async||n=='LINK'&&t.rel=='stylesheet')&&(t.src||t.href||'').indexOf(location.origin)==0){u=(t.src||t.href).replace(/[?&]again=\\d+/,'');Q[u]={e:t,k:0,t:setTimeout(get,1500,u)}}},true);
+  addEventListener('online',all);document.addEventListener('visibilitychange',function(){if(!document.hidden)all()});
+  ['pointerdown','keydown','wheel','touchstart'].forEach(function(n){addEventListener(n,function(){used=1},{passive:true})});
+  addEventListener('load',function(){if(window.fresh&&!window.ownPlace)setTimeout(function(){history.scrollRestoration='auto'},300);for(var u in Q)return;try{sessionStorage.removeItem(K)}catch(e){}})})()</script>`;
 // what a page needs in its head. more: the page's own style sheets and scripts, which come after the shared ones
 const head = (...more) => `<meta name="color-scheme" content="only light"/>
   <link rel="preload" href="/assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin/>
   ${SOFT}
+  ${AGAIN}
   ${[css('css/frame.css'), ...more.filter((p) => p.endsWith('.css')).map(css), js('js/frame.js').replace('></script>', ` onerror="${LOST}"></script>`), ...more.filter((p) => p.endsWith('.js')).map(js)].join('\n  ').replace(/="(css|js|assets)\//g, '="/$1/')}
   <noscript><link rel="stylesheet" href="/css/noscript.css"/></noscript>`;
 
@@ -77,7 +91,7 @@ function bar(active, { over, find, home, still, within } = {}) {
   const a = ([key, href, label]) => `<a href="${href}"${key === active ? ` aria-current="${within ? 'true' : 'page'}"` : ''}>${label}</a>`;
   return `<header class="bar${over ? ' over' : still ? ' tall' : ''}" id="bar"${home || still ? ' data-own' : ''}>
   <a class="mark" href="${home ? '#top" aria-label="The Sector Debrief, back to the cover' : '/'}"><img src="/assets/episodes/mark.webp" alt="" width="34" height="34"/><span translate="no">The Sector Debrief</span></a>${find ? `
-  <button class="find" id="findOpen" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Find</span></button>` : ''}
+  <button class="find" id="findOpen" type="button" onclick="window.sought=1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Find</span></button>` : ''}
   <nav id="nav" aria-label="Main">
     ${LINKS.map(a).join('\n    ')}
   </nav>
@@ -133,7 +147,7 @@ const plumhead = (inside, cls = '') => `<header class="plumhead${cls ? ' ' + cls
 const NEWEST = JSON.parse(fs.readFileSync(path.join(__dirname, 'newest.json'), 'utf8'));
 const esc = (s) => curl(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 function home() {
-  const five = EPISODES.slice(0, 5).map((e) => ({ ...e, ...(NEWEST[e.n] || {}), title: (NEWEST[e.n] || {}).title || esc(e.title), plain: e.title })), [last] = five;
+  const five = EPISODES.slice(0, 5).map((e) => ({ ...e, ...(NEWEST[e.n] || {}), title: ((NEWEST[e.n] || {}).title || esc(e.title)).replace(/The(&nbsp;| )Sector(&nbsp;| )Debrief/, '<span class="nw" translate="no">The Sector Debrief</span>'), plain: e.title })), [last] = five;
   const figures = `<b>${STATS.countries}</b><b>${STATS.views}</b><b>${STATS.episodes}</b>`, show = five.map((e, i) => `<img src="/assets/episodes/${e.n}-b.webp${EP_V}" alt="" width="1600" height="900" data-n="${e.n}" loading="lazy" style="--x:${e.x || 50}%${e.dim ? `;background-image:url(data:image/webp;base64,${e.dim})` : ''}"/>`);
   return {
     'home:marks': `\n${marks()}\n`,
@@ -144,7 +158,7 @@ function home() {
       <li><a href="/audience/"><b>${STATS.views}</b> <span>listeners <i>and viewers</i></span></a></li>
       <li><a href="/episodes/"><b>${STATS.episodes}</b> <span>episodes</span></a></li>
     </ul>`,
-    'home:play': `<a class="play" id="play" data-opens href="/episodes/${last.slug}/" data-yt="${last.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10-6.5z"/></svg><span><b>${last.play || last.title}</b>Watch Episode ${last.n}</span></a>`,
+    'home:play': `<a class="play" id="play" data-opens href="/episodes/${last.slug}/" data-yt="${last.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10-6.5z"/></svg><span><b>${last.play ? last.play.replace(/The&nbsp;Sector.*Debrief/, '<bdi translate="no">$&</bdi>') : last.title}</b>Watch Episode ${last.n}</span></a>`,
     'home:newest': `<div class="show" id="show" aria-hidden="true">${show.join('')}</div>
       <div class="index">
         <h2 id="listT">Newest episodes</h2>
@@ -167,7 +181,7 @@ const line = (html) => `\n${html}\n`;
 const series = (here) => ({ 'frame:head': line(head('assets/series/series.css', 'assets/series/series.js').replace(SOFT + '\n  ', '')      // these two pages carry it at their very top
    .replace(/(series\.js\?v=\w+" defer)/, `$1 onerror="document.documentElement.classList.remove('js')"`)), 'frame:bar': line(bar('series', { still: true, within: here === 'true' })), 'frame:letter': line(letter()) });
 const HAND = () => ({
-  'index.html': { 'frame:head': `\n  ${head('css/home.css', 'js/people.js', 'js/home.js').replace(/(frame\.js\?v=\w+" defer onerror=")/, `$1document.documentElement.classList.remove('run');`).replace(/(\.js\?v=\w+" defer)(?! onerror)/g, `$1 onerror="document.documentElement.classList.remove('run')"`)}\n  `,      // a script that does not arrive: the page as it is for whoever wants no movement, complete
+  'index.html': { 'frame:head': `\n  ${head('css/home.css', 'js/people.js', 'js/home.js').replace(/(frame\.js\?v=\w+" defer onerror=")/, `$1document.documentElement.classList.remove('run');`).replace(/(\.js\?v=\w+" defer)(?! onerror)/g, `$1 onerror="document.documentElement.classList.remove('run');${LOST}"`)}\n  `,      // a script that does not arrive: the page as it is for whoever wants no movement, complete
     'frame:bar': line(bar('', { over: true, home: true })), 'frame:letter': line(letter()), ...home() },
   // the two Spotlight pages keep their own look: only the header is the site's
   'practicing-tomorrows-humanity/index.html': series('page'),

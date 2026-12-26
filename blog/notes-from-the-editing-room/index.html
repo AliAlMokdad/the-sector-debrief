@@ -33,9 +33,21 @@
   <meta name="color-scheme" content="only light"/>
   <link rel="preload" href="/assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin/>
   <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
-  <link rel="stylesheet" href="/css/frame.css?v=c1a00787"/>
-  <link rel="stylesheet" href="/css/pages.css?v=2d8f7dad"/>
-  <script src="/js/frame.js?v=78be5daa" defer onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='/css/noscript.css';document.head.appendChild(l)"></script>
+  <script>(function(){var W=[1500,3e3,6e3,12e3,24e3,4e4],P=[],Q={},used=0,late=0,K='sd-again:'+location.pathname;try{window.fresh=sessionStorage.getItem(K)}catch(e){}
+  function add(u,k){return u+(u.indexOf('?')<0?'?':'&')+'again='+k}
+  function put(e,a,k){var s=e.getAttribute(a);if(!s)return;s=s.replace(/[?&]again=\d+/g,'');e.removeAttribute(a);e.setAttribute(a,k<2?s:s.replace(/[^\s,]+\.(webp|jpe?g|png)[^\s,]*/g,function(u){return add(u,k)}))}
+  function pic(t){if(!t.getAttribute('src')||!t.isConnected||!t.complete||t.naturalWidth)return;var p=t.parentNode,k=t.lost;if(p.nodeName=='PICTURE')p.querySelectorAll('source').forEach(function(s){put(s,'srcset',k)});put(t,'srcset',k);put(t,'src',k)}
+  function anew(){for(var u in Q)return;try{if(sessionStorage.getItem(K)||document.querySelector('dialog[open]')||used||scrollY>40)return;sessionStorage.setItem(K,1);history.scrollRestoration='manual'}catch(e){return}location.reload()}
+  function dress(e,u){var n=e.cloneNode();n.onload=function(){[0,400].forEach(function(t){setTimeout(function(){dispatchEvent(new Event('resize'))},t)})};n.href=u;e.replaceWith(n)}
+  function get(u){var q=Q[u],l,a;if(!q||q.on)return;clearTimeout(q.t);q.on=1;q.k++;l=q.e.nodeName=='LINK';a=l?add(u,q.k):u;fetch(a).then(function(r){if(!r.ok)throw 0;delete Q[u];if(l)dress(q.e,a);else late=1;if(late)anew()}).catch(function(){if(Q[u]){q.on=0;q.t=setTimeout(get,W[Math.min(q.k,5)],u)}})}
+  function all(){P.splice(0).forEach(pic);for(var u in Q)get(u)}
+  addEventListener('error',function(e){var t=e.target,n=t&&t.nodeName,k,u;if(n=='IMG'){k=t.lost=(t.lost||0)+1;P.push(t);if(W[k-1])setTimeout(pic,W[k-1],t)}else if((n=='SCRIPT'&&!t.async||n=='LINK'&&t.rel=='stylesheet')&&(t.src||t.href||'').indexOf(location.origin)==0){u=(t.src||t.href).replace(/[?&]again=\d+/,'');Q[u]={e:t,k:0,t:setTimeout(get,1500,u)}}},true);
+  addEventListener('online',all);document.addEventListener('visibilitychange',function(){if(!document.hidden)all()});
+  ['pointerdown','keydown','wheel','touchstart'].forEach(function(n){addEventListener(n,function(){used=1},{passive:true})});
+  addEventListener('load',function(){if(window.fresh&&!window.ownPlace)setTimeout(function(){history.scrollRestoration='auto'},300);for(var u in Q)return;try{sessionStorage.removeItem(K)}catch(e){}})})()</script>
+  <link rel="stylesheet" href="/css/frame.css?v=213e856d"/>
+  <link rel="stylesheet" href="/css/pages.css?v=6f9c7ddb"/>
+  <script src="/js/frame.js?v=5fd9e366" defer onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='/css/noscript.css';document.head.appendChild(l)"></script>
   <noscript><link rel="stylesheet" href="/css/noscript.css"/></noscript>
 </head>
 <body>
@@ -143,18 +155,18 @@
   <img class="f-wall" src="/assets/home/m/plum.webp" alt="" width="1920" height="1200" loading="lazy"/>
   <h2>Listen on</h2>
   <ul class="where" id="where">
-    <li><a href="https://www.youtube.com/@TheSectorDebrief" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#yt"/></svg><span>YouTube</span></a></li>
-    <li><a href="https://open.spotify.com/show/1igMsRaLcEY9DN64GBDKbW" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#sp"/></svg><span>Spotify</span></a></li>
-    <li><a href="https://podcasts.apple.com/podcast/id1861790994" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#ap"/></svg><span>Apple Podcasts</span></a></li>
+    <li><a href="https://www.youtube.com/@TheSectorDebrief" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#yt"/></svg><span translate="no">YouTube</span></a></li>
+    <li><a href="https://open.spotify.com/show/1igMsRaLcEY9DN64GBDKbW" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#sp"/></svg><span translate="no">Spotify</span></a></li>
+    <li><a href="https://podcasts.apple.com/podcast/id1861790994" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#ap"/></svg><span translate="no">Apple Podcasts</span></a></li>
   </ul>
   <ul class="also">
-    <li><a href="https://iheart.com/podcast/1333-the-sector-debrief-313409566" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#ih"/></svg><span>iHeart</span></a></li>
-    <li><a href="https://castro.fm/podcast/65830efc-82f0-4647-beca-60a887e463ca" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#cs"/></svg><span>Castro</span></a></li>
-    <li><a href="https://www.podchaser.com/podcasts/the-sector-debrief-6315228" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#pc"/></svg><span>Podchaser</span></a></li>
-    <li><a href="https://www.listennotes.com/podcasts/the-sector-debrief-the-sector-debrief-7GI4pDPZMkw/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#ln"/></svg><span>Listen Notes</span></a></li>
-    <li><a href="https://zeno.fm/podcast/the-sector-debrief/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#zn"/></svg><span>Zeno.FM</span></a></li>
-    <li><a href="https://grep.fm/podcasts/the-sector-debrief/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#gf"/></svg><span>grep.fm</span></a></li>
-    <li><a href="https://podfollow.com/the-sector-debrief/view" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#pf"/></svg><span>Podfollow</span></a></li>
+    <li><a href="https://iheart.com/podcast/1333-the-sector-debrief-313409566" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#ih"/></svg><span translate="no">iHeart</span></a></li>
+    <li><a href="https://castro.fm/podcast/65830efc-82f0-4647-beca-60a887e463ca" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#cs"/></svg><span translate="no">Castro</span></a></li>
+    <li><a href="https://www.podchaser.com/podcasts/the-sector-debrief-6315228" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#pc"/></svg><span translate="no">Podchaser</span></a></li>
+    <li><a href="https://www.listennotes.com/podcasts/the-sector-debrief-the-sector-debrief-7GI4pDPZMkw/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#ln"/></svg><span translate="no">Listen Notes</span></a></li>
+    <li><a href="https://zeno.fm/podcast/the-sector-debrief/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#zn"/></svg><span translate="no">Zeno.FM</span></a></li>
+    <li><a href="https://grep.fm/podcasts/the-sector-debrief/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#gf"/></svg><span translate="no">grep.fm</span></a></li>
+    <li><a href="https://podfollow.com/the-sector-debrief/view" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#pf"/></svg><span translate="no">Podfollow</span></a></li>
   </ul>
   <div class="f-foot">
     <p>The Sector Debrief, with Kim&nbsp;Kucinskas, Thomas&nbsp;Jepson&#8209;Lay and Ali&nbsp;Al&nbsp;Mokdad.</p>

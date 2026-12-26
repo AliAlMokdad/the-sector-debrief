@@ -148,6 +148,7 @@ html:not(.framed) #contact:not([open]):target{display:block;z-index:200}
 }
 
 /* ---- phone, and a tablet held upright ---- */
+@media (max-width:275px){#bar{--menu:min(10.4vw,5.8vh)}}
 @media (max-aspect-ratio:1/1),(max-width:760px) and (min-height:471px),(max-width:600px){
   #bar{height:56px;gap:0;font-size:16px}#bar::before,#bar.tall::before{height:53px}#bar.over,#bar.tall{height:56px;padding-top:0}
   /* letters that the phone has made larger: when the name no longer fits it leaves the bar as a whole, and "Menu" stays */
@@ -156,8 +157,9 @@ html:not(.framed) #contact:not([open]):target{display:block;z-index:200}
   #bar .menu{display:block;position:relative;z-index:2;min-height:44px;padding:0 15px;margin:0 -15px 0 3px;font-weight:600}#bar .menu:focus-visible{outline-width:2px;outline-offset:-5px;border-radius:20px}
   .menu-open #bar .find{visibility:hidden}
   #bar .find{position:relative;z-index:2;min-width:44px;justify-content:center}#bar .find span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#bar .find svg{width:22px;height:22px}
-  #bar nav{position:fixed;inset:0;z-index:1;flex-direction:column;gap:0;padding:66px var(--g) 34px;background:linear-gradient(rgba(36,17,46,.4),rgba(36,17,46,.4)),var(--plum) url(/assets/home/m/plum.webp) center/cover;overflow:hidden auto;overscroll-behavior:contain;color:var(--cream);font:640 clamp(30px,min(calc(9.6*var(--vw,1vw)),calc(5.8*var(--vh,1vh))),52px)/1.1 var(--fd);letter-spacing:-.024em;opacity:0;visibility:hidden}.had-menu #bar nav{transition:opacity .26s .07s,visibility .26s .07s}      /* only once it has been open: Safari would let it fade away over a page that opens */
+  #bar nav{position:fixed;inset:0;z-index:1;flex-direction:column;gap:0;padding:66px var(--g) 34px;background:linear-gradient(rgba(36,17,46,.4),rgba(36,17,46,.4)),var(--plum) url(/assets/home/m/plum.webp) center/cover;overflow:hidden auto;overscroll-behavior:contain;color:var(--cream);font:640 var(--menu,clamp(30px,min(calc(9.6*var(--vw,1vw)),calc(5.8*var(--vh,1vh))),52px))/1.1 var(--fd);letter-spacing:-.024em;opacity:0;visibility:hidden}.had-menu #bar nav{transition:opacity .26s .07s,visibility .26s .07s}      /* only once it has been open: Safari would let it fade away over a page that opens */
   #bar nav a{padding:.2em 0;opacity:0;transform:translateY(.5em);transition:opacity .12s,transform .3s}
+  #bar nav a{white-space:normal;text-wrap:balance}
   #bar nav a:first-child{margin-top:auto}#bar nav a:last-child{margin-bottom:auto}      /* in the middle, and scrolled where the window is too low for all six */
   #bar nav a[aria-current]{color:var(--name)}#bar nav a[aria-current]::after{display:none}
   .menu-open #bar nav{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .24s,visibility .24s}.menu-open #bar nav a{opacity:1;transform:none;transition:opacity .34s calc(.14s + var(--i)*.03s),transform .6s calc(.14s + var(--i)*.03s) var(--ease)}
@@ -212,6 +214,7 @@ html:not(.framed) #contact:not([open]):target{display:block;z-index:200}
 /* a page made large on a small phone: the way to the other pages comes before the name */
 @media (max-width:314px){#bar .mark span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 /* the page made twice as large on a phone */
-@media (max-width:239px){#listen.fin .also{grid-template-columns:minmax(0,1fr)}#listen.fin .where a{font-size:25px}#listen.fin .f-foot a{overflow-wrap:anywhere}}
+@media (max-width:272px){#listen.fin .also{grid-template-columns:minmax(0,1fr)}#listen.fin .f-foot a{overflow-wrap:anywhere}}
+@media (max-width:239px){#listen.fin .where a{font-size:25px}#listen.fin .f-foot a{overflow-wrap:anywhere}#listen.fin .f-foot p{font-size:min(17px,7.8vw)}}
 @media (prefers-reduced-motion:reduce){#bar,#bar *,#bar::before,#contact *,#listen.fin *{transition-duration:.01ms!important;transition-delay:0s!important}}
 @media print{#bar{position:static;color:#1B0C24}#bar::before,#bar nav,#bar .menu,#bar .find,#contact,.plumhead>.f-wall,#listen.fin>.f-wall{display:none!important}.plumhead,.plumhead h1,#listen.fin{background:none;color:#1B0C24}}

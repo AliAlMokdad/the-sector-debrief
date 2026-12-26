@@ -1,9 +1,11 @@
 /* home.css: the main page. The bar, the letter window and the lettering come from frame.css. */
-:root{--plum:#5B3A63;--night:#1B0C24;--paper:#F3ECDA;--red:#B92822;--blue:#1D4A7E;--yellow:#F2D41B;--orange:#E08A34;--name:#FFE512;--cream:#FBF5E6;--g:clamp(20px,5.4vw,120px);--vw:1vw;--vh:1vh;--u:min(var(--vw),1.6*var(--vh));--pu:min(var(--vw),.5*var(--vh));--ease:cubic-bezier(.32,.72,0,1);--fd:"SD Serif","SD Fit",Georgia,serif;--fs:"SD Sans",system-ui,sans-serif}
+:root{--plum:#5B3A63;--night:#1B0C24;--paper:#F3ECDA;--red:#B92822;--blue:#1D4A7E;--yellow:#F2D41B;--orange:#E08A34;--name:#FFE512;--cream:#FBF5E6;--g:clamp(20px,5.4vw,120px);--vw:1vw;--vh:1vh;--u:min(var(--vw),1.6*var(--vh));--pu:min(var(--vw),.5*var(--vh),calc(.61*var(--vh) - .61px));--ease:cubic-bezier(.32,.72,0,1);--fd:"SD Serif","SD Fit",Georgia,serif;--fs:"SD Sans",system-ui,sans-serif}
 @supports (height:1svh){:root{--vh:1svh}}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--night);color:var(--night);font:400 17px/1.55 var(--fs);-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent;scrollbar-gutter:stable;scrollbar-color:#8A6A94 #1B0C24}
 body{overflow-x:clip}
+/* whoever comes back in Safari stands where they stood: the page gets its exact length only once the lettering is measured, and Safari would go along with that */
+@supports (font:-apple-system-body){html{overflow-anchor:none}}
 .mast,blockquote,.lead,.not,.index li,.say,.play b,.spine,.big,.noun,.sums,.where,.also,.hear,.who b{font-family:var(--fd);font-variation-settings:"SOFT" 60,"WONK" 0}
 .mast,.spine,.big,.noun,.sums b,.where,blockquote,.index i{font-variation-settings:"SOFT" 60,"WONK" 0,"opsz" 144}
 a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer}ol,ul{list-style:none}
@@ -70,14 +72,15 @@ a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}button{b
 .play b{display:block;font-weight:540;font-size:max(16px,min(calc(1.92*var(--u)),calc((50*var(--vw) - 32.8*var(--u) - var(--g) - 8px)/8.85)));line-height:1.12;letter-spacing:-.01em;margin-bottom:.32em}
 @media (min-aspect-ratio:1/1) and (max-aspect-ratio:13/8) and (min-height:471px){.play b{font-size:max(16px,calc(1.92*var(--u)))}.play .one{display:none}.play .three{display:inline}}
 @media (min-aspect-ratio:1/1) and (max-aspect-ratio:3/2) and (min-height:471px){.play{left:calc(50% + 32*var(--u))}}
-/* until everything is there only the ground is seen; should the script never come, the finished cover stands there after six seconds */
-.run:not(.go) .stage>:not(.wall,.vig,.dusk){animation:wait .01s 6s both}
-.run .stage>.wall{animation:wait .01s 6s both}.run .stage>.wall.in{animation:fade .9s linear both}
+/* until everything is there only the ground is seen; if the script takes its time or never comes, the finished cover stands there after three and a half seconds, and then it simply stays */
+.run:not(.go) .stage>:not(.wall,.vig,.dusk){animation:wait .01s 3.5s both}
+.run .stage>.wall{animation:wait .01s 3.5s both}.run .stage>.wall.in{animation:fade .9s linear both}
 @keyframes wait{from{opacity:0}}
 .go .mast{animation:name 1.1s var(--ease) both}
 .go .cast .p{animation:rise 1.05s .12s var(--ease) both}.go .cast .k{animation-delay:.28s}.go .cast .a{animation-delay:.2s}
 .go .play,.go .say{animation:fade .6s .35s linear both}.go .shade{animation:fade .6s linear both}
 .mid .stage>:not(.wall,.vig,.dusk){animation:fade .6s linear both}.mid .cast .p{animation:none}
+.stood .stage>*,.stood .stage>.wall.in,.stood .cast .p,.stood .shade{animation:none!important}
 @keyframes name{from{opacity:0;transform:translateY(9%)}}
 @keyframes rise{from{transform:translate(calc(var(--fx)*-1),34%)}}
 @keyframes fade{from{opacity:0}}
@@ -94,7 +97,7 @@ main{position:relative;z-index:2}
 .not li{margin-top:.36em}
 .not b{font-weight:640;color:var(--red)}
 .not li:nth-child(2) b{color:#7A4A12}.not li:nth-child(3) b{color:var(--blue)}
-.x{position:relative;display:inline-block;white-space:nowrap}
+.x{position:relative;display:inline-block;white-space:nowrap}.not .nb{white-space:nowrap}
 .x img{position:absolute;left:-4%;top:.41em;width:109%;height:.5em;transform:rotate(-1.1deg);mix-blend-mode:multiply;filter:brightness(1.75) saturate(1.05)}
 .not li:nth-child(2) img{left:-7%;width:116%;height:.7em;top:.34em;transform:none;filter:brightness(1.5)}
 .not li:nth-child(3) img{transform:rotate(1deg);filter:brightness(1.7)}
@@ -124,7 +127,7 @@ main{position:relative;z-index:2}
 
 .list .page{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--night);color:var(--paper);min-height:calc(100*var(--vh))}
 .show{position:relative;overflow:hidden;background:#2a1735;cursor:pointer}
-.show img,.show video,.show div{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--x,50%) 50%;background:var(--x,50%) 50%/cover no-repeat;opacity:0;transition:opacity .45s linear}.show .on,.show div img{opacity:1}.show video.on{transition:none}
+.show img,.show video,.show div{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--x,50%) var(--y,50%);background:var(--x,50%) var(--y,50%)/cover no-repeat;opacity:0;transition:opacity .45s linear}.show .on,.show div img{opacity:1}.show video.on{transition:none}
 .index{padding:clamp(48px,8.5vh,100px) var(--g) clamp(44px,7.5vh,90px) clamp(28px,4.4vw,90px);display:flex;flex-direction:column;justify-content:center}
 .index h2{font:500 clamp(17px,calc(1.18*var(--vw)),22px)/1.4 var(--fs);color:#CDB6D3}
 .index ol{margin-top:clamp(10px,2vh,22px)}
@@ -293,7 +296,9 @@ html:not(.run) *,html:not(.run) ::before{transition:none!important;animation-dur
   .not li{margin-top:.8em}.not b{display:block}
   .credit{margin-top:60px}
   .list .page{display:block}
-  .show{min-height:0;aspect-ratio:16/10.5}
+  .show{min-height:0;aspect-ratio:16/10.5;--y:6%}
+  /* coming up, the bar lies over the head of this page: the film makes room for it, so that nobody's head is cut */
+  #show>*{transition:opacity .45s linear,transform .45s cubic-bezier(.32,.72,0,1)}.bar:not(.off,.over)~#page #show>*{transform:translateY(56px)}
   .index{padding:34px var(--g) 54px}
   .index ol{margin-top:12px}
   .index li a{font-size:52px;grid-template-columns:1.62em minmax(0,1fr);padding:10px 0}
@@ -330,10 +335,10 @@ html:not(.run) *,html:not(.run) ::before{transition:none!important;animation-dur
   .lead{font-size:clamp(18px,min(calc(5.6*var(--vw)),calc(2.6*var(--vh))),24px);line-height:1.34}
   .not{font-size:clamp(28px,min(calc(9.6*var(--vw)),calc(4.42*var(--vh))),46px);margin-top:calc(4.4*var(--vh))}.not li{margin-top:.5em}.not li:first-child{margin-top:0}
   .credit{margin-top:calc(3*var(--vh))}
-  .list .page{display:flex;flex-direction:column}.show{aspect-ratio:auto;flex:1 0 calc(27*var(--vh))}      /* the picture takes the room the list leaves */
+  .list .page{display:flex;flex-direction:column}.show{aspect-ratio:auto;flex:1 0 calc(24*var(--vh))}      /* the picture takes the room the list leaves */
   .index{flex:none;padding:calc(3*var(--vh)) var(--g) calc(max(20px,3*var(--vh)) + 100vh - 100*var(--vh))}.index ol{margin-top:calc(.8*var(--vh))}
   .index li a{font-size:clamp(38px,min(calc(12.6*var(--vw)),calc(5.8*var(--vh))),52px);padding:clamp(4px,calc(.86*var(--vh)),10px) 0}
-  .index span{font-size:clamp(19px,min(calc(6*var(--vw)),calc(2.75*var(--vh))),24px)}.index small{font-size:clamp(15px,calc(4.5*var(--vw)),17px);line-height:1.38;margin-top:1px}
+  .index span{font-size:clamp(19px,min(calc(6*var(--vw)),calc(2.75*var(--vh))),24px)}.index small{font-size:clamp(15px,min(calc(4.5*var(--vw)),calc(2.75*var(--vh))),17px);line-height:1.38;margin-top:1px}
   .all{margin-top:calc(1.4*var(--vh))}
   .back .page{padding:max(54px,calc(8.2*var(--vh))) var(--g) max(16px,calc(2.8*var(--vh)))}.where{font-size:clamp(34px,min(calc(12.4*var(--vw)),calc(6*var(--vh))),62px)}
   .also{gap:0 18px;margin-top:calc(2.4*var(--vh))}.also a{min-height:44px}.foot{padding-top:calc(1.6*var(--vh))}.foot p{margin-top:calc(.9*var(--vh))}
@@ -359,8 +364,8 @@ html:not(.run) *,html:not(.run) ::before{transition:none!important;animation-dur
   .noun b:nth-child(2){font-size:calc(6.4*var(--u))}
   .sums span{font-size:14px}
 
-  .why .page{padding:66px var(--g) 34px}
-  .lead{font-size:clamp(18px,2.5vw,22px)}.not{margin-top:34px;font-size:clamp(24px,4.72vw,40px)}.credit{margin-top:34px;font-size:14px}
+  .why .page{padding:calc(6*var(--vh)) var(--g) calc(4*var(--vh));display:flex;flex-direction:column;justify-content:center}
+  .lead{font-size:clamp(16px,calc(4.9*var(--vh)),22px);line-height:1.34;max-width:42em}.not{margin-top:calc(6*var(--vh));font-size:clamp(24px,min(calc(4.72*var(--vw)),calc(9.4*var(--vh))),40px)}.not li{margin-top:.34em}.not li:first-child{margin-top:0}.credit{margin-top:calc(4*var(--vh));font-size:14px}
   .index{padding:14px var(--g) 10px 26px}.index h2{font-size:14px}.index ol{margin-top:2px}
   .index li a{font-size:clamp(28px,9vh,38px);padding:clamp(1px,.8vh,4px) 0}.index span{font-size:clamp(15px,4.9vh,20px)}.index small{font-size:14px;line-height:1.3;margin-top:0}
   .all{margin-top:2px;padding:6px 0;font-size:14.5px}
@@ -383,21 +388,40 @@ html:not(.run) *,html:not(.run) ::before{transition:none!important;animation-dur
 @media (max-height:470px) and (min-width:740px) and (min-aspect-ratio:1/1){.say{display:block;left:var(--g);bottom:16px;width:14.2em;font-size:15px;line-height:1.2}}
 @media (min-aspect-ratio:1/1) and (min-width:601px) and (max-width:800px){.also::before{content:"";order:1;flex:0 0 100%;height:0}.also li:nth-child(n+5){order:2}.also{row-gap:0}}
 @media (max-height:470px) and (min-aspect-ratio:1/1) and (min-width:601px) and (max-width:720px){.play .one{display:none}.play .three{display:inline}.noun b:nth-child(2){font-size:calc(5.2*var(--u))}}
+/* a low laptop window, also a page its reader has enlarged: the first line stands below the bar, which comes back when one scrolls up */
+@media (min-aspect-ratio:1/1) and (min-height:471px) and (max-height:640px){.index{padding-top:68px;padding-bottom:20px}.index li a{padding:clamp(4px,1vh,7px) 0;font-size:clamp(44px,min(calc(5.1*var(--vw)),11.6vh),98px)}.index span{font-size:clamp(23px,min(calc(2.15*var(--vw)),4.8vh),42px)}.index ol{margin-top:6px}.all{margin-top:10px}}
+@media (min-aspect-ratio:1/1) and (max-aspect-ratio:43/20) and (min-height:471px) and (max-height:580px){.spread .page{padding-top:60px;padding-bottom:12px;min-height:480px}blockquote{font-size:clamp(40px,min(var(--q,8.4)*calc(1*var(--vw)),var(--q,8.4)*calc(1.5*var(--vh))),190px)}.who{margin-top:3.4vh}#g11 .p{--wf:.53}}
+@media (min-aspect-ratio:1/1) and (min-height:581px) and (max-height:660px){#g13 .page{padding-top:24px}}
 /* a laptop page made very large: the small words of the list grow with it */
 @media (max-height:470px) and (min-aspect-ratio:1/1) and (min-width:601px) and (hover:hover){.index small{font-size:16px}.index span{font-size:20px}}
 @media (max-width:345px){.also{font-size:17px}}
+/* a narrow phone, or a page its reader has enlarged: the figures already seen stand clear of one another */
+@media (max-width:335px){.sums span i{display:block}}
+@media (max-width:259px){.sums b{font-size:8.6vw}.sums span{font-size:4.8vw}}
 /* a finger finds the low links in a field of 44 pixels round them */
 @media (pointer:coarse){.foot a,.who a{position:relative}.foot a::after,.who a::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;height:44px;margin-top:-22px}}
 /* a tablet held upright: the small words grow with the large ones */
 @media (min-width:600px) and (max-aspect-ratio:1/1){.lead{font-size:clamp(25px,calc(3.6*var(--vw)),34px)}.who b{font-size:25px}.who p,.hear{font-size:19px}.index h2,.all{font-size:20px}.index small{font-size:18px}.index span{font-size:29px}.index li a{font-size:62px}}
+/* a phone that is unfolded, and a tablet held upright: there too each of the pages to read stands whole on one screen */
+@media (min-width:601px) and (max-aspect-ratio:1/1){
+  .why .page{padding:max(62px,calc(7.6*var(--vh))) var(--g) calc(max(28px,4*var(--vh)) + 100vh - 100*var(--vh));display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+  .lead{font-size:clamp(20px,min(calc(3.6*var(--vw)),calc(2.9*var(--vh))),34px)}
+  .not{font-size:clamp(30px,min(calc(6.9*var(--vw)),calc(5.7*var(--vh))),80px);margin-top:calc(5*var(--vh))}.not li{margin-top:.56em}.not li:first-child{margin-top:0}
+  .credit{margin-top:calc(4*var(--vh))}
+  .list .page{display:flex;flex-direction:column}.show{aspect-ratio:auto;flex:1 0 calc(34*var(--vh))}
+  .index{flex:none;padding:calc(3*var(--vh)) var(--g) calc(max(20px,2.8*var(--vh)) + 100vh - 100*var(--vh))}.index ol{margin-top:calc(.8*var(--vh))}
+  .index li a{font-size:clamp(40px,min(calc(9*var(--vw)),calc(5.6*var(--vh))),62px);padding:clamp(4px,calc(.8*var(--vh)),10px) 0}
+  .index span{font-size:clamp(20px,min(calc(4.2*var(--vw)),calc(2.75*var(--vh))),29px)}.index small{font-size:clamp(16px,calc(1.95*var(--vh)),18px);line-height:1.38;margin-top:1px}.index h2,.all{font-size:clamp(16px,calc(2.1*var(--vh)),20px)}
+  .all{margin-top:calc(1.4*var(--vh))}
+}
 #why:focus{outline:0}
 @media (forced-colors:active){.stage *{forced-color-adjust:none}}
 @media (pointer:coarse) and (min-height:471px){.foot b{margin-bottom:12px}.foot b a{margin-bottom:0}}
 /* the page made twice as large on a phone */
 @media (max-width:239px){
-  .say{font-size:14.5px;bottom:74px}.play{bottom:14px;gap:10px}.play svg{width:44px;padding:10px}.play b{font-size:13px}.play span{font-size:13.5px}
+  .say{font-size:min(14.5px,7vw);bottom:74px}.play{bottom:14px;gap:min(10px,4.6vw)}.play svg{width:min(44px,20.4vw);height:auto;aspect-ratio:1;padding:min(10px,4.6vw)}.play b{font-size:min(13px,6.2vw)}.play span{font-size:min(13.5px,6.4vw)}.where{font-size:min(34px,17vw)}
   .not{font-size:12vw}.index li a{font-size:38px}.index span{font-size:19px;overflow-wrap:anywhere}
-  .also{grid-template-columns:minmax(0,1fr)}.foot a{overflow-wrap:anywhere}
+  .also{grid-template-columns:minmax(0,1fr)}.foot a{overflow-wrap:anywhere}.foot p{font-size:min(17px,7.8vw)}.foot .with{font-size:min(16px,7.8vw)}
 }
 /* a narrow phone, or a page its reader has enlarged: the button stands under the words, and a page grows with its words */
 @media (max-width:343px){.who{gap:14px 12px}.who p{min-width:160px;font-size:15px}.who b{font-size:19px}.hear{font-size:15px}}
@@ -405,7 +429,11 @@ html:not(.run) *,html:not(.run) ::before{transition:none!important;animation-dur
   .hear{flex-direction:row;gap:12px;text-align:left}.hear svg{width:48px;height:48px}.who p{min-width:100%}.spread .talk,.left .talk{padding-top:66px}
   .spread .page{grid-template-rows:auto minmax(min(calc(46*var(--vw)),calc(70*var(--vh))),1fr)}
 }
-@media (max-width:272px){.also{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:272px){.also{grid-template-columns:minmax(0,1fr)}.foot a,.index span{overflow-wrap:anywhere}.index span{font-size:min(7.3vw,21px)}.index small{font-size:min(6vw,16px)}}
+/* a low narrow window (letters made very large): figures and words stand closer to the button, clear of the faces */
+@media (max-width:300px) and (max-height:520px){.play{bottom:16px}.say{bottom:84px}.run .sums{bottom:82px}}
+@media (max-width:239px) and (max-height:520px){.play{bottom:14px}.say{bottom:64px}.run .sums{bottom:66px}}
+.nw{white-space:nowrap}@media (max-width:300px){.nw{white-space:normal}}.index .nw{display:inline-block}      /* the name of the show stays together as long as there is room */
 @media (max-width:239px){.who b{font-size:min(19px,8.4vw)}.who span{overflow-wrap:anywhere}.hear{gap:7px;font-size:14px}}
 /* browsers that do not know the shape of a picture before it is there (Safari 14, Chrome 87) */
 @supports not (aspect-ratio:1/1){.p img{position:relative;width:auto}.screen{height:min(56.25vw,calc(100vh - 150px))}

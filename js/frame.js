@@ -3,8 +3,8 @@
 'use strict';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement;
 root.classList.add('framed');   /* from here on the letter window opens and closes by script */
-/* the browser puts a page back where it was. The Episodes page does that by hand, and the phone's menu would hand its setting on to the page that comes next (Safari: Back from an essay then led to the top of the Blog) */
-if (!window.ownPlace) try { history.scrollRestoration = 'auto'; } catch (e) {}
+/* the browser puts a page back where it was. The Episodes page does that by hand, and the phone's menu would hand its setting on to the page that comes next (Safari: Back from an essay then led to the top of the Blog). fresh: the page was opened again by itself because a script had not come (AGAIN in scripts/parts.js), it starts at its top */
+if (!window.ownPlace && !window.fresh) try { history.scrollRestoration = 'auto'; } catch (e) {}
 const bar = $('#bar'), menu = $('#menu'), nav = $('#nav'), post = $('#contact');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, upright = matchMedia('(max-aspect-ratio: 1/1), (max-width: 760px) and (min-height: 471px), (max-width: 600px)');
 const tellAll = (name, detail) => dispatchEvent(new CustomEvent(name, { detail }));
@@ -69,16 +69,21 @@ const step = () => !!(history.state && history.state.menu), plain = () => { try 
 const stepBack = then => { const y = scrollY; addEventListener('popstate', () => { if (then) setTimeout(then, 80); else requestAnimationFrame(() => scrollTo({ top: y, behavior: 'instant' })); }, { once: true }); history.back(); };
 /* a phone turned while the menu or a window lies over the page: browsers keep the reader's place only on a page that can be scrolled just then, so it is kept here (the main page sees to it by itself) */
 let spot = null, turn = 0; const LINE = 130, covered = () => root.classList.contains('menu-open') || !!$('dialog[open]');
-const mark = () => { spot = null; if (window.cover || scrollY < 40) return; [0, 40, 80, 120, 1, 41, 81, 121].forEach(d => { const y = LINE + d, e = document.elementFromPoint(innerWidth * (d % 2 ? .25 : .5), y); if (!e || bar && bar.contains(e)) return; const b = e.getBoundingClientRect(); if (b.height && (!spot || b.height < spot.h)) spot = { e, h: b.height, q: (y - b.top) / b.height, y }; }); };
-addEventListener('resize', () => { if (!spot || !covered() && performance.now() > turn || !spot.e.isConnected) return; const b = spot.e.getBoundingClientRect(); if (b.height) scrollTo({ top: scrollY + b.top + spot.q * b.height - spot.y, behavior: 'instant' }); });
+/* where somebody is: a line or a picture and how far down in it, with everything around it, in case it is gone later (a word that is set anew, a film that makes room). In a part that stays on the screen while one scrolls it says nothing: there it is how far one has come in that part, and the line only counts where the turned page does not hold the part still */
+const spotAt = (e, y) => { const b = e.getBoundingClientRect(); return { e, h: b.height, q: (y - b.top) / b.height, y }; }, still = s => s && [s, ...s.up].find(x => x.e.isConnected && x.h && x.e.getBoundingClientRect().height);
+const pin = e => { let s = null; for (let p = e; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).position === 'sticky') s = p; return s; }, high = e => e.getBoundingClientRect().height, stick = k => parseFloat(getComputedStyle(k).top) || 0;
+const place = s => { const b = s.e.getBoundingClientRect(); if (!s.pin) return scrollY + b.top + s.q * b.height - s.y; const h = high(s.pin), run = b.height - h; if (run > 40 && getComputedStyle(s.pin).position === 'sticky') return scrollY + b.top - stick(s.pin) + Math.min(1, s.p) * run + Math.max(0, s.r) * h; const l = still(s.line); return l ? place(l) : scrollY; };
+const mark = () => { spot = null; if (window.cover || scrollY < 40) return; [0, 40, 80, 120, 1, 41, 81, 121].forEach(d => { const y = LINE + d, e = document.elementFromPoint(innerWidth * (d % 2 ? .25 : .5), y); const k = e && pin(e); if (!e || bar && bar.contains(e) || k && high(k) < 120) return; const s = spotAt(e, y); if (s.h && (!spot || s.h < spot.h)) spot = s; }); if (!spot) return; spot.up = []; for (let p = spot.e.parentElement; p && p !== document.body; p = p.parentElement) spot.up.push(spotAt(p, spot.y));
+  const k = pin(spot.e), P = k && k.parentElement, run = P ? high(P) - high(k) : 0, t = P ? stick(k) - P.getBoundingClientRect().top : 0; if (run > 40) spot = { e: P, pin: k, h: 1, p: Math.max(0, t / run), r: (t - run) / high(k), up: [], line: spot }; };
+addEventListener('resize', () => { if (!spot || !covered() && performance.now() > turn) return; const s = spot, go = () => { const l = spot === s && still(s); if (l) scrollTo({ top: place(l), behavior: 'instant' }); }; go(); requestAnimationFrame(() => requestAnimationFrame(go)); });          /* once more when the page has measured itself anew */
 /* turned in the middle of a page with nothing open: browsers mostly keep the place by themselves. Where one loses it, the reader is taken back. The place found before the turn stays the place until somebody scrolls by hand: turned there and back, they stand where they were */
 if (matchMedia('(any-pointer: coarse)').matches) {
   let w = innerWidth, t = 0, held = null, hand = true;
   ['touchstart', 'pointerdown', 'wheel', 'keydown'].forEach(n => addEventListener(n, () => { hand = true; }, { passive: true }));
-  addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => { if (innerWidth !== w || covered() || root.style.overflow === 'hidden' || !hand && held && held.e.isConnected) return; mark(); held = spot && spot.h < innerHeight * 1.5 ? spot : null; }, 160); }, { passive: true });
+  addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => { if (innerWidth !== w || covered() || root.style.overflow === 'hidden' || !hand && still(held)) return; mark(); held = spot && spot.h < innerHeight * 1.5 ? spot : null; }, 160); }, { passive: true });
   addEventListener('resize', () => {
     if (innerWidth === w) return; w = innerWidth; hand = false; const s = held; clearTimeout(t); if (!s || covered()) return;
-    requestAnimationFrame(() => requestAnimationFrame(() => { if (!s.e.isConnected) return; const b = s.e.getBoundingClientRect(), off = b.top + s.q * b.height - s.y; if (b.height && Math.abs(off) > 90) scrollTo({ top: scrollY + off, behavior: 'instant' }); }));
+    requestAnimationFrame(() => requestAnimationFrame(() => { const l = still(s); if (!l) return; const y = place(l); if (Math.abs(y - scrollY) > 90) scrollTo({ top: y, behavior: 'instant' }); }));
   });
 }
 /* back: closed by hand, so the step the menu was is taken back as well (turn: the same, once the turned page stands); gone: the page is being left */
