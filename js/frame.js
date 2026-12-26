@@ -153,6 +153,12 @@ if (post) {
     const s = document.createElement('script'); s.src = '/js/living-logo.js?v=' + window.LL_V + '&w=letters'; setTimeout(() => document.body.append(s), born ? 0 : 900);   /* open from the first moment: Safari draws a film that begins while two pages melt into each other half a circle too far to the right */
   };
   addEventListener('hashchange', letters); letters(); born = true;
+  /* opened straight from its address: Safari goes on looking for the place named in the address while the page loads and may leave the letter half way down. Until the visitor does something, it stays at its top */
+  if (isOpen(post)) {
+    const on = ['pointerdown', 'touchstart', 'wheel', 'keydown'], top = () => { if (post.scrollTop) post.scrollTop = 0; }, free = () => { post.removeEventListener('scroll', top); on.forEach(n => removeEventListener(n, free, true)); };
+    post.addEventListener('scroll', top); on.forEach(n => addEventListener(n, free, { capture: true, passive: true })); setTimeout(free, 5000);
+    const loaded = () => setTimeout(free, 700); if (document.readyState === 'complete') loaded(); else addEventListener('load', loaded, { once: true });
+  }
 
   const form = $('#form'); form.noValidate = true;   /* the fields are looked at here, before anything is sent */
   const note = $('#note'), send = $('.l-send button', form), live = /(^|\.)thesectordebrief\.com$/.test(location.hostname); let clear = 0, busy = false;
