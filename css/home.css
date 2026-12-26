@@ -178,7 +178,7 @@ blockquote .n{display:none}
 .where svg,.also svg{overflow:visible}
 .where svg{width:.74em;height:.74em;flex:none;margin-top:.07em;transition:transform .5s var(--ease)}
 
-.also{display:flex;flex-wrap:wrap;gap:14px clamp(18px,2.5vw,56px);margin-top:clamp(24px,4.2vh,48px);font-weight:600;font-size:clamp(17px,calc(1.72*var(--vw)),32px);letter-spacing:-.02em;line-height:1.1}
+.also{display:flex;flex-wrap:wrap;gap:14px clamp(14px,2vw,52px);margin-top:clamp(24px,4.2vh,48px);font-weight:600;font-size:clamp(14.5px,calc(1.52*var(--vw)),30px);letter-spacing:-.02em;line-height:1.1}
 .also a{display:flex;align-items:center;gap:.46em;text-decoration:none;padding:.3em 0;transition:color .2s linear}
 .also svg{width:1.16em;height:1.16em;flex:none}
 

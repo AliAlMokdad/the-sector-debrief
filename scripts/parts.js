@@ -49,6 +49,7 @@ const ALSO = [
   ['zn', 'Zeno.FM', 'https://zeno.fm/podcast/the-sector-debrief/'],
   ['gf', 'grep.fm', 'https://grep.fm/podcasts/the-sector-debrief/'],
   ['pf', 'Podfollow', 'https://podfollow.com/the-sector-debrief/view'],
+  ['gk', 'Grokipedia', 'https://grokipedia.com/page/The_Sector_Debrief'],
 ];
 const place = ([id, name, url]) => `<li><a href="${url}" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#${id}"/></svg><span translate="no">${name}</span></a></li>`;
 const marks = () => fs.readFileSync(path.join(__dirname, 'marks.svg'), 'utf8').trim().replace('<svg ', '<svg class="sprite" aria-hidden="true" ');
