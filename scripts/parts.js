@@ -149,7 +149,7 @@ const NEWEST = JSON.parse(fs.readFileSync(path.join(__dirname, 'newest.json'), '
 const esc = (s) => curl(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 function home() {
   const five = EPISODES.slice(0, 5).map((e) => ({ ...e, ...(NEWEST[e.n] || {}), title: ((NEWEST[e.n] || {}).title || esc(e.title)).replace(/The(&nbsp;| )Sector(&nbsp;| )Debrief/, '<span class="nw" translate="no">The Sector Debrief</span>'), plain: e.title })), [last] = five;
-  const figures = `<b>${STATS.countries}</b><b>${STATS.views}</b><b>${STATS.episodes}</b>`, show = five.map((e, i) => `<img src="/assets/episodes/${e.n}-b.webp${EP_V}" alt="" width="1600" height="900" data-n="${e.n}" loading="lazy" style="--x:${e.x || 50}%${e.dim ? `;background-image:url(data:image/webp;base64,${e.dim})` : ''}"/>`);
+  const figures = `<b>${STATS.countries}</b><b>${STATS.views}</b><b>${STATS.episodes}</b>`, show = five.map((e, i) => `<img src="/assets/episodes/${e.n}-${e.still || `b.webp${EP_V}`}" alt="" width="1600" height="900" data-n="${e.n}" loading="lazy" style="--x:${e.x || 50}%${e.dim ? `;background-image:url(data:image/webp;base64,${e.dim})` : ''}"/>`);
   return {
     'home:marks': `\n${marks()}\n`,
     'home:big': `<div class="big" id="big" aria-hidden="true">${figures}</div>`,

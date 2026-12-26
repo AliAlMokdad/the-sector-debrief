@@ -196,8 +196,8 @@ function pick(i) {
 function reel() {
   if (reelV) { const o = reelV; reelV = null; o.classList.remove('on'); setTimeout(() => { o.pause(); o.remove(); }, 480); }
   if (!near || calm || P.paused || net.saveData) return;
-  const v = reelV = document.createElement('video'); v.muted = v.defaultMuted = true; v.playsInline = true; v.loop = true; v.tabIndex = -1; v.style.setProperty('--x', pics[at].style.getPropertyValue('--x')); const still = pics[at].getAttribute('src'), quick = still.replace('-b.webp', '-n.mp4'); v.src = quick; lay5.append(v);
-  v.full = P.quick; const go = () => v === reelV && v.play().catch(e => { if (e.name === 'NotAllowedError' && v === reelV) addEventListener('pointerup', go, { once: true, passive: true }); }); go(); v.addEventListener('error', () => { if (v.getAttribute('src') === quick) { v.src = still.replace('-b.webp', '.mp4'); go(); } else v.full = true; }); watch(v, () => shown(v, 2, () => { if (v === reelV) v.classList.add('on'); }), () => { v.full = true; roll(); }); roll();
+  const v = reelV = document.createElement('video'); v.muted = v.defaultMuted = true; v.playsInline = true; v.loop = true; v.tabIndex = -1; v.style.setProperty('--x', pics[at].style.getPropertyValue('--x')); const still = pics[at].getAttribute('src'), quick = still.replace(/-[bn]\.webp/, '-n.mp4'); v.src = quick; lay5.append(v);
+  v.full = P.quick; const go = () => v === reelV && v.play().catch(e => { if (e.name === 'NotAllowedError' && v === reelV) addEventListener('pointerup', go, { once: true, passive: true }); }); go(); v.addEventListener('error', () => { if (v.getAttribute('src') === quick) { v.src = still.replace(/-[bn]\.webp/, '.mp4'); go(); } else v.full = true; }); watch(v, () => shown(v, 2, () => { if (v === reelV) v.classList.add('on'); }), () => { v.full = true; roll(); }); roll();
 }
 /* the title answers at once, its picture when the mouse has come to rest there: whoever runs down the list sees one change, not five */
 let want = 0, wait = 0; const soon = e => { const a = e.target.closest('a'); if (a && +a.dataset.i !== want) { want = +a.dataset.i; clearTimeout(wait); wait = setTimeout(() => pick(want), 120); } };
