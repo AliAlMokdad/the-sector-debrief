@@ -1,248 +1,376 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>https://thesectordebrief.com/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://thesectordebrief.com/episodes/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://thesectordebrief.com/blog/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://thesectordebrief.com/about/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://thesectordebrief.com/audience/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://thesectordebrief.com/100000-viewers-and-listeners/</loc>
-    <lastmod>2026-09-13</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <video:video>
+      <video:thumbnail_loc>https://thesectordebrief.com/assets/first-ten.jpg</video:thumbnail_loc>
+      <video:title>Ten Episodes. 100,000 Viewers and Listeners. One Platform.</video:title>
+      <video:description>The film marking 100,000 viewers and listeners of The Sector Debrief after ten episodes. Cut from episodes one to ten of the humanitarian and development podcast hosted by Ali Al Mokdad, Kim Kucinskas and Thomas Jepson-Lay, with guests Sofia Sprechmann Sineiro, Aisha Tambajang, Sabrina Segal and Vanessa Self.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/oc6JpmMzj1o</video:player_loc>
+      <video:duration>1355</video:duration>
+      <video:publication_date>2026-09-12T17:27:23+02:00</video:publication_date>
+    </video:video>
   </url>
   <url>
     <loc>https://thesectordebrief.com/practicing-tomorrows-humanity/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://thesectordebrief.com/practicing-tomorrows-humanity/announcement/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://thesectordebrief.com/painting/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-25T19:38:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://thesectordebrief.com/episodes/a-year-of-the-sector-debrief/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <video:video>
+      <video:thumbnail_loc>https://i.ytimg.com/vi/19RviZF5_pU/maxresdefault.jpg</video:thumbnail_loc>
+      <video:title>A Year of The Sector Debrief</video:title>
+      <video:description>In this episode, the last of 2026, Kim Kucinskas, Thomas Jepson-Lay and Ali Al Mokdad look back on a year of The Sector Debrief, with no guest and no plan. Thomas on feeling calmer than a year ago, on why the questions need to get bigger, on what value a big Global North INGO or the United Nations still has in selling its model when AI is going to let every local organisation access the same level of technical expertise, and on the role humanitarian organisations could play in helping communities through the transition ahead. Kim on discernment, the value of pausing, civil society, and values as the spine. Ali on the show as an experiment rather than just a podcast, and on the difference between the time teller and the clock builder.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/19RviZF5_pU</video:player_loc>
+      <video:duration>3121</video:duration>
+      <video:publication_date>2026-12-16T17:27:41+01:00</video:publication_date>
+    </video:video>
   </url>
   <url>
     <loc>https://thesectordebrief.com/episodes/a-moral-story/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <video:video>
+      <video:thumbnail_loc>https://i.ytimg.com/vi/UUnDc94T1bk/maxresdefault.jpg</video:thumbnail_loc>
+      <video:title>A Moral Story</video:title>
+      <video:description>Yuriy Boyechko, founder and CEO of Hope for Ukraine and author of the forthcoming book Defiant Hope, joins Kim Kucinskas, Thomas Jepson-Lay and Ali Al Mokdad. Ali starts with the numbers: about $5 million in revenue, around 90% of it going to programmes, and millions of people reached. Yuriy's answer is operations: around 1,500 volunteers on the ground, vendors reassessed almost every week, food bought from Ukrainian producers, and an app his team built, "DoorDash for humanitarian aid", that tracks aid from the warehouse to the distribution. He talks about 2023, when revenue dropped 75% in one year, and the decision to innovate, with programming built around what is needed most on the ground, from a solar energy programme that began with one generator bought at Costco to rescuing abandoned pets. He also tells the story of Natalia in Kherson, whose answer to every suggestion to leave is the same: if not us, then who? Thomas on how the international system rolled into Ukraine with the same model it uses everywhere else, and on the difference between scale and replicability. Kim on the intersection between impact and operations, and on whether everything needs to scale. Ali on energy as humanitarian assistance, a type of programming the sector still does not fully embrace.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/UUnDc94T1bk</video:player_loc>
+      <video:duration>4206</video:duration>
+      <video:publication_date>2026-11-26T09:04:26+01:00</video:publication_date>
+    </video:video>
   </url>
   <url>
     <loc>https://thesectordebrief.com/episodes/the-justification-fatigue/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <video:video>
+      <video:thumbnail_loc>https://i.ytimg.com/vi/sYCLKcam7aM/maxresdefault.jpg</video:thumbnail_loc>
+      <video:title>The Justification Fatigue</video:title>
+      <video:description>Ahmed Ibrahim, twenty years in the NGO sector in East Africa, joins Kim Kucinskas and Thomas Jepson-Lay. He puts trust at the centre of leading through cuts, and names the gap between the people who set the strategy and the operations, finance and HR teams who have to carry it. He describes a region where the money has fallen to a fraction of what it was while displacement has gone from half a million people to more than three million, and organisations that cut from the bottom up. Donor fatigue is the popular word; what he lives with is justification fatigue and change fatigue. His rule: when you ask me to do more, tell me also what to stop. Thomas on why everyone agrees something has to drop until it is their thing, why the funding cuts were the trigger and not the cause, and why leaders who know the language of change still have to back it up with what they do. Kim on the moment money gets scarce and the mission and your own people end up at odds. It lands on trust, and on why trust is expensive.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/sYCLKcam7aM</video:player_loc>
+      <video:duration>3403</video:duration>
+      <video:publication_date>2026-11-05T07:41:58+01:00</video:publication_date>
+    </video:video>
   </url>
   <url>
     <loc>https://thesectordebrief.com/episodes/acting-or-acting/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <video:video>
+      <video:thumbnail_loc>https://i.ytimg.com/vi/GVBXQai3grM/maxresdefault.jpg</video:thumbnail_loc>
+      <video:title>Acting, or Acting?</video:title>
+      <video:description>Kim Kucinskas comes back from three conferences in two weeks, the UNGA side events in New York, the WINGS Forum in Montreal and the InterAction annual conference in Washington, with a notebook full of the same words: trust, solidarity, collaboration, humility. One line from the WINGS opening stuck with her: act, as a verb, has two meanings. You can take action, or you can be an actor in a performance. Kim Kucinskas, Thomas Jepson-Lay and Ali Al Mokdad work through what those words are doing, and whether the sector is walking the talk or performing a part it thinks it is supposed to play. Ali Al Mokdad hears the same talking points recycled in Brussels, watches them lose their meaning in translation, and asks whether an NGO class has grown up that lives in the abstract while everything real happens outside it. Thomas Jepson-Lay asks whether this season will look like a pivot in hindsight, and brings a pole and a group of people holding it, attuned to one person's breathing, to show how collaboration works and how small things become scale. For him, the leaders thriving now are the ones stepping out of familiar discomforts into unknown ones. Kim Kucinskas argues that collaboration is a discipline rather than a sentiment, that there is no risk-free choice at a crucible moment, and that the hopeful shift is towards relational and moral language. It closes where these conversations tend to land: on leadership, with moral purpose at the centre of it.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/GVBXQai3grM</video:player_loc>
+      <video:duration>3118</video:duration>
+      <video:publication_date>2026-10-17T20:39:56+02:00</video:publication_date>
+    </video:video>
   </url>
   <url>
     <loc>https://thesectordebrief.com/episodes/collaboration-over-control/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <video:video>
+      <video:thumbnail_loc>https://i.ytimg.com/vi/QYzV7tKraLI/maxresdefault.jpg</video:thumbnail_loc>
+      <video:title>The Joy of Collaboration Over Control</video:title>
+      <video:description>A conversation with Susan le Jeune d'Allegeershecque, Secretary General of St John International, the federation of independent St John charities present in 44 countries and territories, more than 900 years after it began caring for pilgrims in the Holy Land. St John never had to localise, because it was locally led by design, and Susan is candid about what that costs: in a loose federation, oversight is exercised by cooperation, not coercion. She walks through what the centre is for, the relationship agreement that all but three of the smaller establishments welcomed, the tough decisions on leaders who no longer live the values, and the joy of leading without control. Kim Kucinskas asks about the people who do not make it across the bridge, Thomas Jepson-Lay asks how expensive values are to live, and Ali Al Mokdad explains why the electric light did not come from improving the candles. Then the microphones stay on for a hosts-only Hot Debrief: is the sector's problem psychological or structural?</video:description>
+      <video:player_loc>https://www.youtube.com/embed/QYzV7tKraLI</video:player_loc>
+      <video:duration>3936</video:duration>
+      <video:publication_date>2026-09-20T20:46:23+02:00</video:publication_date>
+    </video:video>
   </url>
   <url>
     <loc>https://thesectordebrief.com/episodes/inside-the-impact-alliance/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <video:video>
+      <video:thumbnail_loc>https://i.ytimg.com/vi/zr4ZHoHXXrg/maxresdefault.jpg</video:thumbnail_loc>
+      <video:title>Inside the Impact Alliance</video:title>
+      <video:description>A conversation with Vanessa Self, Project Director of the Impact Alliance, the collaboration between CARE, Mercy Corps, and Save the Children created when three CEOs, Michelle Nunn of CARE, Tjada D'Oyen McKenna of Mercy Corps, and Janti Soeripto of Save the Children, came together aiming for deeper collaboration and efficiency. Vanessa Self is honest about the initiative: collaboration is slower, harder, and less intuitive than the slogans suggest. And honest about what it opened: while the sector talked about what to cut, this became a space for what could be. She walks through the three workstreams that survived the testing of 81 possibilities: collaborative procurement, with potential savings she puts at around ten million dollars over the coming year, a community insights engine she calls accountability, but not as you know it, and scale works, which takes interventions that already have an evidence base and helps governments scale them. Along the way, partnership mapping revealed the organisations share only around 2% of their partners. Ali Al Mokdad draws the line between efficiency and transformation, Kim Kucinskas presses on how change happens in a system designed to keep organisations fragmented, and Thomas Jepson-Lay calls the Alliance a canary in the coal mine. And when the conversation ends, the microphones stay on: Kim, Thomas, and Ali stay behind for a Hot Debrief on what the Impact Alliance really signals about how willing the sector is to change.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/zr4ZHoHXXrg</video:player_loc>
+      <video:duration>3859</video:duration>
+      <video:publication_date>2026-08-28T12:03:52+02:00</video:publication_date>
+    </video:video>
   </url>
   <url>
     <loc>https://thesectordebrief.com/episodes/what-do-you-tell-the-next-generation/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <video:video>
+      <video:thumbnail_loc>https://i.ytimg.com/vi/KPgZ2FhQpb4/maxresdefault.jpg</video:thumbnail_loc>
+      <video:title>What Do You Tell the Next Generation?</video:title>
+      <video:description>Kim Kucinskas, Thomas Jepson-Lay, and Ali Al Mokdad work through a question all three keep getting asked, from students, emerging leaders, and colleagues who lost their jobs: what do you tell someone about a career in humanitarian and development work now that the old pathway in has broken? The conversation moves from motivation versus identity, the job is only the vehicle for the values you enact, to Ali Al Mokdad's distinction between purpose and task, the task is disappearing into AI while the purpose of a role, building judgement and learning how an organisation actually works, must not. Kim Kucinskas presses on where the next generation earns hard-won judgement if the entry-level work is automated away. It gets honest about private truths and public lies, the sector fracturing, and humanitarian diplomacy as the work of keeping the door open, and closes on the strange advantage emerging leaders have: they do not need to unlearn a version of leadership built for a world that no longer exists.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/KPgZ2FhQpb4</video:player_loc>
+      <video:duration>3001</video:duration>
+      <video:publication_date>2026-07-10T20:47:51+02:00</video:publication_date>
+    </video:video>
   </url>
   <url>
     <loc>https://thesectordebrief.com/episodes/rethinking-risk-management/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <video:video>
+      <video:thumbnail_loc>https://i.ytimg.com/vi/m8wvagMeDQs/maxresdefault.jpg</video:thumbnail_loc>
+      <video:title>Rethinking Risk Management in the Humanitarian and Development Sector</video:title>
+      <video:description>A conversation with Sabrina Segal, Director of The Risk Collaborative, on what risk actually is once you stop treating it as compliance. Sabrina, Kim Kucinskas, Thomas Jepson-Lay, and Ali Al Mokdad work through risk as the effect of uncertainty on objectives, which means threats and opportunities, not a register of bad things that gets dusted off once a quarter for the trustees. The conversation moves from why so much of the sector still does risk as a tick-box exercise, to risk sharing instead of risk transfer (a woven rope, not a chain where the weakest, least-resourced link is the one expected to break), to using the language of risk as a Trojan horse to get localisation and power-balancing into the rooms where funders actually sit. It closes on what Ali Al Mokdad calls the generational fight: clearing out the outdated governance and process so the sector can focus on the problems that matter.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/m8wvagMeDQs</video:player_loc>
+      <video:duration>3066</video:duration>
+      <video:publication_date>2026-06-09T08:17:23+02:00</video:publication_date>
+    </video:video>
   </url>
   <url>
     <loc>https://thesectordebrief.com/episodes/donations-collaboration-and-ai/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <video:video>
+      <video:thumbnail_loc>https://i.ytimg.com/vi/vPJAWTb2dPI/maxresdefault.jpg</video:thumbnail_loc>
+      <video:title>Donations, Collaboration, and AI in the Room</video:title>
+      <video:description>Ali Al Mokdad opens with a Sunday morning at his door. A family with two children, collecting donations for an NGO, and his trained brain immediately runs through overhead, restricted funds, disallowed costs. Then it stops. Kim Kucinskas, Thomas Jepson-Lay, and Ali Al Mokdad sit with what just happened: this is not only a funding problem, it is a social contract problem. The conversation widens into AI in the workplace (productivity gains that get clawed back, atrophy, agents that do not collaborate with each other) and collaboration as a discipline rather than a slogan.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/vPJAWTb2dPI</video:player_loc>
+      <video:duration>2998</video:duration>
+      <video:publication_date>2026-05-27T22:38:32+02:00</video:publication_date>
+    </video:video>
   </url>
   <url>
     <loc>https://thesectordebrief.com/episodes/making-sense-of-the-sector/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <video:video>
+      <video:thumbnail_loc>https://i.ytimg.com/vi/7w_FXEcBzs4/maxresdefault.jpg</video:thumbnail_loc>
+      <video:title>The Sector Is Changing. How Do You Make Sense Of It?</video:title>
+      <video:description>Kim Kucinskas returns from a month on the road and needs to think out loud. Ali Al Mokdad, Kim, and Thomas Jepson-Lay work through what it means to make sense of a sector in transition. What is civil society for, and why are people no longer experiencing it as a public good? Not just a funding problem. A social contract problem.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/7w_FXEcBzs4</video:player_loc>
+      <video:duration>3048</video:duration>
+      <video:publication_date>2026-05-07T13:54:04+02:00</video:publication_date>
+    </video:video>
   </url>
   <url>
     <loc>https://thesectordebrief.com/episodes/identity-and-positionality/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <video:video>
+      <video:thumbnail_loc>https://i.ytimg.com/vi/bv47XLE50hw/maxresdefault.jpg</video:thumbnail_loc>
+      <video:title>Who Are You in the Room, Identity vs Positionality, and Leadership in Times of Disruption</video:title>
+      <video:description>A conversation with humanitarian leader Aisha Tambajang on identity and positionality, and how individuals present themselves in different spaces across geography and power structures. The hosts examine ancestral responsibility, values-based leadership, and the distinction between "rushing to fix" and "curiosity to solve." Reflections on institutional tensions between headquarters and field operations, and what unscripted, honest dialogue about sector challenges actually looks like.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/bv47XLE50hw</video:player_loc>
+      <video:duration>3296</video:duration>
+      <video:publication_date>2026-03-29T16:41:49+02:00</video:publication_date>
+    </video:video>
   </url>
   <url>
     <loc>https://thesectordebrief.com/episodes/ceo-perspective-urgent-patience/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <video:video>
+      <video:thumbnail_loc>https://i.ytimg.com/vi/qNM0NWeZ4fA/maxresdefault.jpg</video:thumbnail_loc>
+      <video:title>The CEO Perspective, Urgent Patience, and Why Idealism Is Not Naivety</video:title>
+      <video:description>Featuring Sofia Sprechmann Sineiro, former Secretary General of CARE International and locally led development advocate. Three decades of experience distilled into a conversation on balancing authenticity with institutional survival. Topics include pragmatic optimism, values integrity during crises, and what locally led development truly means beyond terminology. Ali Al Mokdad shares personal crisis management techniques.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/qNM0NWeZ4fA</video:player_loc>
+      <video:duration>3172</video:duration>
+      <video:publication_date>2026-03-07T15:38:01+01:00</video:publication_date>
+    </video:video>
   </url>
   <url>
     <loc>https://thesectordebrief.com/episodes/leadership-under-pressure/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <video:video>
+      <video:thumbnail_loc>https://i.ytimg.com/vi/nQpnWvOoEio/maxresdefault.jpg</video:thumbnail_loc>
+      <video:title>Humanitarian Leadership Under Pressure, Identity vs Strategy, and What Comes Next</video:title>
+      <video:description>Leadership within pressurised humanitarian systems. The hosts contrast grassroots innovation with large institutional survival modes. Discussion addresses values under stress, reputational risks, and organisational sustainability during transformation. A focus on systems breaking down and emerging alternatives, and the uncomfortable but necessary changes the sector keeps deferring.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/nQpnWvOoEio</video:player_loc>
+      <video:duration>2635</video:duration>
+      <video:publication_date>2026-02-07T12:48:55+01:00</video:publication_date>
+    </video:video>
   </url>
   <url>
     <loc>https://thesectordebrief.com/episodes/what-does-sector-mean/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <video:video>
+      <video:thumbnail_loc>https://i.ytimg.com/vi/VVe2TM2z5UI/maxresdefault.jpg</video:thumbnail_loc>
+      <video:title>What Does Sector Mean, Leadership Tension, and Change</video:title>
+      <video:description>Responding to listener feedback by examining what "sector" terminology actually encompasses and whether it still holds relevance. Addresses humanitarian diplomacy, escalating leadership friction, and reputational challenges. A discussion of systemic breakdown and emerging alternatives, considering transition damages and the necessity of abandoning outdated approaches.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/VVe2TM2z5UI</video:player_loc>
+      <video:duration>3068</video:duration>
+      <video:publication_date>2026-01-19T22:43:17+01:00</video:publication_date>
+    </video:video>
   </url>
   <url>
     <loc>https://thesectordebrief.com/episodes/what-this-space-is-about/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <video:video>
+      <video:thumbnail_loc>https://thesectordebrief.com/assets/episodes/01-share.jpg</video:thumbnail_loc>
+      <video:title>What This Space Is About, Leadership and Reflections</video:title>
+      <video:description>The inaugural episode introduces the programme's purpose. Hosts Kim Kucinskas, Thomas Jepson-Lay, and Ali Al Mokdad introduce their leadership perspectives and the personal reflection methodologies they use to think systematically about sector challenges. The opening note: this won't be a polished podcast. It will be honest.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/FqxeBin5bbQ</video:player_loc>
+      <video:duration>2851</video:duration>
+      <video:publication_date>2025-12-13T18:35:03+01:00</video:publication_date>
+    </video:video>
   </url>
   <url>
     <loc>https://thesectordebrief.com/blog/the-conversation-after-the-conversation/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://thesectordebrief.com/blog/what-are-you-listening-for/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://thesectordebrief.com/blog/if-not-us-then-who/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://thesectordebrief.com/blog/tell-me-what-to-stop/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://thesectordebrief.com/blog/the-words-and-the-work/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://thesectordebrief.com/blog/the-joy-of-not-controlling/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://thesectordebrief.com/blog/practising-the-future/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://thesectordebrief.com/blog/what-do-you-tell-the-next-generation/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://thesectordebrief.com/blog/risk-in-the-round/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://thesectordebrief.com/blog/sunday-knock/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://thesectordebrief.com/blog/sector-is-changing/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://thesectordebrief.com/blog/notes-from-the-editing-room/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://thesectordebrief.com/blog/who-are-you-in-the-room/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://thesectordebrief.com/blog/urgent-patience/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://thesectordebrief.com/blog/leadership-under-pressure/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://thesectordebrief.com/blog/what-does-sector-mean/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://thesectordebrief.com/blog/what-this-space-is-about/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

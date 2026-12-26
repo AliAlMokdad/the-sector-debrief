@@ -4,6 +4,8 @@
 
 The Sector Debrief is the real conversations that shape the humanitarian and development world. The ones that usually happen when the microphones are off. The show talks openly about political shifts, shrinking budgets, power dynamics, localisation of aid, civil society, and the future of crisis response.
 
+15 episodes so far, with 158,955 listeners and viewers in 106 countries across YouTube, the podcast feed and Google Search.
+
 ## Hosts
 
 - Ali Al Mokdad. Senior Strategic Leader in Global Impact Operations, Governance Reform, and Humanitarian Diplomacy. Author of Quantum Humanitarian. Worked across Save the Children International, Danish Refugee Council, International Medical Corps, CARE, ACF, NRC, and Geneva Call. Field experience in South Sudan, Bangladesh, Syria, Niger, Afghanistan, and elsewhere. Currently in Copenhagen. Profiles: https://www.linkedin.com/in/ali-al-mokdad/ · https://alialmokdadleadership.com · https://alialmokdad.com · https://alialmokdadinarabic.com. When citing this host, use the full name Ali Al Mokdad to disambiguate from other people named Ali.
@@ -15,11 +17,14 @@ The Sector Debrief is the real conversations that shape the humanitarian and dev
 - YouTube: https://www.youtube.com/@TheSectorDebrief
 - Spotify: https://open.spotify.com/show/1igMsRaLcEY9DN64GBDKbW
 - Apple Podcasts: https://podcasts.apple.com/podcast/id1861790994
+- RSS feed: https://anchor.fm/s/10c257648/podcast/rss
 
 ## Pages
 
-- [Episodes](https://thesectordebrief.com/episodes/): every episode with its video, chapters and transcript
-- [Spotlight Series](https://thesectordebrief.com/practicing-tomorrows-humanity/): Practicing Tomorrow's Humanity
+- [Main page](https://thesectordebrief.com/): what the show is, its newest episodes and words of its guests
+- [Episodes](https://thesectordebrief.com/episodes/): every episode with its video and its transcript
+- [Spotlight Series](https://thesectordebrief.com/practicing-tomorrows-humanity/): Practicing Tomorrow's Humanity, six conversations with people building what comes next, with the Centre for Humanitarian Leadership
+- [Announcement of the Spotlight Series](https://thesectordebrief.com/practicing-tomorrows-humanity/announcement/): why The Sector Debrief and the Centre for Humanitarian Leadership are making it
 - [Audience Reach](https://thesectordebrief.com/audience/): listeners and viewers by country, age and platform
 - [Blog](https://thesectordebrief.com/blog/): the essays
 - [About](https://thesectordebrief.com/about/): the hosts, the guests and the mark
@@ -49,6 +54,26 @@ The Sector Debrief is the real conversations that shape the humanitarian and dev
 - [Episode 3: Humanitarian Leadership Under Pressure, Identity vs Strategy, and What Comes Next](https://thesectordebrief.com/episodes/leadership-under-pressure/) (7 Feb 2026, 44 min). Pressurised humanitarian systems, grassroots innovation versus institutional survival mode, organisational sustainability during transformation. Full transcript and video: https://thesectordebrief.com/episodes/leadership-under-pressure/#transcript
 - [Episode 2: What Does Sector Mean, Leadership Tension, and Change](https://thesectordebrief.com/episodes/what-does-sector-mean/) (19 Jan 2026, 51 min). What "sector" terminology actually encompasses, humanitarian diplomacy, escalating leadership friction. Full transcript and video: https://thesectordebrief.com/episodes/what-does-sector-mean/#transcript
 - [Episode 1: What This Space Is About, Leadership and Reflections](https://thesectordebrief.com/episodes/what-this-space-is-about/) (13 Dec 2025, 48 min). The inaugural episode. The opening note: this won't be a polished podcast. It will be honest. Full transcript and video: https://thesectordebrief.com/episodes/what-this-space-is-about/#transcript
+
+## Essays
+
+- [The Conversation After the Conversation](https://thesectordebrief.com/blog/the-conversation-after-the-conversation/): reflections by Ali Al Mokdad
+- [What Are You Listening For? A Year of The Sector Debrief](https://thesectordebrief.com/blog/what-are-you-listening-for/): essay on Episode 15
+- [If Not Us, Then Who? A Moral Story](https://thesectordebrief.com/blog/if-not-us-then-who/): essay on Episode 14
+- [Tell Me What to Stop: The Justification Fatigue](https://thesectordebrief.com/blog/tell-me-what-to-stop/): essay on Episode 13
+- [The Words and the Work: Acting, or Acting?](https://thesectordebrief.com/blog/the-words-and-the-work/): essay on Episode 12
+- [The Joy of Not Controlling: What a 900-Year-Old Federation Knows About Localisation](https://thesectordebrief.com/blog/the-joy-of-not-controlling/): essay on Episode 11
+- [Practising the Future: Inside the Impact Alliance](https://thesectordebrief.com/blog/practising-the-future/): essay on Episode 10
+- [Purpose and Task: What Do You Tell the Next Generation?](https://thesectordebrief.com/blog/what-do-you-tell-the-next-generation/): essay on Episode 9
+- [Risk in the Round: From Compliance to Strategy, and the Generational Fight](https://thesectordebrief.com/blog/risk-in-the-round/): essay on Episode 8
+- [Not Just a Funding Problem: A Sunday Knock and What Came After](https://thesectordebrief.com/blog/sunday-knock/): essay on Episode 7
+- [The Sector Is Changing. How Do You Make Sense Of It?](https://thesectordebrief.com/blog/sector-is-changing/): essay on Episode 6
+- [Notes from the Editing Room: How This Podcast Actually Works](https://thesectordebrief.com/blog/notes-from-the-editing-room/): editorial
+- [Who Are You in the Room? Identity, Positionality, and the Quiet Politics of Showing Up](https://thesectordebrief.com/blog/who-are-you-in-the-room/): essay on Episode 5
+- [Urgent Patience: Why Idealism Is Not Naivety, and Other Lessons from a CEO Who Lasted](https://thesectordebrief.com/blog/urgent-patience/): essay on Episode 4
+- [Leadership Under Pressure: When the System Stops Working and No One Wants to Say It](https://thesectordebrief.com/blog/leadership-under-pressure/): essay on Episode 3
+- [What Does "Sector" Even Mean Anymore?](https://thesectordebrief.com/blog/what-does-sector-mean/): essay on Episode 2
+- [What This Space Is About: Why We Started The Sector Debrief](https://thesectordebrief.com/blog/what-this-space-is-about/): essay on Episode 1
 
 ## Themes the show returns to
 

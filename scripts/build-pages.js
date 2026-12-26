@@ -29,11 +29,12 @@ const { EPISODES, BLOG_POSTS, HOSTS, GUESTS, STATS, episodeOn } = require(path.j
 const { curl, file, head, bar, letter, foot, plumhead, stamp, EP_V } = require('./parts.js');
 
 const SITE = 'https://thesectordebrief.com';
-const TODAY = '2026-12-25';                   // the day of this build, written by hand so that two builds give the same pages
+const TODAY = '2026-12-26';                   // the day of this build, written by hand so that two builds give the same pages
+const WHEN = TODAY + 'T09:45:00+01:00';       // about the hour at which this build goes live, never later than the push (in summer +02:00)
 const PAINT_V = '4';                          // the pictures in assets/paint
 const LIVE_V = '6';                           // the portraits in assets/living/people
-// the pages made by hand: the day their text last changed
-const HAND_BUILT = { '/100000-viewers-and-listeners/': '2026-09-13', '/practicing-tomorrows-humanity/': '2026-12-22', '/practicing-tomorrows-humanity/announcement/': '2026-12-22', '/painting/': '2026-12-22' };
+// the pages made by hand: when their words, their hidden data or their links last changed. WHEN for a page that changes with this build
+const HAND_BUILT = { '/100000-viewers-and-listeners/': '2026-12-26T09:45:00+01:00', '/practicing-tomorrows-humanity/': '2026-12-26T09:45:00+01:00', '/practicing-tomorrows-humanity/announcement/': '2026-12-26T09:45:00+01:00', '/painting/': '2026-12-25T19:38:00+01:00' };
 const OG_DEFAULT = SITE + '/assets/share.jpg';   // 1200 x 630, the shape in which a shared link is shown
 // an essay marked "out" in js/data.js keeps its text there and is left out of the site
 const ESSAYS = BLOG_POSTS.filter(p => !p.out);
@@ -54,7 +55,7 @@ const stripTags = (html) => String(html || '')
 const atNoon = (d) => `${d}T12:00:00` + new Intl.DateTimeFormat('en', { timeZone: 'Europe/Copenhagen', timeZoneName: 'longOffset' })
   .formatToParts(new Date(d + 'T11:00:00Z')).find(p => p.type === 'timeZoneName').value.slice(3);
 // long titles are cut in the results, and Google shows the site's name on its own line: only short ones carry it here
-const pageTitle = (t) => { const full = `${t} | The Sector Debrief`; return full.length > 70 ? t : full; };
+const pageTitle = (t) => { const full = `${t} | The Sector Debrief`; return t.includes('The Sector Debrief') || full.length > 63 ? t : full; };
 
 // the first whole sentences of a text, as many as fit into n characters. A first sentence that is longer ends at a comma;
 // where that would say something else, the entry in js/data.js has a line of its own (`short`)
@@ -234,7 +235,11 @@ const blogUrl = (p) => `${SITE}/blog/${p.slug}/`;
 // YouTube's large picture has no black bars; it does not exist for episode 1, which has one of our own
 const ytThumb = (id) => id === 'FqxeBin5bbQ' ? SITE + '/assets/episodes/01-share.jpg' : `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
 
-// the same names for the hosts as in the head of index.html
+// who publishes the site; the full record is in the head of index.html
+const ORG = { '@type': 'Organization', '@id': SITE + '/#organization', name: 'The Sector Debrief', url: SITE + '/' };
+const ORG_LOGO = { ...ORG, logo: { '@type': 'ImageObject', url: SITE + '/assets/icon-512.png' } };
+
+// the names of the hosts in the data; their full record is on the about page
 const HOST_ID = {
   'Ali Al Mokdad': SITE + '/#ali-al-mokdad',
   'Kim Kucinskas': SITE + '/#kim-kucinskas',
@@ -247,6 +252,7 @@ const hostRefs = (names) => HOSTS.filter(h => !names || names.includes(h.name))
 const HOST_PROFILES = {
   'Ali Al Mokdad': {
     id: SITE + '/#ali-al-mokdad',
+    more: { givenName: 'Ali', familyName: 'Al Mokdad' },
     jobTitle: 'Senior Strategic Leader in Global Impact Operations, Governance Reform, and Humanitarian Diplomacy',
     url: 'https://alialmokdadleadership.com',
     sameAs: [
@@ -268,15 +274,15 @@ const HOST_PROFILES = {
   },
   'Kim Kucinskas': {
     id: SITE + '/#kim-kucinskas',
+    more: { givenName: 'Kim', familyName: 'Kucinskas', worksFor: { '@type': 'Organization', name: 'Humentum', url: 'https://humentum.org' } },
     jobTitle: 'Operational change and systems practitioner in international development',
-    url: 'https://www.linkedin.com/in/kim-kucinskas/',
     sameAs: ['https://www.linkedin.com/in/kim-kucinskas/'],
     knowsAbout: ['International Development', 'Organisational Change', 'Localisation of Aid', 'Systems Thinking', 'Humanitarian Leadership'],
   },
   'Thomas Jepson-Lay': {
     id: SITE + '/#thomas-jepson-lay',
+    more: { givenName: 'Thomas', familyName: 'Jepson-Lay' },
     jobTitle: 'Independent leadership coach for the humanitarian sector',
-    url: 'https://www.linkedin.com/in/thomas-jepson-lay/',
     sameAs: ['https://www.linkedin.com/in/thomas-jepson-lay/'],
     knowsAbout: ['Humanitarian Leadership', 'Leadership Coaching', 'Leadership Development', 'Crisis Response'],
   },
@@ -305,7 +311,7 @@ const BLOG_COVER_THEMES = {
 // a title turns after its first phrase ("If Not Us, Then Who?") and never inside the name of the show
 const phrased = t => { const at = t.search(/[.:?]\s/), nw = x => say(x).replace(/( of)? (The Sector Debrief)/, (m, of, name) => (of ? '&nbsp;of ' : ' ') + '<span class="nw" translate="no">' + name + '</span>'); return at < 0 ? nw(t) : `<span class="ph">${nw(t.slice(0, at + 1))}</span> ${nw(t.slice(at + 2))}`; };
 function blogCoverSVG(post, own) {
-  if (post.cover) return `<img src="/${esc(post.cover)}" alt="${own ? esc(post.title) : ''}" width="${post.coverW || 1280}" height="${post.coverH || 720}"${own ? '' : ' loading="lazy"'}/>`;
+  if (post.cover) return `<img src="/${esc(post.cover)}" alt="${own ? esc(post.coverAlt || post.title) : ''}" width="${post.coverW || 1280}" height="${post.coverH || 720}"${own ? '' : ' loading="lazy"'}/>`;
   const n = Number.isFinite(Number(post.epN)) ? Number(post.epN) : 1;
   const t = BLOG_COVER_THEMES[n] || BLOG_COVER_THEMES[1];
   const W = 800, H = 500;
@@ -328,7 +334,7 @@ function blogCoverSVG(post, own) {
 }
 
 // ─── a page ────────────────────────────────────────────────────
-const seo = ({ title: t, desc: d, canonical, ogType, ogImage, robots, theme, jsonld }) => { const title = curl(t), desc = curl(d), seen = ogImage && ogImage !== OG_DEFAULT ? title : 'The Sector Debrief, with Thomas Jepson-Lay, Kim Kucinskas and Ali Al Mokdad'; return `<title>${esc(title)}</title>
+const seo = ({ title: t, desc: d, canonical, ogType, ogImage, imageAlt, robots, theme, jsonld }) => { const title = curl(t), desc = curl(d), seen = ogImage && ogImage !== OG_DEFAULT ? curl(imageAlt || t) : 'The Sector Debrief, with Thomas Jepson-Lay, Kim Kucinskas and Ali Al Mokdad'; if (!robots && (title.length > 63 || desc.length < 110 || desc.length > 160)) console.warn(`look at ${canonical}: title ${title.length}, description ${desc.length} characters (seoTitle, short, seoDescription in js/data.js)`); return `<title>${esc(title)}</title>
   <meta name="description" content="${esc(desc)}"/>
   <meta name="robots" content="${robots || 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}"/>
   <link rel="canonical" href="${canonical}"/>
@@ -399,19 +405,33 @@ const prose = (html) => { let last = ' '; return html.split(/(<[^>]+>)/).map(t =
 // a long title is set smaller
 const size = (t) => t.length <= 30 ? 't1' : t.length <= 50 ? 't2' : t.length <= 75 ? 't3' : 't4';
 const two = (n) => String(n).padStart(2, '0');
+// who is seen in assets/episodes/NN-w.webp, for the words that stand in for the picture. A new episode gets its line here.
+const SEEN = { 1: 'Ali Al Mokdad', 2: 'Kim Kucinskas', 3: 'Kim Kucinskas', 4: 'Sofia Sprechmann Sineiro', 5: 'Aisha Tambajang', 6: 'Ali Al Mokdad', 7: 'Kim Kucinskas', 8: 'Sabrina Segal', 9: 'Ali Al Mokdad', 10: 'Vanessa Self', 11: "Susan le Jeune d'Allegeershecque", 12: 'Kim Kucinskas', 13: 'Ahmed Ibrahim', 14: 'Yuriy Boyechko', 15: 'Ali Al Mokdad' };
+// what the YouTube cover of an episode shows: its guest and the hosts who were there
+const coverAlt = (ep) => { const h = ep.hosts || HOSTS.map(x => x.name); return `Cover of Episode ${ep.n}, ${ep.title}: ${ep.guest ? ep.guest + ' with ' : ''}${h.slice(0, -1).join(', ')} and ${h[h.length - 1]}`; };
 
 // ─── an episode ────────────────────────────────────────────────
 // what only search engines read: keywords, the organisations an episode is about, and who the guest is
 const FACTS = JSON.parse(fs.readFileSync(path.join(__dirname, 'episode-facts.json'), 'utf8'));
 const guestLD = (ep) => { const g = GUESTS.find(x => x.epN === ep.n) || {}, also = [...((FACTS[ep.n] || {}).guestAlso || []), g.linkedin].filter(Boolean);
   return { '@type': 'Person', name: ep.guest, ...(g.slug ? { url: `${SITE}/about/#${g.slug}` } : {}), ...(g.role ? (/^\w+ years/.test(g.role) ? { description: g.role } : { jobTitle: g.role }) : {}), ...(also.length ? { sameAs: also } : {}) }; };
+// the exact length and moment of publishing on YouTube stand in episode-facts.json ("seconds", "published"); without them, whole minutes and noon
+const film = (ep) => { const { seconds: s, published } = FACTS[ep.n] || {};
+  return { s, out: published || atNoon(ep.date), long: s ? `PT${s >= 3600 ? Math.floor(s / 3600) + 'H' : ''}${Math.floor(s % 3600 / 60)}M${s % 60}S` : isoDuration(ep.duration) }; };
+// the parts of the conversation, the same as the list "In this transcript": Google can show them as key moments. The page starts the player there (?t=, the small script at the player)
+const clipsLD = (ep, tr) => {
+  const cold = Number(tr.coldOpen) || 0;
+  const at = (TR_SECTIONS[ep.slug] || []).map(s => ({ name: s.label, turn: tr.turns.find((t, i) => i >= cold && t.ts === s.t) })).filter(s => s.turn)
+    .map(s => ({ name: curl(s.name), t: Math.max(0, Math.floor(Number(s.turn.t) || 0)) }));
+  return at.map((s, i) => ({ '@type': 'Clip', name: s.name, startOffset: s.t, endOffset: at[i + 1] ? at[i + 1].t : film(ep).s, url: `${episodeUrl(ep)}?t=${s.t}` }));
+};
 function buildEpisodePage(ep) {
   const url = episodeUrl(ep);
   const essay = ESSAYS.find(p => p.epId === ep.id);
   const idx = EPISODES.findIndex(e => e.n === ep.n);
   const newer = EPISODES[idx - 1];      // the newest episode comes first in the list
   const older = EPISODES[idx + 1];
-  const title = pageTitle(`Episode ${ep.n}${ep.guest ? ' with ' + curl(ep.guest) : ''}: ${ep.title}`);   // people search for the guests by name
+  const title = pageTitle(ep.seoTitle || `Episode ${ep.n}${ep.guest ? ' with ' + curl(ep.guest) : ''}: ${ep.title}`);   // people search for the guests by name
   const desc = ep.short || clip(ep.description);
   const crumbs = [
     { name: 'Home', url: SITE + '/' },
@@ -425,14 +445,15 @@ function buildEpisodePage(ep) {
     url, name: ep.title, episodeNumber: ep.n, datePublished: ep.date,
     inLanguage: 'en-GB',
     // a transcript is a material part of the page, so the page says when it changed
-    ...(tr ? { dateModified: lastmod[url] || TODAY } : {}),
-    duration: isoDuration(ep.duration), description: stripTags(ep.description),
+    ...(tr ? { dateModified: lastmod[url] || WHEN } : {}),
+    duration: film(ep).long, description: stripTags(ep.description),
     image: ytThumb(ep.id),
     partOfSeries: { '@type': 'PodcastSeries', name: 'The Sector Debrief', '@id': SITE + '/#series' },
     ...(FACTS[ep.n] ? { keywords: FACTS[ep.n].keywords, ...(FACTS[ep.n].about ? { about: FACTS[ep.n].about } : {}) } : {}),
     associatedMedia: { '@type': 'VideoObject', name: ep.title, thumbnailUrl: ytThumb(ep.id),
-      uploadDate: atNoon(ep.date), duration: isoDuration(ep.duration), inLanguage: 'en-GB',
+      uploadDate: film(ep).out, duration: film(ep).long, inLanguage: 'en-GB', creator: ORG,
       embedUrl: `https://www.youtube.com/embed/${ep.id}`, description: stripTags(ep.description),
+      ...(tr ? { hasPart: clipsLD(ep, tr) } : {}),
       // schema.org allows a transcript on a media object. Its real home is the section on the page, which this
       // describes; the names are in it too, because they are what makes a quote citable to a person.
       ...(tr ? { transcript: tr.turns.map(t => (t.speaker ? t.speaker + ': ' : '')
@@ -443,12 +464,12 @@ function buildEpisodePage(ep) {
     ],
   };
 
-  const go = (e, cls, words) => e ? `<a class="${cls}" href="/episodes/${e.slug}/">${words}<b>Ep ${e.n}: ${say(e.title)}</b></a>` : '';
+  const go = (e, cls, words) => e ? `<a class="${cls}" href="/episodes/${e.slug}/">${words} <b>Ep ${e.n}: ${say(e.title)}</b></a>` : '';
   const body = `${plumhead(`<p class="way"><a href="/episodes/">Episodes</a></p>
   <h1${/The Sector Debrief/.test(ep.title) ? ' class="named"' : ''}>${phrased(ep.title)}</h1>
   ${facts([`Episode ${ep.n}`, ep.guest && `with ${say(ep.guest)}`, fmtDate(ep.date), esc(ep.duration)])}`, `slim for-episode ${size(ep.title)}`)}
 <article class="episode">
-  <div class="doc-video" style="background-image:url(/assets/episodes/${two(ep.n)}-w.webp${EP_V})"><iframe src="https://www.youtube-nocookie.com/embed/${ep.id}?rel=0&amp;enablejsapi=1" loading="lazy" title="Episode ${ep.n}: ${esc(ep.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen onload="this.classList.add('here')"></iframe></div>
+  <div class="doc-video"><img src="/assets/episodes/${two(ep.n)}-w.webp${EP_V}" alt="${esc(SEEN[ep.n])} in Episode ${ep.n} of The Sector Debrief" width="800" height="450"/><iframe src="https://www.youtube-nocookie.com/embed/${ep.id}?rel=0&amp;enablejsapi=1" loading="lazy" title="Episode ${ep.n}: ${esc(ep.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen onload="this.classList.add('here')"></iframe><script>/* ?t=57 in the address starts the player at that second */(function(){var t=/[?&]t=(\\d+)(?=&|$)/.exec(location.search),f=document.querySelector('.doc-video iframe');if(t&&f)f.src+='&start='+t[1]})()</script></div>
   <div class="tell">
     <div>
       <p class="about">${say(ep.description)}</p>${(ep.themes || []).length ? `
@@ -460,7 +481,7 @@ function buildEpisodePage(ep) {
       <li><a href="${episodeOn(ep).apple}" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#ap"/></svg><span>Listen on Apple Podcasts</span></a></li>
     </ul>
   </div>${tr ? transcriptHtml(ep, tr) : ''}${essay ? `
-  <a class="next" href="/blog/${essay.slug}/"><span class="cover">${blogCoverSVG(essay)}</span><span class="words">Read the companion essay<b>${phrased(essay.title)}</b></span></a>` : ''}
+  <a class="next" href="/blog/${essay.slug}/"><span class="cover">${blogCoverSVG(essay)}</span><span class="words">Read the companion essay <b>${phrased(essay.title)}</b></span></a>` : ''}
   <nav class="pager" aria-label="Other episodes">
     ${go(older, 'older', 'Older episode')}
     ${go(newer, 'newer', 'Newer episode')}
@@ -469,7 +490,7 @@ function buildEpisodePage(ep) {
 </article>`;
 
   return shell({
-    title, desc, canonical: url, ogType: 'video.episode', ogImage: ytThumb(ep.id),
+    title, desc, canonical: url, ogType: 'video.episode', ogImage: ytThumb(ep.id), imageAlt: coverAlt(ep),
     active: 'episodes', within: true, cls: 'for-episode', jsonld: [podcastLD, crumbLD(crumbs)], body,
     after: `
 <script>
@@ -506,7 +527,7 @@ function buildBlogPage(post) {
   const ep = post.epId ? EPISODES.find(e => e.id === post.epId) : null;
   const kind = kindOf(post);
   const postDate = postDay(post);
-  const title = pageTitle(post.title);
+  const title = pageTitle(post.seoTitle || post.title);
   const desc = clip(post.seoDescription || post.excerpt || post.body);
   const ogImage = postImage(post);
   const crumbs = [
@@ -525,8 +546,7 @@ function buildBlogPage(post) {
     author: kind === 'reflection' && post.author
       ? [{ '@type': 'Person', '@id': HOST_ID[post.author] || undefined, name: post.author, url: authorPage(post), ...(post.authorUrl ? { sameAs: [post.authorUrl] } : {}) }]
       : hostRefs(),
-    publisher: { '@type': 'Organization', name: 'The Sector Debrief', '@id': SITE + '/#organization',
-      logo: { '@type': 'ImageObject', url: SITE + '/assets/apple-touch-icon.png' } },
+    publisher: ORG_LOGO,
     isPartOf: { '@type': 'Blog', '@id': SITE + '/blog/#blog', name: 'The Sector Debrief Blog' },
     // a text first published elsewhere by its author names the original, so that the two are not read as copies
     ...(post.source ? { isBasedOn: post.source } : {}),
@@ -547,7 +567,7 @@ function buildBlogPage(post) {
 <article class="essay">
   <figure class="cover">${blogCoverSVG(post, true)}${post.coverCaption ? `<figcaption>${esc(post.coverCaption)}</figcaption>` : ''}</figure>
   <div class="prose">${bodyOf(post)}</div>
-  ${ep ? `<a class="next" href="/episodes/${ep.slug}/"><span class="still"><img src="/assets/episodes/${two(ep.n)}-w.webp${EP_V}" alt="" width="800" height="450" loading="lazy"/></span><span class="words">Listen to the full episode<b>Episode ${ep.n}: ${say(ep.title)}</b></span></a>`
+  ${ep ? `<a class="next" href="/episodes/${ep.slug}/"><span class="still"><img src="/assets/episodes/${two(ep.n)}-w.webp${EP_V}" alt="${esc(SEEN[ep.n])}" width="800" height="450" loading="lazy"/></span><span class="words">Listen to the full episode <b>Episode ${ep.n}: ${say(ep.title)}</b></span></a>`
        : `<div class="next plain"><p class="words">Subscribe and join the conversation<b>New essays land with new episodes.</b><a href="https://www.youtube.com/channel/UCUrZ0l2uqp2zgJ5WrjcRXDg?sub_confirmation=1" target="_blank" rel="noopener noreferrer">Subscribe on YouTube</a></p></div>`}
 </article>
 <section class="more">
@@ -558,7 +578,7 @@ function buildBlogPage(post) {
 </section>`;
 
   return shell({
-    title, desc, canonical: url, ogType: 'article', ogImage,
+    title, desc, canonical: url, ogType: 'article', ogImage, imageAlt: post.cover ? post.coverAlt : ep && coverAlt(ep),
     active: 'blog', within: true, cls: 'for-essay', jsonld: [blogLD, crumbLD(crumbs)], body,
   });
 }
@@ -582,7 +602,7 @@ function buildBlogHub() {
   ${ESSAYS.map((p, i) => card(p, i ? {} : { cls: ' first', long: 260 })).join('\n  ')}
 </div>`;
   return shell({
-    title: 'Blog | The Sector Debrief',
+    title: 'Blog: Essays on Humanitarian Leadership | The Sector Debrief',
     desc: 'Long-form essays on humanitarian leadership, reform, localisation, and the future of aid, drawn from every episode of The Sector Debrief.',
     canonical: url, active: 'blog', cls: 'painted-doc for-blog', jsonld: [blogLD, crumbLD(crumbs)], body,
     files: ['css/paint.css', 'js/paint.js'], chair: true,
@@ -610,7 +630,7 @@ function buildAboutPage() {
   const hosts = HOSTS.map(p => person(p, 'h2', [out(p.linkedin, `Connect on LinkedIn<span class="sr">, ${esc(p.name)}</span>`)])).join('\n    ');
   // Each guest is linked to the episode they were in, which keeps to the fact. There is deliberately no structured data about
   // them: this page is the home of the people who run the show, and it should not make claims about anybody else.
-  const guests = GUESTS.map(g => person(g, 'h3', [`<a href="/episodes/${esc(g.epSlug)}/">Episode ${g.epN}</a>`, g.linkedin && out(g.linkedin, `Connect on LinkedIn<span class="sr">, ${esc(g.name)}</span>`), g.website && out(g.website, `Visit the website<span class="sr">, ${esc(g.name)}</span>`)])).join('\n    ');
+  const guests = GUESTS.map(g => person(g, 'h3', [`<a href="/episodes/${esc(g.epSlug)}/">Episode ${g.epN}<span class="sr">: ${esc(EPISODES.find(e => e.n === g.epN).title)}, with ${esc(g.name)}</span></a>`, g.linkedin && out(g.linkedin, `Connect on LinkedIn<span class="sr">, ${esc(g.name)}</span>`), g.website && out(g.website, `Visit the website<span class="sr">, ${esc(g.name)}</span>`)])).join('\n    ');
 
   // the full record of each host, so that this page is the one a search engine understands them from
   const persons = HOSTS.map(h => {
@@ -619,8 +639,8 @@ function buildAboutPage() {
       '@context': 'https://schema.org', '@type': 'Person',
       '@id': p.id || HOST_ID[h.name], name: h.name,
       jobTitle: p.jobTitle || h.role, description: h.bio,
-      image: SITE + '/' + h.photo, url: p.url || h.linkedin,
-      sameAs: p.sameAs || [h.linkedin], knowsAbout: p.knowsAbout,
+      image: `${SITE}/assets/living/people/${h.slug}.jpg?v=${LIVE_V}`, url: p.url || `${SITE}/about/#${h.slug}`,
+      sameAs: p.sameAs || [h.linkedin], knowsAbout: p.knowsAbout, ...(p.more || {}),
       mainEntityOfPage: SITE + '/about/',
     };
   });
@@ -680,7 +700,7 @@ function buildAboutPage() {
   </div>
 </section>`;
   return shell({
-    title: 'About the hosts | The Sector Debrief',
+    title: 'The Hosts: Ali Al Mokdad, Kim Kucinskas, Thomas Jepson-Lay',
     desc: 'Meet the hosts of The Sector Debrief: Ali Al Mokdad, Kim Kucinskas, and Thomas Jepson-Lay. Honest conversations on humanitarian and development leadership.',
     canonical: url, active: 'about', cls: 'for-about', jsonld: [aboutLD, ...persons, crumbLD(crumbs)], body,
     files: ['css/living-portraits.css', 'js/living-portraits.js'],
@@ -697,9 +717,10 @@ function buildAudiencePage() {
   const frame = (at) => `<iframe id="audience-frame" title="The Sector Debrief audience dashboard" ${at}="${dash}" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
   // js/audience.js gives the frame its address and keeps it as high as the dashboard in it
   const body = `<h1 class="sr">Audience reach across YouTube, the podcast feed and Google Search</h1>
+<p class="sr">${STATS.views} listeners and viewers in ${STATS.countries} countries, across YouTube, the podcast feed and Google Search.</p>
 ${frame('data-src')}
-<div class="plain"><p class="big">${STATS.views}</p><p class="lead">listeners and viewers in ${STATS.countries} countries, across YouTube, the podcast feed and Google Search. The map and the charts could not be loaded.</p></div>
-<noscript><style>#audience-frame{display:none}.for-audience .plain{display:block}</style></noscript>`;
+<div class="plain"><p class="big">${STATS.views}</p><p class="lead">listeners and viewers in ${STATS.countries} countries, across YouTube, the podcast feed and Google Search.</p></div>
+<noscript><style>#audience-frame,.for-audience p.sr{display:none}.for-audience .plain{display:block}</style></noscript>`;
   return shell({ title, desc, canonical: url, active: 'audience', clear: true, cls: 'for-audience', jsonld: [pageLD, crumbLD(crumbs)], body, files: ['js/audience.js'] })
     .replace(/(audience\.js\?v=\w+" defer)/, `$1 onerror="document.documentElement.classList.add('no-board')"`);      // without this file the numbers stand there as words
 }
@@ -743,7 +764,7 @@ const moved = (to, title) => `<!DOCTYPE html>
 function buildEpisodesHub() {
   const url = SITE + '/episodes/';
   const crumbs = [{ name: 'Home', url: SITE + '/' }, { name: 'Episodes', url }];
-  const title = 'Episodes | The Sector Debrief';
+  const title = 'Humanitarian Podcast Episodes | The Sector Debrief';
   const desc = `All ${EPISODES.length} episodes of The Sector Debrief, the honest humanitarian and development podcast hosted by Ali Al Mokdad, Kim Kucinskas, and Thomas Jepson-Lay.`;
   const itemList = {
     '@context': 'https://schema.org', '@type': 'CollectionPage',
@@ -830,23 +851,33 @@ ${letter()}
 }
 
 // ─── sitemap ───────────────────────────────────────────────────
-// A page's date moves only when its own text changes. The page is compared with the one on disk before it is
-// written over; when nothing a reader can see has changed, it keeps the date the site map already gives it.
-const textOf = (h) => stripTags(((/<main[\s\S]*<\/main>/.exec(h) || [''])[0]).replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, ' '));
+// A page's date moves when something changes that counts: its words, its hidden data or its links (Google names these
+// three), and its title and description. The page is compared with the one on disk before it is written over; otherwise it keeps the date the site
+// map already gives it. The day in the hidden data itself is left out of the comparison.
+const mainOf = (h) => (/<main[\s\S]*<\/main>/.exec(h) || [''])[0];
+const textOf = (h) => stripTags(mainOf(h).replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, ' '));
+const weighs = (h) => [textOf(h), (/<title>[^<]*/.exec(h) || [''])[0], (/<meta name="description"[^>]*>/.exec(h) || [''])[0], ...(h.match(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g) || []).map(t => t.replace(/"dateModified":\s*"[^"]*"/g, '')), ...(h.match(/<a\b[^>]*? href="[^"]*"/g) || []).map(t => t.split(' href=')[1])].join('\n');
 const known = {};
 try { for (const m of fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)/g)) known[m[1]] = m[2]; } catch (e) {}
 const lastmod = {};
 function noteChange(rel, content) {
   const url = SITE + '/' + rel.replace(/index\.html$/, '');
   let old = ''; try { old = fs.readFileSync(path.join(ROOT, rel), 'utf8'); } catch (e) {}
-  // SAME_TEXT: only the look has changed, the episodes and the essays say what they said
+  // SAME_TEXT: the episodes and the essays keep their dates whatever has changed (for a build that only touches the look)
   const same = process.env.SAME_TEXT && /^(episodes|blog)\/[^/]+\//.test(rel);
-  lastmod[url] = known[url] && (same || textOf(old) === textOf(content)) ? known[url] : TODAY;
+  lastmod[url] = known[url] && (same || weighs(old) === weighs(content)) ? known[url] : WHEN;
 }
 function buildSitemap() {
   const rows = [];
-  const add = (loc, lastmod, priority, changefreq) =>
-    rows.push(`  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`);
+  const xml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const video = ({ thumb, title, text, id, seconds, out }) => `\n    <video:video>\n      <video:thumbnail_loc>${thumb}</video:thumbnail_loc>\n      <video:title>${xml(title)}</video:title>\n      <video:description>${xml(text.slice(0, 2000))}</video:description>\n      <video:player_loc>https://www.youtube.com/embed/${id}</video:player_loc>\n      <video:duration>${seconds}</video:duration>\n      <video:publication_date>${out}</video:publication_date>\n    </video:video>`;
+  const episodeFilm = (ep) => video({ thumb: ytThumb(ep.id), title: ep.title, text: stripTags(ep.description), id: ep.id, seconds: film(ep).s || parseInt(ep.duration, 10) * 60, out: film(ep).out });
+  // the film on the page of the 100,000: what it says about itself there
+  const milestone = () => { const v = [...fs.readFileSync(path.join(ROOT, '100000-viewers-and-listeners/index.html'), 'utf8').matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1])).flatMap(d => d['@graph'] || d).find(d => d['@type'] === 'VideoObject');
+    const [, h, m, sec] = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(v.duration);
+    return video({ thumb: [].concat(v.thumbnailUrl)[0], title: v.name, text: v.description, id: v.embedUrl.split('/').pop(), seconds: (h || 0) * 3600 + (m || 0) * 60 + (sec || 0) * 1, out: v.uploadDate }); };
+  const add = (loc, lastmod, priority, changefreq, extra = '') =>
+    rows.push(`  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>${extra}\n  </url>`);
   const hubs = ['/episodes/', '/blog/', '/about/', '/audience/'].map(p => lastmod[SITE + p]);
   add(SITE + '/', hubs.concat(Object.values(HAND_BUILT)).sort().pop(), '1.0', 'weekly');
   add(SITE + '/episodes/', hubs[0], '0.9', 'weekly');
@@ -854,13 +885,13 @@ function buildSitemap() {
   add(SITE + '/about/', hubs[2], '0.6', 'monthly');
   add(SITE + '/audience/', hubs[3], '0.6', 'weekly');
   // the pages made by hand: the film, the Spotlight Series with its announcement, the painting by Cian Butler
-  add(SITE + '/100000-viewers-and-listeners/', HAND_BUILT['/100000-viewers-and-listeners/'], '0.7', 'monthly');
+  add(SITE + '/100000-viewers-and-listeners/', HAND_BUILT['/100000-viewers-and-listeners/'], '0.7', 'monthly', milestone());
   add(SITE + '/practicing-tomorrows-humanity/', HAND_BUILT['/practicing-tomorrows-humanity/'], '0.9', 'weekly');
   add(SITE + '/practicing-tomorrows-humanity/announcement/', HAND_BUILT['/practicing-tomorrows-humanity/announcement/'], '0.8', 'monthly');
   add(SITE + '/painting/', HAND_BUILT['/painting/'], '0.7', 'monthly');
-  EPISODES.forEach(ep => add(episodeUrl(ep), lastmod[episodeUrl(ep)], '0.8', 'monthly'));
+  EPISODES.forEach(ep => add(episodeUrl(ep), lastmod[episodeUrl(ep)], '0.8', 'monthly', episodeFilm(ep)));
   ESSAYS.forEach(p => add(blogUrl(p), lastmod[blogUrl(p)], '0.7', 'monthly'));
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows.join('\n')}\n</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n${rows.join('\n')}\n</urlset>\n`;
 }
 
 // The Episodes page offers a transcript only where the entry in js/data.js carries `transcript: true`. That flag is
@@ -947,12 +978,18 @@ function writeFile(rel, content) {
     if (!there(`assets/episodes/${nn}.mp4`)) say.push(`Episode ${e.n}: assets/episodes/${nn}.mp4 is not there, so its picture does not move`);
     else if (i < 5 && !there(`assets/episodes/${nn}-n.mp4`)) say.push(`Episode ${e.n}: assets/episodes/${nn}-n.mp4 is not there, so under Newest episodes the people change more slowly than in the others`);
     if (!e.spotify || !e.apple) say.push(`Episode ${e.n}: no address on ${[!e.spotify && 'Spotify', !e.apple && 'Apple Podcasts'].filter(Boolean).join(' and ')}`);
+    const f = FACTS[e.n] || {}, tr = loadTranscript(e.slug);
+    if (!f.seconds || !f.published) say.push(`Episode ${e.n}: scripts/episode-facts.json has no exact length ("seconds") or moment of publishing ("published"), so the hidden data says whole minutes and noon`);
+    if (!SEEN[e.n]) say.push(`Episode ${e.n}: SEEN in scripts/build-pages.js does not say who is on its still`);
+    if (tr) { const c = clipsLD(e, tr);
+      (TR_SECTIONS[e.slug] || []).filter(x => !tr.turns.some(t => t.ts === x.t)).forEach(x => stop.push(`Episode ${e.n}: the part "${x.label}" (${x.t}) begins at no turn of its transcript`));
+      c.forEach((x, k) => { if (k && x.startOffset <= c[k - 1].startOffset || x.endOffset !== undefined && x.endOffset <= x.startOffset) stop.push(`Episode ${e.n}: the part "${x.name}" begins at ${x.startOffset} s and ends at ${x.endOffset} s`); }); }
     if (e.guest && !GUESTS.some(g => g.epN === e.n)) say.push(`Episode ${e.n}: ${e.guest} is not in GUESTS, so not on About`);
   });
   GUESTS.forEach(g => { if (!there(`assets/living/people/${g.slug}.jpg`)) stop.push(`${g.name}: assets/living/people/${g.slug}.jpg is not there`); if (!EPISODES.some(e => e.n === g.epN && e.slug === g.epSlug)) stop.push(`${g.name}: no episode ${g.epN} at ${g.epSlug}`); });
   ESSAYS.forEach(p => { if (p.epId === undefined) stop.push(`Essay ${p.slug}: no epId (null for a piece without an episode)`); if (!p.cover && !BLOG_COVER_THEMES[p.epN]) stop.push(`Essay ${p.slug}: no cover word, add ${p.epN} to BLOG_COVER_THEMES`); });
   if (EPISODES.some(e => e.date > TODAY) || ESSAYS.some(p => p.date > TODAY)) stop.push(`TODAY is ${TODAY}, before the newest episode or essay`);
-  ['llms.txt', 'llms-full.txt'].forEach(f => { if (!fs.readFileSync(path.join(ROOT, f), 'utf8').includes(`Episode ${EPISODES[0].n}:`)) say.push(`${f}: Episode ${EPISODES[0].n} is not in it`); });
+  ['llms.txt', 'llms-full.txt'].forEach(f => { const t = fs.readFileSync(path.join(ROOT, f), 'utf8'); [`Episode ${EPISODES[0].n}:`, STATS.views, ...EPISODES.map(episodeUrl), ...ESSAYS.map(blogUrl)].filter(x => !t.includes(x)).forEach(x => say.push(`${f}: ${x} is not in it`)); });
   say.forEach(x => console.log('  still by hand: ' + x)); if (stop.length) throw new Error('not complete:\n  ' + stop.join('\n  '));
 })();
 

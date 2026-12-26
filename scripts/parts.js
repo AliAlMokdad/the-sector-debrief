@@ -158,12 +158,12 @@ function home() {
       <li><a href="/audience/"><b>${STATS.views}</b> <span>listeners <i>and viewers</i></span></a></li>
       <li><a href="/episodes/"><b>${STATS.episodes}</b> <span>episodes</span></a></li>
     </ul>`,
-    'home:play': `<a class="play" id="play" data-opens href="/episodes/${last.slug}/" data-yt="${last.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10-6.5z"/></svg><span><b>${last.play ? last.play.replace(/The&nbsp;Sector.*Debrief/, '<bdi translate="no">$&</bdi>') : last.title}</b>Watch Episode ${last.n}</span></a>`,
+    'home:play': `<a class="play" id="play" data-opens href="/episodes/${last.slug}/" data-yt="${last.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10-6.5z"/></svg><span><b>${last.play ? last.play.replace(/The&nbsp;Sector.*Debrief/, '<bdi translate="no">$&</bdi>') : last.title}</b> Watch Episode ${last.n}</span></a>`,
     'home:newest': `<div class="show" id="show" aria-hidden="true">${show.join('')}</div>
       <div class="index">
         <h2 id="listT">Newest episodes</h2>
         <ol id="rows">
-          ${five.map((e, i) => `<li><a href="/episodes/${e.slug}/" data-i="${i}"><i>${e.n}</i><span>${e.title}<small>${e.guest ? 'With ' + esc(e.guest) : 'The three hosts'}</small></span></a></li>`).join('\n          ')}
+          ${five.map((e, i) => `<li><a href="/episodes/${e.slug}/" data-i="${i}"><i>${e.n}</i> <span>${e.title} <small>${e.guest ? 'With ' + esc(e.guest) : 'The three hosts'}</small></span></a></li>`).join('\n          ')}
         </ol>
         <a class="all" href="/episodes/">All ${STATS.episodes} episodes</a>
       </div>`,
@@ -197,7 +197,6 @@ function stamp() {
       if (i < 0 || j < i) throw new Error(`${name} has no place for ${part}`);
       t = t.slice(0, i + a.length) + html + t.slice(j);
     }
-    if (name === 'index.html') t = t.replace(/("numberOfEpisodes": )\d+/, `$1${EPISODES.length}`);
     if (t !== was) { fs.writeFileSync(f, t); console.log('  brought up to date:', name); }
   }
 }

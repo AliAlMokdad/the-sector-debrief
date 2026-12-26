@@ -1,17 +1,27 @@
 {
  "15": {
+  "seconds": 3121,
+  "published": "2026-12-16T17:27:41+01:00",
   "keywords": "end of year, year in review, reflection, reflective practice, discernment, not knowing, time teller and clock builder, AI, localisation, role of INGOs, civil society, values, leadership, wicked problems, humble inquiry, listening questions, forced reflection, Thirteen Magical Nights, experiment"
  },
  "14": {
+  "seconds": 4206,
+  "published": "2026-11-26T09:04:26+01:00",
   "keywords": "Ukraine, Hope for Ukraine, Defiant Hope, operations, overhead, value for money, volunteers, technology, humanitarian aid app, grassroots, localisation, innovation, energy as humanitarian assistance, solar, scale, replicability, fundraising, communication, moral story, storytelling, Hot Debrief"
  },
  "13": {
+  "seconds": 3403,
+  "published": "2026-11-05T07:41:58+01:00",
   "keywords": "justification fatigue, change fatigue, donor fatigue, East Africa, funding cuts, displacement, localisation, field offices, strategy and operations, back office, strategic operations, values at odds, alignment, attunement, trust, psychological safety, emotional labour, leadership, Hot Debrief"
  },
  "12": {
+  "seconds": 3118,
+  "published": "2026-10-17T20:39:56+02:00",
   "keywords": "conference season, UNGA, WINGS Forum, InterAction, trust, solidarity, collaboration, humility, walking the talk, act as a verb, NGO class, terminology, translation, taxpayers, change management, comfortable with change, collaboration as a discipline, crucible moments, leadership, moral purpose"
  },
  "11": {
+  "seconds": 3936,
+  "published": "2026-09-20T20:46:23+02:00",
   "keywords": "St John International, Order of St John, St John Ambulance, Susan le Jeune d'Allegeershecque, localisation, locally led, federation, cooperation not coercion, leadership, values, first aid, humanitarian diplomacy, Hot Debrief",
   "about": [
    {
@@ -25,6 +35,8 @@
   ]
  },
  "10": {
+  "seconds": 3859,
+  "published": "2026-08-28T12:03:52+02:00",
   "keywords": "Impact Alliance, CARE, Mercy Corps, Save the Children, Michelle Nunn, Tjada D'Oyen McKenna, Janti Soeripto, Vanessa Self, INGO collaboration, collaborative procurement, community insights engine, scale works, localisation, efficiency versus transformation",
   "about": [
    {
@@ -32,7 +44,7 @@
     "name": "The Impact Alliance",
     "sameAs": [
      "https://www.care.org/about-us/strategic-partners/impact-alliance/",
-     "https://www.mercycorps.org/who-we-are/impact-alliance"
+     "https://www.prosperglobal.org/who-we-are/impact-alliance"
     ]
    },
    {
@@ -47,9 +59,10 @@
     "@type": "Organization",
     "name": "Mercy Corps",
     "sameAs": [
-     "https://www.mercycorps.org",
+     "https://www.prosperglobal.org/",
      "https://en.wikipedia.org/wiki/Mercy_Corps"
-    ]
+    ],
+    "alternateName": "Prosper Global"
    },
    {
     "@type": "Organization",
@@ -78,30 +91,48 @@
   ]
  },
  "9": {
+  "seconds": 3001,
+  "published": "2026-07-10T20:47:51+02:00",
   "keywords": "next generation, careers, AI, purpose versus task, judgement, humanitarian diplomacy, leadership"
  },
  "8": {
+  "seconds": 3066,
+  "published": "2026-06-09T08:17:23+02:00",
   "keywords": "risk management, risk sharing, risk transfer, localisation, compliance, ISO 31000, humanitarian sector"
  },
  "7": {
+  "seconds": 2998,
+  "published": "2026-05-27T22:38:32+02:00",
   "keywords": "donations, collaboration, AI, social contract, humanitarian sector"
  },
  "6": {
+  "seconds": 3048,
+  "published": "2026-05-07T13:54:04+02:00",
   "keywords": "civil society, transition, sense-making, humanitarian sector"
  },
  "5": {
+  "seconds": 3296,
+  "published": "2026-03-29T16:41:49+02:00",
   "keywords": "identity, leadership, power, positionality, humanitarian"
  },
  "4": {
+  "seconds": 3172,
+  "published": "2026-03-07T15:38:01+01:00",
   "keywords": "CEO, localisation, idealism, CARE International, locally led development"
  },
  "3": {
+  "seconds": 2635,
+  "published": "2026-02-07T12:48:55+01:00",
   "keywords": "pressure, strategy, transformation, humanitarian leadership"
  },
  "2": {
+  "seconds": 3068,
+  "published": "2026-01-19T22:43:17+01:00",
   "keywords": "terminology, diplomacy, change, humanitarian sector"
  },
  "1": {
+  "seconds": 2851,
+  "published": "2025-12-13T18:35:03+01:00",
   "keywords": "origins, reflection, leadership"
  }
 }

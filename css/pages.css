@@ -160,6 +160,7 @@ main .next.plain{display:block;text-decoration:none}
 .plumhead.slim.for-episode{padding-bottom:clamp(104px,16vh,190px)}
 .episode{padding:0 var(--x) clamp(76px,13vh,160px)}
 .doc-video{position:relative;z-index:1;margin-top:clamp(-140px,-11.4vh,-66px);aspect-ratio:16/9;background:var(--night) center/cover;border-radius:4px;overflow:hidden}
+.doc-video img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .doc-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .35s .25s linear;animation:player 1ms 30s linear forwards}
 .doc-video iframe.here{opacity:1;animation:none}@keyframes player{to{opacity:1}}
 .tell{display:grid;grid-template-columns:minmax(0,calc(var(--read)*34)) minmax(max-content,1fr);gap:0 clamp(40px,5vw,110px);margin-top:clamp(36px,5.8vh,70px)}
@@ -203,7 +204,8 @@ main .tr-ts{font-size:15.5px;font-feature-settings:"tnum";color:var(--soft);text
 /* on a phone the dashboard has the screen to itself and scrolls on its own, so there is nothing below it */
 .one-screen,.one-screen body{height:100%;overflow:hidden}.one-screen{scrollbar-gutter:auto}
 .for-audience .plain{display:none;padding:130px var(--g) 90px;color:#FBF5E6}
-.no-board #audience-frame{display:none}.no-board .for-audience .plain{display:block}.for-audience .plain .big{margin-bottom:.3em}
+.for-audience .plain .lead::after{content:" The map and the charts could not be loaded."}
+.no-board #audience-frame,.no-board .for-audience p.sr{display:none}.no-board .for-audience .plain{display:block}.for-audience .plain .big{margin-bottom:.3em}
 .one-screen .for-audience{padding-top:56px;height:100vh;height:100dvh;box-sizing:border-box}
 .one-screen #audience-frame{height:100%}
 .one-screen .for-audience~#listen.fin{display:none}

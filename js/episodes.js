@@ -321,7 +321,7 @@ ROWS.forEach(([name, list, pic]) => {
   list.forEach(e => {
     const c = document.createElement('div'); c.className = 'card'; c.dataset.n = e.n;
     c.innerHTML = `${pic === 't' ? `<div class="pic tile" aria-hidden="true" style="--ground:${SHADES[e.n % 8]}">${tile(e)}</div>` : `<div class="pic mv"><img src="${m(e.n, pic)}" alt="" loading="lazy" width="800" height="450"></div>`}
-      <a class="hit" href="/episodes/${e.slug}/" draggable="false" aria-label="Open episode ${e.n}, ${esc(e.title)}${e.guest ? ', with ' + esc(nice(e.guest)) : ''}"></a>
+      <a class="hit" href="/episodes/${e.slug}/" draggable="false"><span class="sr">Open episode ${e.n}, ${esc(e.title)}${e.guest ? ', with ' + esc(nice(e.guest)) : ''}</span></a>
       ${pic === 't' ? '' : `<p class="cap" aria-hidden="true"><b data-t="${e.n}">${ttl(e.title)}</b><span class="by">${esc(nice(e.guest || ''))}</span></p>`}`;
     const small = pic === 't' ? $('.heads', c) : $('.pic', c), film = c._live = small ? live(small, e.n, pic)._a : null;
     $('.hit', c).addEventListener('click', x => { if (x.metaKey || x.ctrlKey || x.shiftKey || x.altKey) return; x.preventDefault(); open(e.n, phone.matches ? null : grown === c ? $('.mv', c) : $('.pic', c)); if (from) from = $('.pic', c); });
