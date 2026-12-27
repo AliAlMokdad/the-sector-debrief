@@ -26,3 +26,6 @@ node_modules/
 !assets/series/*.mp4
 # the robot of the Fourth Chair and the three hosts as a comic, for Safari and iPhone (about 9 MB)
 !assets/fourthchair/*.mp4
+# the special edition Leadership Thoughts 2026: its clips, and the film in pieces and as one file
+!assets/bm/*.mp4
+!assets/bm/film/**/*.mp4

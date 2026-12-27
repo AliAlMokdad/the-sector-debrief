@@ -49,7 +49,7 @@ const SHADES = ['#2d4b6f', '#72372c', '#485416', '#533674', '#085158', '#702940'
    cut: seconds where the picture moves to another person. face: where each of them sits, % of the width.
    tall: the same seconds in the upright film NN-top.mp4, which opens the page on a phone; only the newest episode needs it. */
 const FILM = {
-  15: { cut: [4.6, 9.2], face: [50, 44, 47], tall: [2.8, 5.8] },
+  15: { cut: [2.68, 7.28], face: [50, 44, 47], tall: [2.8, 5.8] },
   14: { cut: [4.4, 7.6, 10.8], face: [49, 54, 57, 50] },
   13: { cut: [4.4, 7.6], face: [45, 51, 52] },
   12: { cut: [4.4, 7.6], face: [56, 50, 54] },
@@ -67,7 +67,7 @@ const FILM = {
 };
 /* how close the big picture is: size, and how far it moves up, so no face ends behind the row */
 const NEAR = { 15: [0.88, 0], 14: [0.66, 0.03], 13: [0.81, 0.13], 12: [0.77, 0.12], 11: [0.7, 0.08], 10: [0.66, 0], 9: [0.75, 0], 8: [0.73, 0], 7: [0.9, 0.05], 6: [0.88, 0], 5: [0.67, 0.02], 4: [0.67, 0], 3: [0.75, 0], 2: [0.68, 0], 1: [0.76, 0] };
-const OPEN = { 15: 2.44, 12: 1.48, 6: 8.08, 3: 1.92, 2: 1 };      // seconds: where a film begins, when its picture is not its first moment
+const OPEN = { 15: 0.52, 12: 1.48, 6: 8.08, 3: 1.92, 2: 1 };      // seconds: where a film begins, when its picture is not its first moment
 const faces = n => (FILM[n] || { face: [50] }).face, mean = n => faces(n).reduce((a, b) => a + b) / faces(n).length / 100;
 const part = (n, t, of = 'cut') => ((FILM[n] || {})[of] || []).filter(c => t >= c - .02).length;
 function aim(n, k, box) {                       // which part of a wide picture a narrower window shows, so the face stays in the middle
@@ -75,7 +75,7 @@ function aim(n, k, box) {                       // which part of a wide picture 
   box.style.setProperty('--px', v < .99 ? Math.min(100, Math.max(0, (c - v / 2) / (1 - v) * 100)) + '%' : '50%');
 }
 /* a new episode works before its pictures are made: it shows its YouTube picture and stands still */
-const HOME = location.pathname, BASE = '/assets/episodes/', V = '?v=6', made = n => n in TONE, tone = n => TONE[n] || '#2a1a38';
+const HOME = location.pathname, BASE = '/assets/episodes/', V = '?v=7', made = n => n in TONE, tone = n => TONE[n] || '#2a1a38';
 const m = (n, k) => made(n) ? `${BASE}${pad(n)}-${k}.webp${V}` : `https://i.ytimg.com/vi/${by(n).youtube}/maxresdefault.jpg`, mv = (n, k = '') => `${BASE}${pad(n)}${k}.mp4${V}`, dim = (n, k) => m(made(n) ? n : EP.find(e => made(e.n)).n, k);
 const line = e => LINE[e.n] || (/^.{20,}?[.!?](?=\s|$)/.exec(e.description.trim()) || [e.description])[0];
 const day = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });

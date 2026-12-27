@@ -29,12 +29,14 @@ const { EPISODES, BLOG_POSTS, HOSTS, GUESTS, STATS, episodeOn } = require(path.j
 const { curl, file, head, bar, letter, foot, plumhead, stamp, EP_V } = require('./parts.js');
 
 const SITE = 'https://thesectordebrief.com';
-const TODAY = '2026-12-26';                   // the day of this build, written by hand so that two builds give the same pages
-const WHEN = TODAY + 'T09:45:00+01:00';       // about the hour at which this build goes live, never later than the push (in summer +02:00)
+const TODAY = '2026-12-27';                   // the day of this build, written by hand so that two builds give the same pages
+const WHEN = TODAY + 'T14:00:00+01:00';       // about the hour at which this build goes live, never later than the push (in summer +02:00)
 const PAINT_V = '4';                          // the pictures in assets/paint
 const LIVE_V = '6';                           // the portraits in assets/living/people
 // the pages made by hand: when their words, their hidden data or their links last changed. WHEN for a page that changes with this build
-const HAND_BUILT = { '/100000-viewers-and-listeners/': '2026-12-26T09:45:00+01:00', '/practicing-tomorrows-humanity/': '2026-12-26T09:45:00+01:00', '/practicing-tomorrows-humanity/announcement/': '2026-12-26T09:45:00+01:00', '/painting/': '2026-12-25T19:38:00+01:00' };
+const HAND_BUILT = { '/100000-viewers-and-listeners/': '2026-12-26T09:45:00+01:00', '/practicing-tomorrows-humanity/': '2026-12-26T09:45:00+01:00', '/practicing-tomorrows-humanity/announcement/': '2026-12-26T09:45:00+01:00', '/painting/': '2026-12-25T19:38:00+01:00', '/episodes/leadership-thoughts-2026/': WHEN };
+// the special edition Leadership Thoughts 2026: a film with its own page and its section on the Episodes page (js/bm.js), not an episode, so without a number. The episodes its moments come from lead to it
+const SPECIAL = { slug: 'leadership-thoughts-2026', name: 'Leadership Thoughts 2026', from: [3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 15] };
 const OG_DEFAULT = SITE + '/assets/share.jpg';   // 1200 x 630, the shape in which a shared link is shown
 // an essay marked "out" in js/data.js keeps its text there and is left out of the site
 const ESSAYS = BLOG_POSTS.filter(p => !p.out);
@@ -486,7 +488,7 @@ function buildEpisodePage(ep) {
     ${go(older, 'older', 'Older episode')}
     ${go(newer, 'newer', 'Newer episode')}
   </nav>
-  <p class="all"><a href="/episodes/">All episodes</a></p>
+  <p class="all">${SPECIAL.from.includes(ep.n) ? `<a href="/episodes/${SPECIAL.slug}/">Special edition: ${SPECIAL.name}</a><br/>` : ''}<a href="/episodes/">All episodes</a></p>
 </article>`;
 
   return shell({
@@ -788,7 +790,7 @@ function buildEpisodesHub() {
   ${seo({ title, desc, canonical: url, theme: '#160A1C', jsonld: [itemList, crumbLD(crumbs)] })}
   <link rel="preload" as="image" type="image/webp" href="/assets/episodes/${two(EPISODES[0].n)}-b.webp${EP_V}" media="(min-width: 761px) and (min-height: 501px)" fetchpriority="high"/>
   <link rel="preload" as="image" type="image/webp" href="/assets/episodes/${two(EPISODES[0].n)}-top.webp${EP_V}" media="(max-width: 760px) and (max-aspect-ratio: 1/1)" fetchpriority="high"/>
-  ${head('css/episodes.css')}
+  ${head('css/episodes.css', 'css/bm.css')}
   <script>document.documentElement.className = 'wait'</script>
 </head>
 <body>
@@ -801,6 +803,7 @@ ${bar('episodes', { over: true, find: true, still: true })}
 <main id="main">
   <h1 class="sr">Episodes</h1>
   <noscript><style>.stage,.bill,#bar .find,#bar .menu{display:none!important}#bar,#bar.over{position:static;height:auto;flex-wrap:wrap;padding-top:16px}#bar::after{display:none}#bar nav,#bar nav a{position:relative;inset:auto;opacity:1;visibility:visible;transform:none}#bar nav{flex-flow:row wrap;gap:0 22px;padding:0;background:none;font:500 16px/1.55 var(--fs);letter-spacing:0}.plain{padding-top:22px!important}</style><ul class="plain">
+<li><a href="/episodes/${SPECIAL.slug}/">${SPECIAL.name}</a><p>Special edition</p></li>
 ${list}
 </ul></noscript>
 
@@ -843,6 +846,8 @@ ${foot()}
 window.plain = function () { var h = document.documentElement, n = document.querySelector('main noscript'); if (n && h.className.indexOf('wait') > -1) { h.classList.remove('wait'); n.outerHTML = n.textContent; } };
 setTimeout(window.plain, 9000);</script>
 <script src="/${file('js/episodes.js')}" onerror="plain()"></script>
+<script src="/${file('js/ink.js')}"></script>
+<script src="/${file('js/bm.js')}"></script>
 
 ${letter()}
 </body>
@@ -870,12 +875,12 @@ function noteChange(rel, content) {
 function buildSitemap() {
   const rows = [];
   const xml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const video = ({ thumb, title, text, id, seconds, out }) => `\n    <video:video>\n      <video:thumbnail_loc>${thumb}</video:thumbnail_loc>\n      <video:title>${xml(title)}</video:title>\n      <video:description>${xml(text.slice(0, 2000))}</video:description>\n      <video:player_loc>https://www.youtube.com/embed/${id}</video:player_loc>\n      <video:duration>${seconds}</video:duration>\n      <video:publication_date>${out}</video:publication_date>\n    </video:video>`;
+  const video = ({ thumb, title, text, id, file, seconds, out }) => `\n    <video:video>\n      <video:thumbnail_loc>${thumb}</video:thumbnail_loc>\n      <video:title>${xml(title)}</video:title>\n      <video:description>${xml(text.slice(0, 2000))}</video:description>\n      ${file ? `<video:content_loc>${file}</video:content_loc>` : `<video:player_loc>https://www.youtube.com/embed/${id}</video:player_loc>`}\n      <video:duration>${seconds}</video:duration>\n      <video:publication_date>${out}</video:publication_date>\n    </video:video>`;
   const episodeFilm = (ep) => video({ thumb: ytThumb(ep.id), title: ep.title, text: stripTags(ep.description), id: ep.id, seconds: film(ep).s || parseInt(ep.duration, 10) * 60, out: film(ep).out });
-  // the film on the page of the 100,000: what it says about itself there
-  const milestone = () => { const v = [...fs.readFileSync(path.join(ROOT, '100000-viewers-and-listeners/index.html'), 'utf8').matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1])).flatMap(d => d['@graph'] || d).find(d => d['@type'] === 'VideoObject');
+  // the films on the pages made by hand: what each of them says about itself there. The milestone is on YouTube, the special edition lies on the site
+  const filmOf = (page) => { const v = [...fs.readFileSync(path.join(ROOT, page, 'index.html'), 'utf8').matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1])).flatMap(d => d['@graph'] || d).find(d => d['@type'] === 'VideoObject');
     const [, h, m, sec] = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(v.duration);
-    return video({ thumb: [].concat(v.thumbnailUrl)[0], title: v.name, text: v.description, id: v.embedUrl.split('/').pop(), seconds: (h || 0) * 3600 + (m || 0) * 60 + (sec || 0) * 1, out: v.uploadDate }); };
+    return video({ thumb: [].concat(v.thumbnailUrl)[0], title: v.name, text: v.description, ...(v.contentUrl ? { file: v.contentUrl } : { id: v.embedUrl.split('/').pop() }), seconds: (h || 0) * 3600 + (m || 0) * 60 + (sec || 0) * 1, out: v.uploadDate }); };
   const add = (loc, lastmod, priority, changefreq, extra = '') =>
     rows.push(`  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>${extra}\n  </url>`);
   const hubs = ['/episodes/', '/blog/', '/about/', '/audience/'].map(p => lastmod[SITE + p]);
@@ -885,10 +890,11 @@ function buildSitemap() {
   add(SITE + '/about/', hubs[2], '0.6', 'monthly');
   add(SITE + '/audience/', hubs[3], '0.6', 'weekly');
   // the pages made by hand: the film, the Spotlight Series with its announcement, the painting by Cian Butler
-  add(SITE + '/100000-viewers-and-listeners/', HAND_BUILT['/100000-viewers-and-listeners/'], '0.7', 'monthly', milestone());
+  add(SITE + '/100000-viewers-and-listeners/', HAND_BUILT['/100000-viewers-and-listeners/'], '0.7', 'monthly', filmOf('100000-viewers-and-listeners'));
   add(SITE + '/practicing-tomorrows-humanity/', HAND_BUILT['/practicing-tomorrows-humanity/'], '0.9', 'weekly');
   add(SITE + '/practicing-tomorrows-humanity/announcement/', HAND_BUILT['/practicing-tomorrows-humanity/announcement/'], '0.8', 'monthly');
   add(SITE + '/painting/', HAND_BUILT['/painting/'], '0.7', 'monthly');
+  add(`${SITE}/episodes/${SPECIAL.slug}/`, HAND_BUILT[`/episodes/${SPECIAL.slug}/`], '0.9', 'monthly', filmOf('episodes/' + SPECIAL.slug));
   EPISODES.forEach(ep => add(episodeUrl(ep), lastmod[episodeUrl(ep)], '0.8', 'monthly', episodeFilm(ep)));
   ESSAYS.forEach(p => add(blogUrl(p), lastmod[blogUrl(p)], '0.7', 'monthly'));
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n${rows.join('\n')}\n</urlset>\n`;
@@ -989,7 +995,7 @@ function writeFile(rel, content) {
   GUESTS.forEach(g => { if (!there(`assets/living/people/${g.slug}.jpg`)) stop.push(`${g.name}: assets/living/people/${g.slug}.jpg is not there`); if (!EPISODES.some(e => e.n === g.epN && e.slug === g.epSlug)) stop.push(`${g.name}: no episode ${g.epN} at ${g.epSlug}`); });
   ESSAYS.forEach(p => { if (p.epId === undefined) stop.push(`Essay ${p.slug}: no epId (null for a piece without an episode)`); if (!p.cover && !BLOG_COVER_THEMES[p.epN]) stop.push(`Essay ${p.slug}: no cover word, add ${p.epN} to BLOG_COVER_THEMES`); });
   if (EPISODES.some(e => e.date > TODAY) || ESSAYS.some(p => p.date > TODAY)) stop.push(`TODAY is ${TODAY}, before the newest episode or essay`);
-  ['llms.txt', 'llms-full.txt'].forEach(f => { const t = fs.readFileSync(path.join(ROOT, f), 'utf8'); [`Episode ${EPISODES[0].n}:`, STATS.views, ...EPISODES.map(episodeUrl), ...ESSAYS.map(blogUrl)].filter(x => !t.includes(x)).forEach(x => say.push(`${f}: ${x} is not in it`)); });
+  ['llms.txt', 'llms-full.txt'].forEach(f => { const t = fs.readFileSync(path.join(ROOT, f), 'utf8'); [`Episode ${EPISODES[0].n}:`, STATS.views, `${SITE}/episodes/${SPECIAL.slug}/`, ...EPISODES.map(episodeUrl), ...ESSAYS.map(blogUrl)].filter(x => !t.includes(x)).forEach(x => say.push(`${f}: ${x} is not in it`)); });
   say.forEach(x => console.log('  still by hand: ' + x)); if (stop.length) throw new Error('not complete:\n  ' + stop.join('\n  '));
 })();
 

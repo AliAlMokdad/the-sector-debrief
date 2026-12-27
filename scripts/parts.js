@@ -188,6 +188,7 @@ const HAND = () => ({
   'practicing-tomorrows-humanity/index.html': series('page'),
   'practicing-tomorrows-humanity/announcement/index.html': series('true'),
   'painting/index.html': { 'frame:head': line(head()), 'frame:bar': line(bar('about', { over: true, still: true, within: true })), 'frame:letter': line(letter()) },
+  'episodes/leadership-thoughts-2026/index.html': { 'frame:head': line(head('css/pages.css', 'css/bm.css', 'css/bmp.css', 'js/ink.js', 'js/bm.js', 'js/bmp.js')), 'frame:bar': line(bar('episodes', { over: true, within: true })), 'frame:foot': line(foot()), 'frame:letter': line(letter()) },
   '100000-viewers-and-listeners/index.html': { 'frame:head': `\n  ${head()}\n  `, 'frame:bar': line(bar('about', { still: true, within: true })), 'frame:foot': line(foot()), 'frame:letter': line(letter()) },
 });
 function stamp() {

@@ -2,13 +2,13 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>https://thesectordebrief.com/</loc>
-    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
+    <lastmod>2026-12-27T14:00:00+01:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://thesectordebrief.com/episodes/</loc>
-    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
+    <lastmod>2026-12-27T14:00:00+01:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -63,8 +63,22 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://thesectordebrief.com/episodes/leadership-thoughts-2026/</loc>
+    <lastmod>2026-12-27T14:00:00+01:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <video:video>
+      <video:thumbnail_loc>https://thesectordebrief.com/assets/bm/share.jpg</video:thumbnail_loc>
+      <video:title>Leadership Thoughts 2026: Leadership in Crisis</video:title>
+      <video:description>In 2026 the conversations on The Sector Debrief kept coming back to leadership in a humanitarian and development sector under pressure: how to act when there is no risk-free choice, when words and actions drift apart, and when nobody has the answers. This film brings eleven of those moments together.</video:description>
+      <video:content_loc>https://thesectordebrief.com/assets/bm/leadership-thoughts-2026.mp4</video:content_loc>
+      <video:duration>967</video:duration>
+      <video:publication_date>2026-12-27T14:00:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
     <loc>https://thesectordebrief.com/episodes/a-year-of-the-sector-debrief/</loc>
-    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
+    <lastmod>2026-12-27T14:00:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <video:video>
@@ -92,7 +106,7 @@
   </url>
   <url>
     <loc>https://thesectordebrief.com/episodes/the-justification-fatigue/</loc>
-    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
+    <lastmod>2026-12-27T14:00:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <video:video>
@@ -106,7 +120,7 @@
   </url>
   <url>
     <loc>https://thesectordebrief.com/episodes/acting-or-acting/</loc>
-    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
+    <lastmod>2026-12-27T14:00:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <video:video>
@@ -120,7 +134,7 @@
   </url>
   <url>
     <loc>https://thesectordebrief.com/episodes/collaboration-over-control/</loc>
-    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
+    <lastmod>2026-12-27T14:00:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <video:video>
@@ -148,7 +162,7 @@
   </url>
   <url>
     <loc>https://thesectordebrief.com/episodes/what-do-you-tell-the-next-generation/</loc>
-    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
+    <lastmod>2026-12-27T14:00:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <video:video>
@@ -162,7 +176,7 @@
   </url>
   <url>
     <loc>https://thesectordebrief.com/episodes/rethinking-risk-management/</loc>
-    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
+    <lastmod>2026-12-27T14:00:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <video:video>
@@ -176,7 +190,7 @@
   </url>
   <url>
     <loc>https://thesectordebrief.com/episodes/donations-collaboration-and-ai/</loc>
-    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
+    <lastmod>2026-12-27T14:00:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <video:video>
@@ -190,7 +204,7 @@
   </url>
   <url>
     <loc>https://thesectordebrief.com/episodes/making-sense-of-the-sector/</loc>
-    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
+    <lastmod>2026-12-27T14:00:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <video:video>
@@ -204,7 +218,7 @@
   </url>
   <url>
     <loc>https://thesectordebrief.com/episodes/identity-and-positionality/</loc>
-    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
+    <lastmod>2026-12-27T14:00:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <video:video>
@@ -218,7 +232,7 @@
   </url>
   <url>
     <loc>https://thesectordebrief.com/episodes/ceo-perspective-urgent-patience/</loc>
-    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
+    <lastmod>2026-12-27T14:00:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <video:video>
@@ -232,7 +246,7 @@
   </url>
   <url>
     <loc>https://thesectordebrief.com/episodes/leadership-under-pressure/</loc>
-    <lastmod>2026-12-26T09:45:00+01:00</lastmod>
+    <lastmod>2026-12-27T14:00:00+01:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <video:video>
