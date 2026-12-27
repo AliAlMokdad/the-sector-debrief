@@ -15,7 +15,7 @@ const a = { x: 0, v: 0, to: 0 }, P = { x: 0, v: 0, to: 0 };
 let vw = 1, vh = 1, ww = 1, X = 1, x0 = 0, y0 = 0, topB = 0, endB = 0, topA = 0, c = [], tailY = 0, tailH = 1, cur = 0, aim = 0, open1 = 0, pd = 0, moved = 0, lastY = -1, raf = 0, last = 0, seenA = false, seenB = false, said = -1, big1 = false;
 const measure = () => { big1 = big.matches; vw = H.clientWidth; vh = innerHeight; const at = e => { const r = e.getBoundingClientRect(); return [r.top + scrollY, r.height]; }; topA = at(pa)[0]; const b = at(pb); topB = b[0]; endB = b[0] + b[1]; if (!big1) return; ww = W[0].li.offsetWidth; X = ww * G.wide; const g = parseFloat(getComputedStyle(ti).left); x0 = Math.min(g * .8, vw * .036) - .079 * ww; const hh = ww * G.h, h2 = wins.offsetHeight + 26; y0 = Math.max(18, (vh - hh - h2) / 2 + 6);
   c = art.map(e => { const r = at(e); return r[0] + r[1] / 2; }); [tailY, tailH] = at(tail); wins.style.transform = `translate3d(${rd(x0 + .46 * ww + X / 2 - wins.offsetWidth / 2)}px,${rd(y0 + hh * .985)}px,0)`; };
-const film = i => { const w = W[i]; if (!w || still() || w.v) return; const v = D.createElement('video'); v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.disableRemotePlayback = true; v.preload = 'auto'; v.src = `${A}m${w.m.n}.mp4`; w.view.append(v); w.v = v; v.addEventListener('playing', () => v.classList.add('on'), { once: true }); };
+const film = i => { const w = W[i]; if (!w || !free || still() || w.v) return; const v = D.createElement('video'); v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.disableRemotePlayback = true; v.preload = 'auto'; v.src = `${A}m${w.m.n}.mp4`; w.view.append(v); w.v = v; v.addEventListener('playing', () => v.classList.add('on'), { once: true }); };
 const drop = w => { const v = w.v; if (!v) return; w.v = null; v.pause(); v.removeAttribute('src'); v.load(); v.remove(); };
 const dress = i => { const w = W[i]; if (!w || w.on) return; w.on = true; const n = w.m.n; w.im.src = `${A}m${n}.webp`; w.st.src = `${A}x${n}.webp`; w.r.src = `${A}w${n}-r.webp`; w.l.src = `${A}w${n}-l.webp`; };
 const show = i => { cur = i; W.forEach(w => { const d = Math.abs(w.i - i); w.li.style.visibility = d ? 'hidden' : ''; if (d < 3) dress(w.i); if (d > 2) drop(w); else if (d < 2) film(w.i); if (w.v) d ? w.v.pause() : w.v.play().catch(() => {}); }); };
@@ -36,12 +36,12 @@ const open = i => { if (C.state !== 'off') return; if (!big1 || still()) return 
 let pend = -1;
 /* from the first picture: the page flies out of its window, picture by picture on the clock of the film */
 const enter = () => {
-  if (C.state !== 'off') return; const r = sky.getBoundingClientRect(); if (!big1 || still() || Math.abs(r.top) > 3 || F.readyState < 3 || !H.classList.contains('bmp-go')) return watch(0, 'cut');
+  if (C.state !== 'off') return; const r = sky.getBoundingClientRect(); if (!big1 || still() || Math.abs(r.top) > 3 || F.readyState < 4 || !H.classList.contains('bmp-go')) return watch(0, 'cut');
   let go = 0, seen = 0; host.classList.add('hero'); F.style.opacity = 0; F.currentTime = 0; F.playbackRate = 1;
   C.enter(.4, (u, V) => { const f = V.currentTime - .4, s0 = Math.max(innerWidth / 2560, innerHeight / 1440), s1 = Math.min(innerWidth, innerHeight * R) / 2560, s = mix(s0, s1, ss(f, .7, 1.66)); F.style.transform = `translate(${(innerWidth - 2560 * s) / 2}px,${(innerHeight - 1440 * s) / 2}px) scale(${s})`;
     if (!go && V.readyState >= 3 && f > .005 && !V.paused) { go = 1; F.currentTime = Math.min(f, 1.7); F.play().catch(() => {}); }
     if (go) { const e = f - F.currentTime; F.playbackRate = Math.abs(e) > .02 ? cl(1 + e * 3, .6, 1.6) : 1; if (!seen && F.readyState > 1 && !F.seeking && F.currentTime > .02) seen = u; F.style.opacity = seen ? cl((u - seen) / .28) : 0; if (seen && u - seen > .3) sky.classList.add('off'); }
-    return f >= 1.735; }, () => { F.pause(); F.style.opacity = 0; sky.classList.remove('off'); });
+    return f >= 1.735; }, () => { F.pause(); F.currentTime = 0; F.style.opacity = 0; sky.classList.remove('off'); });
 };
 $('.bm-watch', ti).onclick = enter; $('.tr', sky).onclick = enter;
 const tn = $('h1 b', ti); if (tn && window.INK) INK(tn, 'name', 'petals', { wait: 2.6 });
@@ -50,13 +50,17 @@ host.addEventListener('click', e => { const s = e.target.closest && e.target.clo
 
 /* ── the first picture: the blind goes up, and the clouds go on ── */
 let lit = false, on2 = false; const go = H.classList.contains('bmp-go');
-if (go) { vi.src = A + 'h-in.mp4'; vi.preload = 'auto'; vi.classList.add('now'); vo.src = A + 'h-on.mp4'; vo.preload = 'auto'; } else pa.classList.add('lit');
-let dull = false, late = 0; const calmSky = () => { sky.classList.add('calm'); pa.classList.add('lit'); lit = true; };
+if (go) { vi.src = A + 'h-in.mp4'; vi.preload = 'auto'; vi.classList.add('now'); } else pa.classList.add('lit');
+/* one thing after the other, so that the first picture has the line to itself: the blind, the clouds, the film, the flight, the windows. Whoever reaches the windows gets them at once */
+let dull = false, late = 0, free = !go; const release = () => { if (free) return; free = true; if (W[cur].on) show(cur); };
+const after = (v, s, f) => { const t0 = now(), i = setInterval(() => { const b = v.buffered, no = dull || still(); if (!no && (C.state !== 'off' || (now() - t0 < s && !(v === C.V ? v.readyState > 3 : b.length && b.end(b.length - 1) > v.duration - .3)))) return; clearInterval(i); no ? release() : f(); }, 200); };
+const more = () => after(vi, 5, () => { vo.src = A + 'h-on.mp4'; vo.preload = 'auto'; after(vo, 4, () => { C.load(); after(C.V, 5, () => { F.src = A + 'h-fly.mp4'; F.preload = 'auto'; after(F, 6, release); }); }); });
+const calmSky = () => { sky.classList.add('calm'); pa.classList.add('lit'); lit = true; setTimeout(release); };
 /* the moving picture does not come, or not soon: the standing one is there, and the words with it */
 vi.addEventListener('error', () => { if (go && !on2) { dull = true; hero(); } });
-const hero = back => { if (!go || still() || dull) { if (go) { calmSky(); vi.pause(); vo.pause(); } return; } sky.classList.remove('calm'); if (!seenA || D.hidden || (C.state !== 'off' && !back)) { vi.pause(); vo.pause(); return; } if (!lit && !late) late = setTimeout(() => { late = 0; if (!lit && !D.hidden && C.state === 'off') { dull = true; hero(); } }, 4500); const p = (on2 ? vo : vi).play(); if (p) p.catch(e => { if (e.name === 'NotAllowedError') calmSky(); }); };
-const heroStep = () => { if (!go) return; if (!lit && (vi.currentTime > .62 || on2)) { lit = true; pa.classList.add('lit'); F.src = A + 'h-fly.mp4'; F.preload = 'auto'; setTimeout(() => C.load(), 900); }
-  if (!on2 && vi.duration && vi.currentTime > vi.duration - .05) { on2 = true; vo.classList.add('now'); const p = vo.play(); if (p) p.catch(() => {}); }
+const hero = back => { if (!go || still() || dull) { if (go) { calmSky(); vi.pause(); vo.pause(); if (dull) [vi, vo].forEach(v => { if (v.hasAttribute('src')) { v.removeAttribute('src'); v.load(); } }); } return; } sky.classList.remove('calm'); if (!seenA || D.hidden || (C.state !== 'off' && !back)) { vi.pause(); vo.pause(); return; } if (!lit && !late) late = setTimeout(() => { late = 0; if (!lit && !D.hidden && C.state === 'off') { dull = true; hero(); } }, 4500); const p = (on2 ? vo : vi).play(); if (p) p.catch(e => { if (e.name === 'NotAllowedError') calmSky(); }); };
+const heroStep = () => { if (!go) return; if (!lit && (vi.currentTime > .62 || on2)) { lit = true; pa.classList.add('lit'); more(); }
+  if (!on2 && vi.duration && vi.currentTime > vi.duration - .05) { on2 = true; if (!vo.hasAttribute('src')) { vo.src = A + 'h-on.mp4'; vo.preload = 'auto'; } vo.classList.add('now'); const p = vo.play(); if (p) p.catch(() => {}); }
   if (on2 && !vi.hidden && vo.currentTime > .03) { vi.hidden = true; vi.classList.remove('now'); } };
 
 /* ── the window ── */
@@ -92,7 +96,7 @@ function loop() { raf = 0; const t = now(), dt = Math.min(.05, Math.max(.001, t 
 const begin = () => { measure(); lastY = -1; if (big1 && !W[cur].on) show(cur); if (big1) { read(now()); draw(now()); } kick(); };
 begin(); addEventListener('load', begin); D.fonts && D.fonts.ready.then(begin); addEventListener('resize', begin); big.addEventListener('change', begin);
 new IntersectionObserver(e => { seenA = e[e.length - 1].isIntersecting; hero(); if (seenA) kick(); }).observe(pa);
-new IntersectionObserver(e => { seenB = e[e.length - 1].isIntersecting; if (seenB) kick(); const v = W[cur].v; if (v) seenB ? v.play().catch(() => {}) : v.pause(); }).observe(pb);
+new IntersectionObserver(e => { seenB = e[e.length - 1].isIntersecting; if (seenB) { release(); kick(); } const v = W[cur].v; if (v) seenB ? v.play().catch(() => {}) : v.pause(); }).observe(pb);
 D.addEventListener('visibilitychange', () => { hero(); if (!D.hidden) kick(); });
 front.addEventListener('pointermove', e => { P.to = (e.clientX / vw - .5) * 2; }); front.addEventListener('pointerleave', () => { P.to = 0; });
 small.forEach((e, i) => { e.style.setProperty('--c', M[i].c); $('img', e).style.objectPosition = '50% 50%'; e.addEventListener('click', q => { if (!big1) return; q.preventDefault(); scrollTo({ top: c[i] - vh / 2, behavior: still() ? 'instant' : 'smooth' }); }); });
