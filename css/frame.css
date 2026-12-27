@@ -219,3 +219,5 @@ html:not(.framed) #contact:not([open]):target{display:block;z-index:200}
 @media (max-width:239px){#listen.fin .where a{font-size:25px}#listen.fin .f-foot a{overflow-wrap:anywhere}#listen.fin .f-foot p{font-size:min(17px,7.8vw)}}
 @media (prefers-reduced-motion:reduce){#bar,#bar *,#bar::before,#contact *,#listen.fin *{transition-duration:.01ms!important;transition-delay:0s!important}}
 @media print{#bar{position:static;color:#1B0C24}#bar::before,#bar nav,#bar .menu,#bar .find,#contact,.plumhead>.f-wall,#listen.fin>.f-wall{display:none!important}.plumhead,.plumhead h1,#listen.fin{background:none;color:#1B0C24}}
+/* on a phone the page ends with the rights line alone (Ali, 27 Dec 2026) */
+@media (max-width:600px),(max-height:470px) and (pointer:coarse){#listen.fin .f-foot p:not(:last-child){display:none}}

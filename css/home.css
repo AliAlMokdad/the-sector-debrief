@@ -438,3 +438,5 @@ html:not(.run) *,html:not(.run) ::before{transition:none!important;animation-dur
 /* browsers that do not know the shape of a picture before it is there (Safari 14, Chrome 87) */
 @supports not (aspect-ratio:1/1){.p img{position:relative;width:auto}.screen{height:min(56.25vw,calc(100vh - 150px))}
 @media (max-aspect-ratio:1/1),(max-width:760px) and (min-height:471px),(max-width:600px){.show{height:65.6vw}}}
+/* on a phone the page ends with the rights line alone (Ali, 27 Dec 2026) */
+@media (max-width:600px),(max-height:470px) and (pointer:coarse){.foot p:not(.with),.foot .hosts{display:none}}
