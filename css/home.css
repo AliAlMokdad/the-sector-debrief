@@ -440,3 +440,5 @@ html:not(.run) *,html:not(.run) ::before{transition:none!important;animation-dur
 @media (max-aspect-ratio:1/1),(max-width:760px) and (min-height:471px),(max-width:600px){.show{height:65.6vw}}}
 /* on a phone the page ends with the rights line alone (Ali, 27 Dec 2026) */
 @media (max-width:600px),(max-height:470px) and (pointer:coarse){.foot p:not(.with),.foot .hosts{display:none}}
+/* the places stand in the middle of the room above it, with a little more air between them (Ali, 27 Dec 2026) */
+@media (max-width:600px) and (max-aspect-ratio:1/1){.back .where{margin-top:auto}.back .where li+li{margin-top:calc(.7*var(--vh))}.back .also{margin-top:calc(3.6*var(--vh));row-gap:calc(.9*var(--vh))}}
