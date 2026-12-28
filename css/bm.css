@@ -1,8 +1,8 @@
 /* Leadership Thoughts 2026, on the Episodes page and on its own page
    ANTI_SLOP_BRIEF
-     bold move:  the name set as wide as the film, in silver letters, with the petals of the film's cherry tree flying through them; they come with the blossom in the picture below
+     bold move:  the name set as wide as the film, and its letters are openings: the place the film is in goes on inside them, picture by picture
      type:       the heavy serif the show writes its own name in, and the sans of the site
-     colour:     silver on the night of a cabin; every other light comes from the pictures of the film
+     colour:     the night of a cabin; every light on it, in the letters too, comes from the pictures of the film
      shape:      one film, so one picture, and it moves
      verifiable: name and words are those of the film itself */
 .bm{--yellow:#FFE512;--paper:#FAF6EA;--fd:"SD Serif","SD Fit",Georgia,serif;--fs:"SD Sans",system-ui,sans-serif;--g:clamp(20px,5.4vw,120px);--ease:cubic-bezier(.32,.72,0,1);--ww:clamp(220px,min(21.6vw,34.5svh),470px);position:relative;z-index:2;isolation:isolate;color:var(--paper);font-family:var(--fs);-webkit-font-smoothing:antialiased}
@@ -20,7 +20,8 @@
 /* name and picture stand in one window: a low window takes a little off the picture above and below */
 .bm-screen{position:relative;height:42vw;height:clamp(100cqw/3.05,100svh - 58px - 100cqw/var(--k) - 144px,100cqw/2.388)}
 .bm-frame{position:absolute;inset:0;overflow:hidden;border-radius:clamp(10px,.75vw,20px);background:#05060a}
-.bm-frame>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* the clip is taller than the film: what the letters look out on lies above it, out of sight */
+.bm-frame>*{position:absolute;left:-2px;top:50%;width:calc(100% + 4px);height:auto;aspect-ratio:16/9;transform:translateY(-62.7778%)}
 .bm-frame video{opacity:0}.bm-frame video.on{opacity:1}
 /* the light the picture throws on the wall around it */
 .bm-row .bm-amb{position:absolute;z-index:-1;left:-16%;top:-30%;width:132%;height:160%;opacity:0;filter:blur(46px) saturate(1.35);-webkit-mask-image:radial-gradient(closest-side,#000 40%,rgba(0,0,0,.4) 70%,transparent);mask-image:radial-gradient(closest-side,#000 40%,rgba(0,0,0,.4) 70%,transparent);mix-blend-mode:normal;transition:opacity .9s linear}

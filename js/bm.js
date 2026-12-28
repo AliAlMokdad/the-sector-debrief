@@ -33,7 +33,9 @@ const covered = () => H.classList.contains('menu-open') || !!$('dialog[open]');
 
 /* the light a picture throws on the wall: its colours, without its shapes */
 const tiny = D.createElement('canvas'); tiny.width = 5; tiny.height = 2; const tx = tiny.getContext('2d'), mid = D.createElement('canvas'); mid.width = 40; mid.height = 16; const mx = mid.getContext('2d'); [tx, mx].forEach(c => { c.imageSmoothingQuality = 'high'; });
-const glow = (s, ax) => { try { mx.drawImage(s, 0, 0, 40, 16); tx.drawImage(mid, 0, 0, 5, 2); ax.globalAlpha = .4; ax.imageSmoothingQuality = 'high'; ax.drawImage(tiny, 0, 0, 5, 2, -2, -3, 28, 18); } catch (e) {} };
+/* p: which part of the height is the film, where the clip carries more than the film */
+const film = (g, s, w, h, p = [0, 1]) => { const W = s.videoWidth || s.naturalWidth, H_ = s.videoHeight || s.naturalHeight; g.drawImage(s, 0, H_ * p[0], W, H_ * p[1], 0, 0, w, h); };
+const glow = (s, ax, p) => { try { film(mx, s, 40, 16, p); tx.drawImage(mid, 0, 0, 5, 2); ax.globalAlpha = .4; ax.imageSmoothingQuality = 'high'; ax.drawImage(tiny, 0, 0, 5, 2, -2, -3, 28, 18); } catch (e) {} };
 
 /* ── the film itself. It lies here on the site in pieces of four seconds, and the player fetches the next ones while it plays: a (AV1) for Chrome, Edge and Firefox,
    h (HEVC) for Safari, which reads the list of the pieces by itself on every screen, and for a browser that knows only this one. Other small screens and slow lines get the plain file.
@@ -84,7 +86,7 @@ function reel(V, lost) {
 }
 /* ── the way into the film ── */
 function cinema(host, o) {
-  const veil = el('<div class="bm-veil"></div>', host), dark = el('<div class="bm-dark"></div>', host), ring = el('<div class="bm-ring"></div>', host), box = el('<div class="bm-film"><canvas width="${o.cw || 1280}" height="${Math.round((o.cw || 1280) / R)}"></canvas><video playsinline preload="none"></video></div>', host), cv = $('canvas', box), cx = cv.getContext('2d'), V = $('video', box);
+  const veil = el('<div class="bm-veil"></div>', host), dark = el('<div class="bm-dark"></div>', host), ring = el('<div class="bm-ring"></div>', host), box = el(`<div class="bm-film"><canvas width="${o.cw || 1280}" height="${Math.round((o.cw || 1280) / R)}"></canvas><video playsinline preload="none"></video></div>`, host), cv = $('canvas', box), cx = cv.getContext('2d'), V = $('video', box);
   const ctl = el(`<div class="bm-ctl" role="dialog" aria-modal="true" aria-label="${NAME}" tabindex="-1"><button class="bm-x" type="button" aria-label="Close the film"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button><div class="bm-foot"><p class="bm-now" aria-live="off"></p><div class="bm-btns"><button class="p" type="button"></button><button class="s" type="button"></button><button class="f" type="button" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div><div class="bm-line"></div></div></div>`, host), line = $('.bm-line', ctl), nowT = $('.bm-now', ctl), bp = $('.p', ctl), bs = $('.s', ctl), bf = $('button.f', ctl);
   const parts = [{ t: OPEN, s: 0, n: '01' }, ...M].map((m, i, a) => ({ t: m.t, a: m.s, b: i + 1 < a.length ? a[i + 1].s : END, n: m.n }));
   parts.forEach(p => { p.e = el('<i><b></b></i>', line); p.e.style.flex = `${p.b - p.a} 1 0`; }); const tip = el('<div class="bm-tip"><img alt=""><span></span></div>', line);
@@ -130,7 +132,7 @@ function cinema(host, o) {
     /* the line is slow: a ring, and the way out */
     if (!lost && (s === 'in' ? u >= 1 && !ready : s === 'enter' ? V.readyState < 3 : s === 'on' && !V.paused && (V.readyState < 3 || V.seeking))) { if (!since) since = t; else if (t - since > 1) host.classList.add('slow'); } else if (since) { since = 0; host.classList.remove('slow'); }
     if (s === 'in') {
-      if (from && u < .95) { try { cx.drawImage(from, 0, 0, cv.width, cv.height); } catch (e) {} } V.volume = cl((t - t0) / .4);
+      if (from && u < .95) { try { film(cx, from, cv.width, cv.height, o.part); } catch (e) {} } V.volume = cl((t - t0) / .4);
       if (!ready && V.readyState >= 3 && !V.seeking) ready = t; fly(u); if (ready) V.style.opacity = ss(t, Math.max(ready, t0 + .3), Math.max(ready, t0 + .3) + .6);
       if (u >= 1 && ready && t > ready + .6) arrive(); }
     if (s === 'dusk') { dark.style.opacity = ss(t - t0, dur - .55, dur); if (t - t0 >= dur + .05) { box.style.visibility = ''; movers.forEach(m => { m.style.opacity = 0; }); if (Math.abs(V.currentTime - start) > .04) V.currentTime = start; roll(); arrive(); if (!lost) { dark.style.opacity = 1; dim = true; done = 0; } } }
@@ -172,28 +174,33 @@ function cinema(host, o) {
    A click, and the picture grows over the whole window and becomes the film ── */
 function row(after) {
   const sec = el(`<section class="bm bm-row" id="leadership-thoughts" aria-labelledby="bm-h"><div class="bm-wall"></div><div class="bm-set"><p class="bm-kind">Special edition</p><h2 id="bm-h" class="bm-name">${NAME}</h2><div class="bm-under"><p class="bm-sub">In 2026 the conversations kept coming back to leadership.</p><div class="bm-acts"><button class="bm-watch" type="button">${PLAY}Watch</button><a class="bm-more" href="${PAGE}">About</a></div></div>
-    <div class="bm-screen"><canvas class="bm-amb" width="24" height="12"></canvas><div class="bm-frame"><img src="${A}open.webp" alt="" width="1600" height="670" decoding="async"><video muted loop playsinline preload="none" disableremoteplayback tabindex="-1" aria-hidden="true"></video></div><button class="bm-go" type="button" aria-label="Watch ${NAME}"><i>${PLAY}</i></button></div></div></section>`, after.parentNode, after.nextSibling);
+    <div class="bm-screen"><canvas class="bm-amb" width="24" height="12"></canvas><div class="bm-frame"><img src="${A}scene.webp" alt="" width="1600" height="900" decoding="async"><video muted loop playsinline preload="none" disableremoteplayback tabindex="-1" aria-hidden="true"></video></div><button class="bm-go" type="button" aria-label="Watch ${NAME}"><i>${PLAY}</i></button></div></div></section>`, after.parentNode, after.nextSibling);
   const scr = $('.bm-screen', sec), box = $('.bm-frame', scr), v = $('video', box), im = $('img', box), amb = $('.bm-amb', scr), ax = amb.getContext('2d'), go = $('.bm-go', scr); v.muted = true; v.defaultMuted = true;
-  /* the gusts through the name keep time with the pictures; the third one comes with the petals that fill the picture */
-  const GUST = [.9, 6.1, 11.35, 16.1], name = window.INK ? INK($('.bm-name', sec), 'name', 'petals', { every: 7, wait: .4 }) : null;
-  let seen = false, near = false, raf = 0, ambT = 0, was = 0;
-  const C = cinema(sec, { movers: [], cw: 1920, seat: () => go, exit: () => 0, dusk: () => .5, bare: () => play(), back: () => {}, home: () => play(),
-    mirror: () => v.readyState > 1 && !v.error ? v : im, leave: () => { box.style.opacity = 0; }, pane: (i, a) => { box.style.opacity = a; if (a > 0 && v.paused && !still()) play(true); },
+  /* The clip is taller than the film: over the film's upper edge it carries on the same place, and the letters of the name look out on that. So the film goes on in them, picture by picture.
+     In rows of 1440: up to 352 what the letters see, from 368 the film. Row 235 lies at the film's edge, a low window begins further down */
+  const PART = [368 / 1440, 1072 / 1440], shown = () => !still() && v.readyState > 1 && !v.error && v.classList.contains('on') ? v : im.complete && im.naturalWidth ? im : null;
+  let fresh = true, last = null; const each = v.requestVideoFrameCallback ? () => { fresh = true; v.requestVideoFrameCallback(each); } : null; if (each) each();
+  const behind = (g, W, H) => { const s = shown(); if (!s || !box.clientWidth) return false; const k = (s.videoWidth || s.naturalWidth) / 2560, h = H * 2560 / W, low = Math.max(0, 536 - 1280 * box.clientHeight / box.clientWidth); g.drawImage(s, 0, Math.max(0, 235 + low - h) * k, 2560 * k, h * k, 0, 0, W, H); fresh = false; last = s; return true; };
+  /* something new: another picture of the clip, another source, another size of the window */
+  const other = () => { const s = shown(); return !!s && s !== last; }, anew = () => { fresh = true; if (name) name.paint(); };
+  const name = window.INK ? INK($('.bm-name', sec), 'name', 'view', { behind, fresh: () => !each || fresh || other() }) : null; im.addEventListener('load', anew); new ResizeObserver(anew).observe(box);
+  let seen = false, near = false, raf = 0, ambT = 0;
+  const C = cinema(sec, { movers: [], cw: 1920, part: PART, seat: () => go, exit: () => 0, dusk: () => .5, bare: () => play(), back: () => {}, home: () => play(),
+    mirror: () => shown() || (v.readyState > 1 && !v.error ? v : im), leave: () => { box.style.opacity = 0; }, pane: (i, a) => { box.style.opacity = a; if (a > 0 && v.paused && !still()) play(true); },
     /* u 0: the picture where it stands on the page, u 1: the film on the whole window */
     fly: (u, film, all, veil) => { const r = scr.getBoundingClientRect(), k = u * u * u * (u * (6 * u - 15) + 10), vw = innerWidth, vh = innerHeight, h1 = Math.min(vh, vw / R), w1 = h1 * R, s0 = Math.max(r.width / w1, r.height / h1), s = mix(s0, 1, k), tf = `translate3d(${mix(r.left + r.width / 2, vw / 2, k) - w1 * s / 2}px,${mix(r.top + r.height / 2, vh / 2, k) - h1 * s / 2}px,0) scale(${s})`, q = parseFloat(getComputedStyle(box).borderTopLeftRadius) || 0;
       all.forEach(e => { e.style.transform = tf; }); film.style.clipPath = u >= 1 ? 'none' : `inset(${mix(r.top, 0, k)}px ${mix(vw - r.right, 0, k)}px ${mix(vh - r.bottom, 0, k)}px ${mix(r.left, 0, k)}px round ${q * (1 - k)}px)`; veil.style.opacity = ss(u, 0, .5); } });
   const play = force => {
-    if (still()) { v.pause(); v.classList.remove('on'); if (!im.src.endsWith('open-still.webp')) im.src = `${A}open-still.webp`; return; } if (!near) return;
-    if (!v.src) { const n = navigator.connection, thin = n && (n.saveData || /2g|3g/.test(n.effectiveType || '')); v.src = `${A}open${!thin && box.clientWidth * Math.min(2, devicePixelRatio || 1) > 1900 ? '-l' : ''}.mp4`; v.preload = 'auto'; }
+    if (still()) { v.pause(); v.classList.remove('on'); if (!im.src.endsWith('scene-still.webp')) im.src = `${A}scene-still.webp`; else anew(); return; } if (!near) return;
+    if (!v.src) { const n = navigator.connection, thin = n && (n.saveData || /2g|3g/.test(n.effectiveType || '')); v.src = `${A}scene${!thin && box.clientWidth * Math.min(2, devicePixelRatio || 1) > 1900 ? '-l' : ''}.mp4`; v.preload = 'auto'; }
     if (force === true || (seen && !D.hidden && (C.state === 'off' || C.state === 'out'))) { const p = v.play(); if (p) p.catch(() => {}); } else if (C.state !== 'in') v.pause(); };
   v.addEventListener('playing', () => v.classList.add('on'));
   const step = t => { C.step(t); if (C.state === 'on' && !v.paused) v.pause(); if (C.state !== 'off') return;
-    if (t - ambT > .08) { ambT = t; const s = v.readyState > 1 && !still() ? v : im; if (s === v || (im.complete && im.naturalWidth)) glow(s, ax); }
-    const a = v.currentTime; if (a < was) was = 0; if (name && GUST.some(g => a >= g && was < g)) name.gust(); was = a; };
+    if (t - ambT > .08) { ambT = t; const s = shown(); if (s) glow(s, ax, PART); } };
   const loop = () => { raf = 0; step(now()); if (seen || C.state !== 'off') raf = requestAnimationFrame(loop); }, kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
   const watch = () => { if (C.state !== 'off') return; C.open(0, 0); kick(); }; go.onclick = watch; $('.bm-watch', sec).onclick = watch;
   new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { near = true; play(); C.load(); } }, { rootMargin: '60% 0px' }).observe(scr);
-  new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; play(); if (seen) { sec.classList.add('lit'); kick(); } }, { rootMargin: '0px 0px -16% 0px' }).observe(scr);
+  new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; play(); if (seen) { sec.classList.add('lit'); kick(); } }, { rootMargin: '0px 0px -16% 0px' }).observe($('.bm-set', sec));
   D.addEventListener('visibilitychange', () => { play(); if (!D.hidden && seen) kick(); });
   const pause = () => { play(); if (seen) kick(); }; addEventListener('still', e => { halt = e.detail === true || (e.detail && e.detail.halted) || false; pause(); }); calm.addEventListener('change', pause); pause();
   return { sec, C, v, scr, box, name, watch, state: () => ({ seen, near, t: v.currentTime, playing: !v.paused, film: C.state, name: name && name.state() }) };

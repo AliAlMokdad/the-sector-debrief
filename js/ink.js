@@ -1,15 +1,13 @@
 /* Words with weather in them, on a laptop. The letters stay the words of the page; what one sees is drawn over them out of the same outlines,
    and whatever moves is seen only inside the letters.
-     petals   silver letters, the petals of the cherry tree of the film blow through them from letter to letter
+     view     the letters are openings in the wall: behind them goes on what one sees beside them, the place the film is in
      winter   the title of the year that ends: it snows in the letters, and now and then the gold of New Year runs through them */
 window.INK = (() => { 'use strict';
 const D = document, H = D.documentElement, A = '/assets/bm/', V = '?v=2', big = matchMedia('(min-width:761px) and (min-height:501px), (min-width:761px) and (pointer:fine)'), calm = matchMedia('(prefers-reduced-motion:reduce)'), list = [];
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k, rnd = (a = 0, b = 1) => a + Math.random() * (b - a);
 let halt = false; try { halt = sessionStorage.getItem('still') === '1'; } catch (e) {} const still = () => halt || calm.matches;
 const paper = (w, h) => { const k = D.createElement('canvas'); k.width = Math.max(1, Math.ceil(w)); k.height = Math.max(1, Math.ceil(h)); return k; };
-let sets = null, pets = null; const load = () => sets || (sets = fetch(`${A}ink.json${V}`).then(r => { if (!r.ok) throw 0; return r.json(); }));
-/* the petals: 3 leaves, 40 pictures of one turn, and the shadow each throws */
-const PET = { s: 104, n: 40, c: 20 }, petals = () => pets || (pets = (async () => { const im = new Image(); im.src = `${A}petals.webp${V}`; await im.decode(); const sh = paper(im.width, im.height), g = sh.getContext('2d'); g.shadowColor = 'rgb(74,34,66)'; g.shadowBlur = 9; g.shadowOffsetX = 4000; g.drawImage(im, -4000, 0); return { im, sh }; })());
+let sets = null; const load = () => sets || (sets = fetch(`${A}ink.json${V}`).then(r => { if (!r.ok) throw 0; return r.json(); }));
 
 /* a letter at the size the page uses: the outline changes a little with the size, as the typeface does */
 const shape = (set, ch, size) => { const a = set.g[ch], o = set.o; if (o.length === 1) return a; let i = 0; while (i < o.length - 2 && size > o[i + 1]) i++; const k = cl((size - o[i]) / (o[i + 1] - o[i])); return [a[0], a[i + 1].map((v, j) => v + (a[i + 2][j] - v) * k)]; };
@@ -21,22 +19,15 @@ const layout = (e, set) => {
   return out.length ? out : null;
 };
 
-/* ── the two weathers. Lengths are in sizes of the type: 1 is the height of the line ── */
+/* ── what is in the letters. Lengths are in sizes of the type: 1 is the height of the line ── */
 const KIND = {
-  petals(w, o) {
-    const P = [], K = w.art, S = PET.s, wd = w.wd, ht = w.ht, L = 3.2;
-    const make = (x, y) => { const r = Math.random(), d = r < .34 ? 0 : r < .8 ? 1 : 2; return { x, y, vx: .15, vy: .08, d, z: d === 0 ? rnd(.15, .19) : d === 1 ? rnd(.21, .27) : rnd(.30, .37), v: Math.floor(rnd(0, 3)), f: rnd(0, PET.n), fs: rnd(5, 11) * (Math.random() < .5 ? -1 : 1), r: rnd(0, 6.283), rs: rnd(-.5, .5), ph: rnd(0, 6.283), a: d === 0 ? .72 : 1 }; };
-    for (let j = Math.round((wd + L) * (ht + .4) * (o.many || 8.6)); j--;) P.push(make(rnd(-L, wd + .1), rnd(-.2, ht + .2))); P.sort((a, b) => a.d - b.d);
-    return { P, lead: 3.4, first: 1.2, speed: 4.9, every: 4.6, rim: ['rgba(38,22,52,.62)', .034, .008, .015],
+  /* the page itself paints what lies behind: o.behind(g, W, H, t) says whether it is there. Until then the letters are silver. o.fresh() says whether there is something new to paint.
+     It goes on a sheet of its own first: Safari lays a film over the whole canvas, not only into the letters */
+  view(w, o) {
+    let b = null; return { P: [], rim: ['rgba(6,8,22,.62)', .040, .006, .020], due: () => (w.there && w.k !== 1) || !o.fresh || o.fresh(), idle: () => !w.there && !!o.fresh && !o.fresh(),
       fill: (b, y, t, d) => { const v = b.createLinearGradient(0, t, 0, d), at = p => cl((y + p * w.U - t) / (d - t)); [[-1, '#FFFFFF'], [-.42, '#F3F5F8'], [-.12, '#CBD1DC'], [0, '#BFC6D3'], [.04, '#DDE1E9'], [1, '#F1F3F7']].forEach(s => v.addColorStop(at(s[0]), s[1])); return v; },
-      step(t, dt, push, hand) { for (const p of P) { const D_ = [.72, 1, 1.28][p.d], s = push(p);
-        let tx = (.13 + s * 3.0) * D_, ty = (.075 + Math.sin(t * 1.25 + p.ph) * .055 + s * (Math.cos(p.x * 1.7 + p.ph * .35) * 1.05 - .05)) * D_, k = 1 - Math.exp(-dt * (s > .04 ? 5.2 : 1.35)); const h = hand(p, .16); if (h) { tx += h[0] * .8; ty += h[1] * .8; k = Math.max(k, h[2] * (1 - Math.exp(-dt * 9))); }
-        p.vx += (tx - p.vx) * k; p.vy += (ty - p.vy) * k; p.x += p.vx * dt; p.y += p.vy * dt; const m = Math.hypot(p.vx, p.vy); p.f += p.fs * dt * (1 + m * 1.7); p.r += (p.rs + Math.sin(t * .8 + p.ph) * .5) * dt * (1 + m * .8);
-        if (p.y > ht + .24) p.y -= ht + .46; else if (p.y < -.24) p.y += ht + .46; if (p.x > wd + .25) { p.x -= wd + .25 + L; p.y = rnd(-.2, ht + .2); } else if (p.x < -L - .3) p.x += wd + L; } },
-      draw(g, U, off, light) {
-        if (light) { const x = light.x * U + off, l = g.createLinearGradient(x - 1.5 * U, 0, x + .7 * U, .4 * U); l.addColorStop(0, 'rgba(255,255,255,0)'); l.addColorStop(.62, 'rgba(255,255,255,.72)'); l.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = l; g.fillRect(x - 2 * U, (light.y - 1) * U + off, 3.2 * U, 1.4 * U); }
-        for (const p of P) { const x = p.x * U + off, y = p.y * U + off, z = p.z * U; if (!w.near(x, y, z * .5)) continue; const f = ((Math.floor(p.f) % PET.n) + PET.n) % PET.n, sx = (f % PET.c) * S, sy = (p.v * 2 + (f >= PET.c ? 1 : 0)) * S, co = Math.cos(p.r), si = Math.sin(p.r), h = [.012, .022, .040][p.d] * U; g.globalAlpha = [.30, .38, .34][p.d]; g.setTransform(co, si, -si, co, x + h * .6, y + h); g.drawImage(K.sh, sx, sy, S, S, -z / 2, -z / 2, z, z); g.globalAlpha = p.a; g.setTransform(co, si, -si, co, x, y); g.drawImage(K.im, sx, sy, S, S, -z / 2, -z / 2, z, z); }
-        g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; } };
+      step(t, dt) { if (w.there) w.k = Math.min(1, (w.k || 0) + dt / .7); },
+      draw(g, U, off, light, t) { const c = g.canvas; if (!b) b = paper(c.width, c.height).getContext('2d'); w.there = o.behind(b, c.width, c.height, t, c); if (!w.there) return; g.globalAlpha = still() ? 1 : w.k || 0; g.drawImage(b.canvas, 0, 0); g.globalAlpha = 1; } };
   },
 
   winter(w, o) {
@@ -72,7 +63,7 @@ const KIND = {
 };
 
 function ink(e, name, kind, o = {}) {
-  const c = D.createElement('canvas'), g = c.getContext('2d'), w = { art: null }; c.className = 'ink'; c.setAttribute('aria-hidden', 'true'); e._ink = c; const ac = new AbortController(), on = (t, k, f) => t.addEventListener(k, f, { signal: ac.signal }), eyes = [], eye = o => { eyes.push(o); return o; };
+  const c = D.createElement('canvas'), g = c.getContext('2d'), w = {}; c.className = 'ink'; c.setAttribute('aria-hidden', 'true'); e._ink = c; const ac = new AbortController(), on = (t, k, f) => t.addEventListener(k, f, { signal: ac.signal }), eyes = [], eye = o => { eyes.push(o); return o; };
   let set = null, sky = null, base = null, rim = null, q = 1, off = 0, raf = 0, wait = 0, last = 0, seen = false, front = null, next = 0, first = true, sig = '', said = '', px = 0, py = 0, pvx = 0, pvy = 0, pt = 0, W = 0, HT = 0, near = null, nw = 0, clock = 0;
   const bare = () => { e.classList.remove('inked'); c.remove(); sig = ''; sky = null; };
   const layer = () => paper(W, HT);
@@ -98,17 +89,18 @@ function ink(e, name, kind, o = {}) {
   const lineOf = p => { if (p.j !== undefined) return w.lines[p.j]; let n = w.lines[0], d = 9; for (const l of w.lines) { const k = Math.abs(p.y - l.y + .3); if (k < d) { d = k; n = l; } } return n; };
   const push = p => { if (front === null) return 0; const l = w.lines.length > 1 || p.j !== undefined ? lineOf(p) : w.lines[0], a = p.x - (l.x0 + front - l.s); return Math.exp(-((a / (a > 0 ? .75 : 1.75)) ** 2)); };
   const hand = (p, r) => { if (!(Math.abs(pvx) + Math.abs(pvy) > .03)) return null; const d = Math.exp(-(((p.x - px) ** 2 + (p.y - py) ** 2) / r)); return d > .03 ? [pvx * d, pvy * d, d] : null; };
-  const draw = () => { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'copy'; g.drawImage(base, 0, 0); g.globalCompositeOperation = 'source-atop'; sky.draw(g, w.U, off, light()); g.drawImage(rim, 0, 0); };
-  const tick = dt => { clock += dt; if (front === null && clock > next) { front = -(first ? sky.first : sky.lead); first = false; } if (front !== null) { front += sky.speed * dt; if (front > w.len + 3) { front = null; next = clock + (o.every || sky.every); } } sky.step(clock, dt, push, hand, light()); pvx *= Math.exp(-dt * 5); pvy *= Math.exp(-dt * 5); };
+  const draw = () => { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'copy'; g.drawImage(base, 0, 0); g.globalCompositeOperation = 'source-atop'; sky.draw(g, w.U, off, light(), clock); g.drawImage(rim, 0, 0); };
+  const paint = () => { if (sky) draw(); };
+  const tick = dt => { clock += dt; if (sky.speed && front === null && clock > next) { front = -(first ? sky.first : sky.lead); first = false; } if (front !== null) { front += sky.speed * dt; if (front > w.len + 3) { front = null; next = clock + (o.every || sky.every); } } sky.step(clock, dt, push, hand, light()); pvx *= Math.exp(-dt * 5); pvy *= Math.exp(-dt * 5); };
   const under = () => !!D.body.style.position || H.classList.contains('bm-in') || H.classList.contains('menu-open') || !!D.querySelector('dialog[open]');
-  const go = () => seen && sky && big.matches && !D.hidden && !still() && e.isConnected, loop = ms => { raf = 0; const t = ms / 1000, dt = Math.min(.05, Math.max(.001, t - last)); last = t; if (under()) { clearTimeout(wait); wait = setTimeout(kick, 500); return; } tick(dt); draw(); if (go()) raf = requestAnimationFrame(loop); };
+  const go = () => seen && sky && big.matches && !D.hidden && !still() && e.isConnected && !(sky.idle && sky.idle()), loop = ms => { raf = 0; const t = ms / 1000, dt = Math.min(.05, Math.max(.001, t - last)); last = t; if (under()) { clearTimeout(wait); wait = setTimeout(kick, 500); return; } tick(dt); if (!sky.due || sky.due()) draw(); if (go()) raf = requestAnimationFrame(loop); };
   const kick = () => { if (!raf && go()) { last = performance.now() / 1000; if (first) next = Math.max(next, clock + (o.wait === undefined ? .25 : o.wait)); raf = requestAnimationFrame(loop); } };
-  const start = () => Promise.all([load(), kind === 'petals' ? petals() : 0, D.fonts ? D.fonts.load(`${getComputedStyle(e).fontWeight} 40px "SD Serif"`) : 0]).then(([s, a]) => { set = s[name]; w.art = a; fit(); kick(); }).catch(bare);
+  const start = () => Promise.all([load(), D.fonts ? D.fonts.load(`${getComputedStyle(e).fontWeight} 40px "SD Serif"`) : 0]).then(([s]) => { set = s[name]; fit(); kick(); }).catch(bare);
   eye(new IntersectionObserver(v => { seen = v[v.length - 1].isIntersecting; if (seen) { if (!set) start(); else { fit(); kick(); } } }, { rootMargin: '30% 0px' })).observe(e);
   on(D, 'visibilitychange', kick); on(window, 'still', x => { halt = x.detail === true || !!(x.detail && x.detail.halted); kick(); }); on(calm, 'change', kick);
-  let rs = 0; const again = () => { cancelAnimationFrame(rs); rs = requestAnimationFrame(() => { if (set) { fit(); kick(); } }); }; eye(new ResizeObserver(again)).observe(e); on(window, 'resize', again); on(big, 'change', again); if (D.fonts) on(D.fonts, 'loadingdone', again); D.addEventListener('load', x => { if (x.target.nodeName === 'LINK') again(); }, { capture: true, signal: ac.signal }); eye(new MutationObserver(() => { if (e.textContent !== said) again(); })).observe(e, { childList: true, characterData: true, subtree: true });
+  let rs = 0; const again = () => { cancelAnimationFrame(rs); rs = requestAnimationFrame(() => { if (set) { fit(); if (!raf) paint(); kick(); } }); }; eye(new ResizeObserver(again)).observe(e); on(window, 'resize', again); on(big, 'change', again); if (D.fonts) on(D.fonts, 'loadingdone', again); D.addEventListener('load', x => { if (x.target.nodeName === 'LINK') again(); }, { capture: true, signal: ac.signal }); eye(new MutationObserver(() => { if (e.textContent !== said) again(); })).observe(e, { childList: true, characterData: true, subtree: true });
   e.addEventListener('pointermove', v => { if (v.pointerType === 'touch' || !sky) return; const r = c.getBoundingClientRect(), x = (v.clientX - r.left) / r.width * w.wd, y = (v.clientY - r.top) / r.height * w.ht, t = performance.now() / 1000, d = Math.max(.008, t - pt); if (d < .12) { pvx = mix(pvx, cl((x - px) / d, -9, 9), .35); pvy = mix(pvy, cl((y - py) / d, -9, 9), .35); } px = x; py = y; pt = t; });
-  const api = { e, c, fit, kick, tick, draw, w, gust: () => { if (sky && front === null) { front = -sky.lead; first = false; } }, stop: () => { cancelAnimationFrame(raf); raf = 0; seen = false; }, end: () => { api.stop(); cancelAnimationFrame(rs); clearTimeout(wait); ac.abort(); eyes.forEach(o => o.disconnect()); set = null; bare(); base = rim = null; c.width = c.height = 0; list.splice(list.indexOf(api), 1); }, state: () => ({ on: !!sky, n: sky ? sky.P.length : 0, front, seen, run: !!raf, W, HT, lines: w.lines && w.lines.length }) }; list.push(api); return api;
+  const api = { e, c, fit, kick, tick, draw, paint, w, gust: () => { if (sky && front === null) { front = -sky.lead; first = false; } }, stop: () => { cancelAnimationFrame(raf); raf = 0; seen = false; }, end: () => { api.stop(); cancelAnimationFrame(rs); clearTimeout(wait); ac.abort(); eyes.forEach(o => o.disconnect()); set = null; bare(); base = rim = null; c.width = c.height = 0; list.splice(list.indexOf(api), 1); }, state: () => ({ on: !!sky, n: sky ? sky.P.length : 0, there: !!w.there, k: w.k || 0, front, seen, run: !!raf, W, HT, lines: w.lines && w.lines.length }) }; list.push(api); return api;
 }
 
 /* the head of the Episodes page: it snows in the title of A Year of The Sector Debrief, until 10 January 2027 */

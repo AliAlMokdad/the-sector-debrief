@@ -44,7 +44,16 @@ const enter = () => {
     return f >= 1.735; }, () => { F.pause(); F.currentTime = 0; F.style.opacity = 0; sky.classList.remove('off'); });
 };
 $('.bm-watch', ti).onclick = enter; $('.tr', sky).onclick = enter;
-const tn = $('h1 b', ti); if (tn && window.INK) INK(tn, 'name', 'petals', { wait: 2.6 });
+/* The name: openings in the wall of the cabin. Behind them goes on the morning of the window, in its place and in its light, and the clouds that have left the window pass through the letters.
+   Lengths in units of the picture (1920 x 1080), the pieces have 1.5 pixels to one */
+const see = {}, NM = [['wisp', 296, 22], ['far', 470, 14], ['near', 474, 30]]; let litAt = -9;
+const morning = (g, W, H, t, c) => {
+  if (!see.near) return false; const r = c.getBoundingClientRect(), b = sky.getBoundingClientRect(), q = W / r.width; let s = Math.max(b.width / 1920, b.height / 1080), x = b.left + (b.width - 1920 * s) / 2, y = b.top + (b.height - 1080 * s) / 2; if (!big1) { s = r.width / 884; x = r.left - 100 * s; y = r.top - 318 * s; }
+  const u = s * q; x = (x - r.left) * q; y = (y - r.top) * q; g.drawImage(see.sky, x + 40 * u, y - 260 * u, 1020 * u, 900 * u);
+  for (const [k, top, v] of NM) { const i = see[k], w = i.naturalWidth / 1.5 * u, h = i.naturalHeight / 1.5 * u; let p = (x - t * v * u) % w; if (p > 0) p -= w; for (; p < W; p += w) g.drawImage(i, p, y + top * u, w, h); }
+  /* the blind goes up, and the light comes from the window */
+  const p = lit || !go ? cl((now() - litAt) / 2.3) : 0; if (p < 1 && !still()) { const f = W * (1.3 - 1.65 * ss(p, 0, 1)), n = g.createLinearGradient(f - .42 * W, 0, f, 0); n.addColorStop(0, 'rgba(142,155,184,1)'); n.addColorStop(1, 'rgba(142,155,184,0)'); g.fillStyle = n; g.fillRect(0, 0, W, H); } return true; };
+const tn = $('h1 b', ti), nm = tn && window.INK ? INK(tn, 'name', 'view', { behind: morning, fresh: () => !!see.near }) : null, wide = matchMedia('(min-width:761px)'); let asked = !nm; const dawn = () => { if (asked || !wide.matches) return; asked = true; Promise.all(['sky', 'wisp', 'far', 'near'].map(k => { const i = new Image(); i.src = `${A}name-${k}.webp`; return i.decode().then(() => [k, i]); })).then(l => { l.forEach(([k, i]) => { see[k] = i; }); nm.paint(); nm.kick(); }).catch(() => { asked = false; }); }; wide.addEventListener('change', dawn); addEventListener('online', dawn);
 $$('.bmp-see', host).forEach((b, i) => { b.onclick = () => open(i); });
 host.addEventListener('click', e => { const s = e.target.closest && e.target.closest('[data-t]'); if (s && !String(getSelection())) watch(Math.max(0, +s.dataset.t - .12), 'word'); });
 
@@ -55,11 +64,13 @@ if (go) { vi.src = A + 'h-in.mp4'; vi.preload = 'auto'; vi.classList.add('now');
 let dull = false, late = 0, free = !go; const release = () => { if (free) return; free = true; if (W[cur].on) show(cur); };
 const after = (v, s, f) => { const t0 = now(), i = setInterval(() => { const b = v.buffered, no = dull || still(); if (!no && (C.state !== 'off' || (now() - t0 < s && !(v === C.V ? v.readyState > 3 : b.length && b.end(b.length - 1) > v.duration - .3)))) return; clearInterval(i); no ? release() : f(); }, 200); };
 const more = () => after(vi, 5, () => { vo.src = A + 'h-on.mp4'; vo.preload = 'auto'; after(vo, 4, () => { C.load(); after(C.V, 5, () => { F.src = A + 'h-fly.mp4'; F.preload = 'auto'; after(F, 6, release); }); }); });
+/* the pictures for the name are small: they come as soon as the blind moves, before the words show */
+const first = (t0 = now()) => { go && !dull && !still() && now() - t0 < 4 && !(vi.currentTime > .04) ? setTimeout(first, 50, t0) : dawn(); }; first();
 const calmSky = () => { sky.classList.add('calm'); pa.classList.add('lit'); lit = true; setTimeout(release); };
 /* the moving picture does not come, or not soon: the standing one is there, and the words with it */
 vi.addEventListener('error', () => { if (go && !on2) { dull = true; hero(); } });
 const hero = back => { if (!go || still() || dull) { if (go) { calmSky(); vi.pause(); vo.pause(); if (dull) [vi, vo].forEach(v => { if (v.hasAttribute('src')) { v.removeAttribute('src'); v.load(); } }); } return; } sky.classList.remove('calm'); if (!seenA || D.hidden || (C.state !== 'off' && !back)) { vi.pause(); vo.pause(); return; } if (!lit && !late) late = setTimeout(() => { late = 0; if (!lit && !D.hidden && C.state === 'off') { dull = true; hero(); } }, 4500); const p = (on2 ? vo : vi).play(); if (p) p.catch(e => { if (e.name === 'NotAllowedError') calmSky(); }); };
-const heroStep = () => { if (!go) return; if (!lit && (vi.currentTime > .62 || on2)) { lit = true; pa.classList.add('lit'); more(); }
+const heroStep = () => { if (!go) return; if (!lit && (vi.currentTime > .62 || on2)) { lit = true; litAt = now(); pa.classList.add('lit'); more(); }
   if (!on2 && vi.duration && vi.currentTime > vi.duration - .05) { on2 = true; if (!vo.hasAttribute('src')) { vo.src = A + 'h-on.mp4'; vo.preload = 'auto'; } vo.classList.add('now'); const p = vo.play(); if (p) p.catch(() => {}); }
   if (on2 && !vi.hidden && vo.currentTime > .03) { vi.hidden = true; vi.classList.remove('now'); } };
 
