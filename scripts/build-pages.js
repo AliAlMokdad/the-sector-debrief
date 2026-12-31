@@ -29,12 +29,12 @@ const { EPISODES, BLOG_POSTS, HOSTS, GUESTS, STATS, episodeOn } = require(path.j
 const { curl, file, head, bar, letter, foot, plumhead, stamp, EP_V } = require('./parts.js');
 
 const SITE = 'https://thesectordebrief.com';
-const TODAY = '2026-12-27';                   // the day of this build, written by hand so that two builds give the same pages
-const WHEN = TODAY + 'T14:00:00+01:00';       // about the hour at which this build goes live, never later than the push (in summer +02:00)
+const TODAY = '2026-12-31';                   // the day of this build, written by hand so that two builds give the same pages
+const WHEN = TODAY + 'T08:30:00+01:00';       // about the hour at which this build goes live, never later than the push (in summer +02:00)
 const PAINT_V = '4';                          // the pictures in assets/paint
 const LIVE_V = '6';                           // the portraits in assets/living/people
 // the pages made by hand: when their words, their hidden data or their links last changed. WHEN for a page that changes with this build
-const HAND_BUILT = { '/100000-viewers-and-listeners/': '2026-12-26T09:45:00+01:00', '/practicing-tomorrows-humanity/': '2026-12-26T09:45:00+01:00', '/practicing-tomorrows-humanity/announcement/': '2026-12-26T09:45:00+01:00', '/painting/': '2026-12-25T19:38:00+01:00', '/episodes/leadership-thoughts-2026/': WHEN };
+const HAND_BUILT = { '/100000-viewers-and-listeners/': '2026-12-26T09:45:00+01:00', '/practicing-tomorrows-humanity/': '2026-12-26T09:45:00+01:00', '/practicing-tomorrows-humanity/announcement/': '2026-12-26T09:45:00+01:00', '/painting/': '2026-12-25T19:38:00+01:00', '/episodes/leadership-thoughts-2026/': '2026-12-27T14:00:00+01:00' };
 // the special edition Leadership Thoughts 2026: a film with its own page and its section on the Episodes page (js/bm.js), not an episode, so without a number. The episodes its moments come from lead to it
 const SPECIAL = { slug: 'leadership-thoughts-2026', name: 'Leadership Thoughts 2026', from: [3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 15] };
 const OG_DEFAULT = SITE + '/assets/share.jpg';   // 1200 x 630, the shape in which a shared link is shown
